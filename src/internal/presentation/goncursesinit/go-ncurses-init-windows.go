@@ -1,0 +1,5 @@
+package goncursesinit
+
+func MainWindowInit() {
+	
+}
