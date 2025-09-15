@@ -1,6 +1,6 @@
-package domain
+package data
 
-type coord struct {
+type Coord struct {
 	x int
 	y int
 }
@@ -13,7 +13,7 @@ type Game_session struct {
 type Character struct {
 	health         uint
 	max_health     uint
-	location       coord
+	location       Coord
 	dexterity      uint
 	strength       uint
 	current_weapon uint
@@ -25,12 +25,12 @@ type Level struct {
 }
 
 type Room struct {
-	top_left     coord
-	bottom_right coord
+	top_left     Coord
+	bottom_right Coord
 }
 
 type Corridor struct {
-	area []coord
+	area []Coord
 }
 
 type Enemy struct {
@@ -39,7 +39,7 @@ type Enemy struct {
 	dexterity uint
 	strength  uint
 	hostility uint
-	location  coord
+	location  Coord
 }
 
 type Item struct {
