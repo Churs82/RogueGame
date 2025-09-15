@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	goncursesinit "test/presentation/goncursesinit"
+	goncursesinit "rogue/internal/presentation/goncursesinit"
 	gc "github.com/rthornton128/goncurses"
 )
 
