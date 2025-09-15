@@ -9,15 +9,24 @@ import (
 func main() {
 	stdscr := goncursesinit.Init()
 	defer goncursesinit.End()
+	y,x := 0,0
 	height, widht := stdscr.MaxYX()
+	if height > goncursesinit.MainWindowHeight {
+		y = (height - goncursesinit.MainWindowHeight) / 2
+	}
+	if widht > goncursesinit.MainWindowWidth {
+		x = (widht - goncursesinit.MainWindowWidth) / 2
+	}
+
 	win, err := gc.NewWindow(
 		goncursesinit.MainWindowHeight,
 		goncursesinit.MainWindowWidth,
-		(height - goncursesinit.MainWindowHeight) / 2,
-		(widht - goncursesinit.MainWindowWidth) / 2,
+		y,
+		x,
 	)
 	if err != nil {
-		fmt.Println("Ошибочка")
+		fmt.Println("Ошибочка в main:", err)
+
 	}
 
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
