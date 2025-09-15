@@ -5,18 +5,18 @@ type Coord struct {
 	y int
 }
 
-type Game_session struct {
+type GameSession struct {
 	player Character
 	level  Level
 }
 
 type Character struct {
-	health         uint
-	max_health     uint
-	location       Coord
-	dexterity      uint
-	strength       uint
-	current_weapon uint
+	health        uint
+	maxHealth     uint
+	location      Coord
+	dexterity     uint
+	strength      uint
+	currentWeapon uint
 }
 
 type Level struct {
@@ -25,8 +25,8 @@ type Level struct {
 }
 
 type Room struct {
-	top_left     Coord
-	bottom_right Coord
+	topLeft     Coord
+	bottomRight Coord
 }
 
 type Corridor struct {
@@ -43,13 +43,13 @@ type Enemy struct {
 }
 
 type Item struct {
-	etype      string
-	subtype    string
-	health     uint
-	max_health uint
-	dexterity  uint
-	strength   uint
-	value      uint
+	etype     string
+	subtype   string
+	health    uint
+	maxHealth uint
+	dexterity uint
+	strength  uint
+	value     uint
 }
 
 type Backpack struct {
