@@ -1,57 +1,60 @@
 package data
 
 type Coord struct {
-	x int
-	y int
+	X int
+	Y int
 }
 
 type GameSession struct {
-	player Character
-	level  Level
+	Level  Level
+	Player Character
 }
 
 type Character struct {
-	health        uint
-	maxHealth     uint
-	location      Coord
-	dexterity     uint
-	strength      uint
-	currentWeapon uint
+	Health        uint
+	MaxHealth     uint
+	Location      Coord
+	Dexterity     uint
+	Strength      uint
+	CurrentWeapon uint
 }
 
 type Level struct {
-	rooms       []Room
-	connections []Corridor
+	Rooms       []Room
+	Connections []Corridor
+	
+	Enemies []Enemy
+	Items []Item
 }
 
 type Room struct {
-	topLeft     Coord
-	bottomRight Coord
+	TopLeft     Coord
+	BottomRight Coord
 }
 
 type Corridor struct {
-	area []Coord
+	Area []Coord
 }
 
 type Enemy struct {
-	etype     string
-	health    uint
-	dexterity uint
-	strength  uint
-	hostility uint
-	location  Coord
+	Etype     string
+	Health    uint
+	Dexterity uint
+	Strength  uint
+	Hostility uint
+	Location  Coord
 }
 
 type Item struct {
-	etype     string
-	subtype   string
-	health    uint
-	maxHealth uint
-	dexterity uint
-	strength  uint
-	value     uint
+	Etype     string
+	Subtype   string
+	Health    uint
+	MaxHealth uint
+	Dexterity uint
+	Strength  uint
+	Value     uint
 }
 
 type Backpack struct {
-	items []Item
+	Items []Item
 }

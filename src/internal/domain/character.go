@@ -4,15 +4,14 @@ import (
 	"rogue/internal/data"
 )
 
-func NewCharacter () *data.Character {
-	 r := data.Character{}
-	 r.health = 10
-	 r.max_health = 10
-	 r.location = data.Coord{0,0}
-	 r.dexterity = 2
-	 r.strength = 2
-	 r.current_weapon = 0
-	 return &r
+func newCharacter () *data.Character {
+	 return &data.Character{
+	 Health: 10,
+	 MaxHealth: 10,
+	 Location: data.Coord{0,0},
+	 Dexterity: 2,
+	 Strength: 2,
+	 CurrentWeapon: 0,
+	 }
 }
-
 

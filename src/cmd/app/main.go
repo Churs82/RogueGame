@@ -4,6 +4,8 @@ import (
 	"fmt"
 	goncursesinit "rogue/internal/presentation/goncursesinit"
 	gc "github.com/rthornton128/goncurses"
+	"rogue/internal/domain"
+	"rogue/internal/data"
 )
 
 func main() {
@@ -32,9 +34,13 @@ func main() {
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
 
 	win.Print(height, widht)
-	win.Refresh()
 
+	domain.Init()
+	player:=data.GS.Player
+	win.Print(player.Strength, player.Dexterity, player.Health, player.Location.X, player.Location.Y)
+	win.Refresh()
 
 	stdscr.Print(height, widht)
 	stdscr.GetChar()
+	
 }
