@@ -1,10 +1,15 @@
 package data
 
 const (
-	StartHealth= 10
-	StartDexterity= 10
-	StartStrength= 10
+	MainWindowWidth  = 120
+	MainWindowHeight = 30
 
-	NumRooms=9
+	GameWidth = 118
+	GameHight = 28
 
+	StartHealth    = 10
+	StartDexterity = 10
+	StartStrength  = 10
+
+	NumRooms = 9
 )

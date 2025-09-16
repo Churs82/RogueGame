@@ -1,13 +1,16 @@
 package domain
 
+import "rogue/internal/data"
+
 type Coord struct {
 	X int
 	Y int
 }
 
 type GameSession struct {
-	Level  Level
-	Player Character
+	Level      Level
+	Player     Character
+	mapChannel chan<- GameMap
 }
 
 type Character struct {
@@ -22,9 +25,9 @@ type Character struct {
 type Level struct {
 	Rooms       []Room
 	Connections []Corridor
-	
+
 	Enemies []Enemy
-	Items []Item
+	Items   []Item
 }
 
 type Room struct {
@@ -58,3 +61,5 @@ type Item struct {
 type Backpack struct {
 	Items []Item
 }
+
+type GameMap [data.GameHight][data.GameWidth]int

@@ -2,15 +2,16 @@ package goncursesinit
 
 import (
 	"fmt"
+
 	gc "github.com/rthornton128/goncurses"
 )
 
 func Init() *gc.Window {
 	stdscr, err := gc.Init()
 	if err != nil {
-		fmt.Println("Ошибочка")
+		fmt.Println("Ошибочка", err)
 	}
-	
+
 	gc.Raw(true)
 	gc.Echo(false)
 	gc.Cursor(0)
