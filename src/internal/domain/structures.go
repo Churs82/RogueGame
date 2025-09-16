@@ -10,7 +10,7 @@ type Coord struct {
 type GameSession struct {
 	Level      Level
 	Player     Character
-	mapChannel chan<- GameMap
+	mapChannel chan GameMap
 }
 
 type Character struct {

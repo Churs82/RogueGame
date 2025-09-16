@@ -17,17 +17,16 @@ func newRoom() *Room {
 }
 
 func initField() *Level {
-	level := &Level{}
-	generateRoom(level)
-
+	level := newLevel()
+	generateRooms(level)
 	return level
 }
 
-func generateRoom(level *Level) {
+func generateRooms(level *Level) {
 	const (
-		roomWidth  = 10
-		roomHeight = 10
-		spacing    = 10
+		roomWidth  = 5
+		roomHeight = 3
+		spacing    = 3
 		gridSize   = 3
 		margin     = 5
 	)

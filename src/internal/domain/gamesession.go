@@ -9,16 +9,16 @@ func Init() {
 }
 
 func NewGameSession() *GameSession {
-	ch := make(chan<- GameMap)
+	ch := make(chan GameMap)
 	return &GameSession{
-		Level:      *newLevel(),
+		Level:      *initField(),
 		Player:     *newCharacter(),
 		mapChannel: ch,
 	}
 
 }
 
-func GetMapChannel() chan<- GameMap {
+func GetMapChannel() chan GameMap {
 	return gs.mapChannel
 }
 
@@ -35,7 +35,7 @@ func (gs *GameSession) GetRoom(index int) *Room {
 }
 
 func (gs *GameSession) GenerateLevel() {
-	//Generator logic here
+	gs.Level = *initField()
 }
 
 func (gs *GameSession) generateMap() {
@@ -50,7 +50,7 @@ func (gs *GameSession) generateMap() {
 		for _, r := range gs.Level.Rooms {
 			for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 				for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
-					gamemap[i][j] = 1
+					gamemap[i][j] = 2
 				}
 			}
 		}
