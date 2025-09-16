@@ -36,7 +36,7 @@ func main() {
 	win.Print(height, widht)
 
 	data.Init()
-	player:=data.GS.Player
+	player:=data.GS.GetPlayer()
 	win.Print(player.Strength, player.Dexterity, player.Health, player.Location.X, player.Location.Y)
 	win.Refresh()
 
