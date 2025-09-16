@@ -4,8 +4,8 @@ import (
 	"fmt"
 	goncursesinit "rogue/internal/presentation/goncursesinit"
 	gc "github.com/rthornton128/goncurses"
-	"rogue/internal/domain"
 	"rogue/internal/data"
+
 )
 
 func main() {
@@ -35,7 +35,7 @@ func main() {
 
 	win.Print(height, widht)
 
-	domain.Init()
+	data.Init()
 	player:=data.GS.Player
 	win.Print(player.Strength, player.Dexterity, player.Health, player.Location.X, player.Location.Y)
 	win.Refresh()
