@@ -1,11 +1,17 @@
 package domain
 
+import (
+	"context"
+	"sync"
+)
+
 var gs *GameSession
 
-func Init() {
+func Init(ctx context.Context, wg *sync.WaitGroup) {
 	gs = NewGameSession()
 	gs.GenerateLevel()
-	go gs.generateMap()
+	wg.Add(1)
+	go gs.generateMap(ctx, wg)
 }
 
 func NewGameSession() *GameSession {
@@ -38,22 +44,34 @@ func (gs *GameSession) GenerateLevel() {
 	gs.Level = *initField()
 }
 
-func (gs *GameSession) generateMap() {
+func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
+	defer wg.Done()
 	for {
-		var gamemap GameMap
-		for _, c := range gs.Level.Connections {
+		select {
+	case gs.mapChannel <- gs.makeMap():
+	case <-ctx.Done():
+		close(gs.mapChannel)
+		return
+	}	
+	}
+	
+}
+
+func (gs *GameSession) makeMap() GameMap {
+	var gamemap GameMap
+	for _, c := range gs.Level.Connections {
 			for _, a := range c.Area {
 				gamemap[a.X][a.Y] = 1
 			}
 		}
 
-		for _, r := range gs.Level.Rooms {
+	for _, r := range gs.Level.Rooms {
 			for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 				for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
 					gamemap[i][j] = 2
 				}
 			}
 		}
-		gs.mapChannel <- gamemap
-	}
+	return gamemap
+
 }

@@ -1,11 +1,11 @@
 package data
 
 const (
-	MainWindowWidth  = 120
-	MainWindowHeight = 30
+	MainWindowWidth  = 90
+	MainWindowHeight = 60
 
-	GameWidth = 118
-	GameHight = 28
+	GameWidth = 88
+	GameHight = 58
 
 	StartHealth    = 10
 	StartDexterity = 10

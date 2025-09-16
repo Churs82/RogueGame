@@ -37,8 +37,8 @@ func generateRooms(level *Level) {
 			topLeftY := margin + row*(roomHeight+spacing)
 
 			room := Room{
-				TopLeft:     Coord{topLeftX, topLeftY},
-				BottomRight: Coord{topLeftX + roomWidth - 1, topLeftY + roomHeight - 1},
+				TopLeft:     Coord{topLeftY, topLeftX},
+				BottomRight: Coord{topLeftY + roomHeight - 1, topLeftX + roomWidth - 1},
 			}
 
 			level.Rooms = append(level.Rooms, room)

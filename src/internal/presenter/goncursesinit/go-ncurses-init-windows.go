@@ -11,10 +11,10 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	y, x := 0, 0
 	height, widht := stdscr.MaxYX()
 	if height > data.MainWindowHeight {
-		y = (height - data.MainWindowHeight) / 2
+		y =  2
 	}
 	if widht > data.MainWindowWidth {
-		x = (widht - data.MainWindowWidth) / 2
+		x =  2
 	}
 
 	win, err := gc.NewWindow(
