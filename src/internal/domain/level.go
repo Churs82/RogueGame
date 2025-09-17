@@ -45,12 +45,12 @@ func generateRooms(level *Level) {
 			bottomRightY := (row+1)*areaHeight-padding
 
 			room := newRoom()
-			//randomNumber := rand.Intn(max-min+1) + min
-			room.TopLeft.X = r.Intn(bottomRightX-data.RoomMinWidth-topLeftX+1)+topLeftX
-			room.TopLeft.Y = r.Intn(bottomRightY-data.RoomMinHeight-topLeftY+1)+topLeftY
+			//randomNumber := rand.Intn(max-min) + min
+			room.TopLeft.X = r.Intn(bottomRightX-data.RoomMinWidth-topLeftX)+topLeftX
+			room.TopLeft.Y = r.Intn(bottomRightY-data.RoomMinHeight-topLeftY)+topLeftY
 
-			room.BottomRight.X = r.Intn(bottomRightX-room.TopLeft.X+data.RoomMinWidth+1)+room.TopLeft.X+data.RoomMinWidth
-			room.BottomRight.Y = r.Intn(bottomRightY-room.TopLeft.Y+data.RoomMinHeight+1)+room.TopLeft.Y+data.RoomMinHeight
+			room.BottomRight.X = r.Intn(bottomRightX-(room.TopLeft.X+data.RoomMinWidth))+room.TopLeft.X+data.RoomMinWidth
+			room.BottomRight.Y = r.Intn(bottomRightY-(room.TopLeft.Y+data.RoomMinHeight))+room.TopLeft.Y+data.RoomMinHeight
 
 			level.Rooms = append(level.Rooms, *room)
 		}

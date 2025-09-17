@@ -5,11 +5,8 @@ const (
 	MainWindowWidth  = 120
 	MainWindowHeight = 54
 
-	GameWidth  = (MainWindowWidth - 10)
-	GameHeight = (MainWindowHeight - 6)
-
-	RoomWidht  = (GameWidth / 3)
-	RoomHeight = (GameHeight / 3)
+	GameWidth  = (MainWindowWidth - 5)
+	GameHeight = (MainWindowHeight - 4)
 
 	RoomMinHeight = 2
 	RoomMinWidth  = 2
