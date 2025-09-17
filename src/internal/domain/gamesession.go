@@ -3,6 +3,8 @@ package domain
 import (
 	"context"
 	"sync"
+	"fmt"
+	"rogue/internal/data"
 )
 
 var gs *GameSession
@@ -61,14 +63,22 @@ func (gs *GameSession) makeMap() GameMap {
 	var gamemap GameMap
 	for _, c := range gs.Level.Connections {
 			for _, a := range c.Area {
-				gamemap[a.X][a.Y] = 1
+				if a.X > data.GameWidth || a.Y > data.GameHight {
+					fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
+				} else {
+				gamemap[a.X][a.Y] = 101
+				}
 			}
 		}
 
-	for _, r := range gs.Level.Rooms {
+	for n, r := range gs.Level.Rooms {
 			for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 				for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
-					gamemap[i][j] = 2
+					if i > data.GameWidth || j > data.GameHight {
+						fmt.Errorf("неправильные координаты комнаты номер %d : %d %d", n, i, j)
+					} else {
+					gamemap[i][j] = 100
+					}
 				}
 			}
 		}

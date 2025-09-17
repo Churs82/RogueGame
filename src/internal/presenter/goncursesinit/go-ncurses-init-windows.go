@@ -10,7 +10,7 @@ import (
 func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	height, widht := stdscr.MaxYX()
 	if height < data.MainWindowHeight || widht < data.MainWindowWidth {
-		return nil, fmt.Errorf("ошибка в размерах экрана. Увеличьте размер консоли")
+		return nil, fmt.Errorf("ошибка в размерах экрана. Увеличьте размер консоли c %dx%d на %dx%d", height, widht, data.MainWindowHeight, data.MainWindowWidth)
 	}
 
 
