@@ -1,5 +1,10 @@
 package domain
 
+import (
+	"math/rand"
+	"time"
+)
+
 func newLevel() *Level {
 	return &Level{
 		Rooms:       make([]Room, 0),
@@ -24,21 +29,24 @@ func initField() *Level {
 
 func generateRooms(level *Level) {
 	const (
-		roomWidth  = 5
+		roomWidth  = 6
 		roomHeight = 3
-		spacing    = 3
+		spacing    = 20
 		gridSize   = 3
-		margin     = 5
+		margin     = 2
 	)
+
+	r := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	for row := range gridSize {
 		for col := range gridSize {
-			topLeftX := margin + col*(roomWidth+spacing)
-			topLeftY := margin + row*(roomHeight+spacing)
+			randomNumber := r.Intn(4)
+			topLeftX := margin + col*(spacing)
+			topLeftY := margin + row*(spacing/2)
 
 			room := Room{
 				TopLeft:     Coord{topLeftY, topLeftX},
-				BottomRight: Coord{topLeftY + roomHeight - 1, topLeftX + roomWidth - 1},
+				BottomRight: Coord{topLeftY + roomHeight - 1 + randomNumber, topLeftX + roomWidth - 1 + randomNumber},
 			}
 
 			level.Rooms = append(level.Rooms, room)
