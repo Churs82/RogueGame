@@ -30,24 +30,30 @@ func initField() *Level {
 
 func generateRooms(level *Level) {
 	const (
-		roomWidth  = 6
-		roomHeight = 3
-		//spacing    = 20
+		maxWidht = 25
+		minWidht = 5
 		gridSize = 3
-		margin   = 2
+		margin   = 1
 	)
 
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	for row := range gridSize {
 		for col := range gridSize {
-			randomNumber := r.Intn(5)
-			topLeftX := margin + col*(data.RoomWidht)
-			topLeftY := margin + row*(data.RoomHeight)
+			randomSize := r.Intn(maxWidht-minWidht+1) + minWidht
+			var topLeftX, topLeftY int
+
+			if randomSize < 18 {
+				topLeftX = margin*4 + col*(data.RoomWidht)
+				topLeftY = margin + row*(data.RoomHeight)
+			} else {
+				topLeftX = margin*2 + col*(data.RoomWidht)
+				topLeftY = margin*3 + row*(data.RoomHeight)
+			}
 
 			room := Room{
-				TopLeft:     Coord{topLeftY, topLeftX},
-				BottomRight: Coord{topLeftY + roomHeight + randomNumber, topLeftX + roomWidth + randomNumber*2},
+				TopLeft:     Coord{topLeftX, topLeftY},
+				BottomRight: Coord{topLeftX + randomSize, topLeftY + randomSize/2},
 			}
 
 			level.Rooms = append(level.Rooms, room)
