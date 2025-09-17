@@ -6,7 +6,7 @@ import (
 	"rogue/internal/presenter/goncursesinit"
 	"context"
 	"sync"
-	"fmt"
+	"fmt" 
 	gc "github.com/rthornton128/goncurses"
 )
 
@@ -45,7 +45,7 @@ func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *gc.Window, cancel 
 			return
 		case GM := <-domain.GetMapChannel():
 			PrintMap(GM, win)
-			keystrokes(ctx,win,cancel)
+			keystrokes(ctx, win, cancel)
 		}
 	}
 }

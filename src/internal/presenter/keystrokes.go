@@ -12,15 +12,15 @@ func keystrokes(ctx context.Context,win *gc.Window, cancel context.CancelFunc) {
 	ch := make(chan gc.Key)
 	go func() {
 		ch <- win.GetChar()
+		close(ch)
 	}()
 	
 	select {
 		case <-ctx.Done():
-			cancel()
 			return
-		case pressedKeyGC := <-ch:		
+		case pressedKeyGC := <-ch:
 			if pressedKeyGC == gc.KEY_LEFT || pressedKeyGC == gc.KEY_RIGHT || pressedKeyGC == gc.KEY_UP || pressedKeyGC == gc.KEY_DOWN {
-				win.MovePrint(1,1,"Main Window", pressedKeyGC)
+				win.MovePrint(0,0,"Main Window ", gc.KeyString(pressedKeyGC))
 			} else {
 				pressedKey := unicode.ToLower(rune(pressedKeyGC))
 				keystrokesLetter(win, cancel, pressedKey)
@@ -31,9 +31,9 @@ func keystrokes(ctx context.Context,win *gc.Window, cancel context.CancelFunc) {
 func keystrokesLetter(win *gc.Window, cancel context.CancelFunc, pressedKey rune) {
 	switch pressedKey {
 		case 'q', gc.KEY_LEFT:
-			win.MovePrint(1,1,"Main Window CLOSING", pressedKey)	
+			win.MovePrint(0,0,"Main Window CLOSING ", pressedKey)	
 			End()
-			cancel()
+			defer cancel()
 		//     return ActionMove{-1, 0}
 		// case 'j', gc.KEY_DOWN:
 		//     return ActionMove{0, 1}
@@ -82,7 +82,9 @@ func keystrokesLetter(win *gc.Window, cancel context.CancelFunc, pressedKey rune
 		//     continue
 				
 		default:
-				win.MovePrint(1,1,"Main Window Даааа, такие дела", pressedKey)
+				win.MovePrint(0,0,"Main Window Даааа, такие дела ", gc.KeyString(gc.Key(pressedKey)))
+				win.Refresh()
+
 				// continue
 		}
 }
