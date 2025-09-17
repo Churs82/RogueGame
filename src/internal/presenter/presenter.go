@@ -5,7 +5,7 @@ import (
 	"rogue/internal/domain"
 	"rogue/internal/presenter/goncursesinit"
 	"context"
-	"github.com/rthornton128/goncurses"
+	gc "github.com/rthornton128/goncurses"
 	"sync"
 )
 
@@ -30,21 +30,7 @@ func End() {
 
 
 
-func waitChar(win *goncurses.Window,cancel context.CancelFunc) {
-	
-		char := win.GetChar()
-		if char == 'q' {
-			win.MovePrint(1,1,"Main Window CLOSING", char)	
-			End()
-			cancel()
-		} else {
-			win.MovePrint(1,1,"Main Window ", char)
-		}
-	
-}
-
-
-func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *goncurses.Window, cancel context.CancelFunc) {
+func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *gc.Window, cancel context.CancelFunc) {
 	defer wg.Done()
 	for{
 		select {
@@ -52,12 +38,12 @@ func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *goncurses.Window, 
 			return
 		case GM := <-domain.GetMapChannel():
 			PrintMap(GM, win)
-			waitChar(win,cancel)
+			keystrokes(win,cancel)
 		}
 	}
 }
 
-func PrintMap(GM domain.GameMap, win *goncurses.Window) {
+func PrintMap(GM domain.GameMap, win *gc.Window) {
 	for i := 0; i < data.GameHight; i++ {
 		for j := 0; j < data.GameWidth; j++ {
 			if GM[i][j] >0 {win.MovePrint(i, j, GM[i][j])}
