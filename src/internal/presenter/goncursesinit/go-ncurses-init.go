@@ -9,7 +9,7 @@ import (
 func Init() *gc.Window {
 	stdscr, err := gc.Init()
 	if err != nil {
-		fmt.Println("Ошибочка", err)
+		fmt.Println("Ошибочка:", err)
 	}
 
 	gc.Raw(true)
