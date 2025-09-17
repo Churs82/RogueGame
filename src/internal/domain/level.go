@@ -34,21 +34,22 @@ func generateRooms(level *Level) {
 
 	for row := range data.NumRoomsY {
 		for col := range data.NumRoomsX {
+			const (padding = 2)
 
 			areaWidth:=data.GameWidth/data.NumRoomsX
 			areaHeight:=data.GameHeight/data.NumRoomsY				
-			topLeftX := col*areaWidth
-			topLeftY := row*areaHeight
-			bottomRightX := (col+1)*areaWidth
-			bottomRightY := (row+1)*areaHeight
+			topLeftX := col*areaWidth+padding
+			topLeftY := row*areaHeight+padding
+			bottomRightX := (col+1)*areaWidth-padding
+			bottomRightY := (row+1)*areaHeight-padding
 
 			room := newRoom()
+			//randomNumber := rand.Intn(max-min+1) + min
+			room.TopLeft.X = r.Intn(bottomRightX-data.RoomMinWidth-topLeftX+1)+topLeftX
+			room.TopLeft.Y = r.Intn(bottomRightY-data.RoomMinHeight-topLeftY+1)+topLeftY
 
-			room.TopLeft.X = topLeftX+r.Intn(areaWidth-data.RoomMinWidth)
-			room.TopLeft.Y = topLeftY+r.Intn(areaHeight-data.RoomMinHeight)
-
-			room.BottomRight.X = room.TopLeft.X + data.RoomMinWidth + r.Intn(bottomRightX - room.TopLeft.X - data.RoomMinWidth)
-			room.BottomRight.Y = room.TopLeft.Y + data.RoomMinHeight + r.Intn(bottomRightY - room.TopLeft.Y - data.RoomMinHeight) 
+			room.BottomRight.X = r.Intn(bottomRightX-room.TopLeft.X+data.RoomMinWidth+1)+room.TopLeft.X+data.RoomMinWidth
+			room.BottomRight.Y = r.Intn(bottomRightY-room.TopLeft.Y+data.RoomMinHeight+1)+room.TopLeft.Y+data.RoomMinHeight
 
 			level.Rooms = append(level.Rooms, *room)
 		}
