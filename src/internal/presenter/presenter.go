@@ -5,14 +5,21 @@ import (
 	"rogue/internal/domain"
 	"rogue/internal/presenter/goncursesinit"
 	"context"
-	gc "github.com/rthornton128/goncurses"
 	"sync"
+	"fmt"
+	gc "github.com/rthornton128/goncurses"
 )
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {
 	stdscr := goncursesinit.Init()
 	ctx2, cancel := context.WithCancel(ctx)
-	win, _ := goncursesinit.MainWindowInit(stdscr)
+	win, MainWindowInitErr := goncursesinit.MainWindowInit(stdscr)
+	if MainWindowInitErr != nil {
+		End()
+		cancel()
+		fmt.Println(MainWindowInitErr)
+		return
+	}
 
 	win.Print("Main Window")
 	win.Refresh()
@@ -46,7 +53,7 @@ func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *gc.Window, cancel 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
 	for i := 0; i < data.GameHight; i++ {
 		for j := 0; j < data.GameWidth; j++ {
-			if GM[i][j] >0 {win.MovePrint(i, j, GM[i][j])}
+			if GM[i][j] > 0 {win.MovePrint(i + 1, j + 1, GM[i][j])}
 		}
 	}
 	win.Refresh()

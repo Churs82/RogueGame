@@ -1,7 +1,7 @@
 package data
 
 const (
-	MainWindowWidth  = 90
+	MainWindowWidth  = 120
 	MainWindowHeight = 60
 
 	GameWidth = 88
