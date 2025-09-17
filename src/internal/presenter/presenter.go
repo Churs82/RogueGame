@@ -45,13 +45,13 @@ func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *gc.Window, cancel 
 			return
 		case GM := <-domain.GetMapChannel():
 			PrintMap(GM, win)
-			keystrokes(win,cancel)
+			keystrokes(ctx,win,cancel)
 		}
 	}
 }
 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
-	for i := 0; i < data.GameHight; i++ {
+	for i := 0; i < data.GameHeight; i++ {
 		for j := 0; j < data.GameWidth; j++ {
 			if GM[i][j] > -1 {
 				win.MovePrintf(i + 1, j + 1, "%s", data.Pixels[GM[i][j]])

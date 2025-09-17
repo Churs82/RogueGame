@@ -63,7 +63,7 @@ func (gs *GameSession) makeMap() GameMap {
 	var gamemap GameMap
 	for _, c := range gs.Level.Connections {
 			for _, a := range c.Area {
-				if a.X >= data.GameWidth || a.Y >= data.GameHight {
+				if a.X >= data.GameWidth || a.Y >= data.GameHeight {
 					fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
 				} else {
 				gamemap[a.Y][a.X] = 101
@@ -74,7 +74,7 @@ func (gs *GameSession) makeMap() GameMap {
 	for n, r := range gs.Level.Rooms {
 			for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 				for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
-					if i >= data.GameWidth || j >= data.GameHight {
+					if i >= data.GameWidth || j >= data.GameHeight {
 						fmt.Errorf("неправильные координаты комнаты номер %d : %d %d", n, i, j)
 					} else {
 					gamemap[j][i] = 100

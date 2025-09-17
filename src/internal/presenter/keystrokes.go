@@ -7,18 +7,25 @@ import (
 )
 
 
-func keystrokes(win *gc.Window, cancel context.CancelFunc) {
-		// pressedKey := unicode.ToLower(rune(win.GetChar()))
-		pressedKeyGC := win.GetChar()
-		if pressedKeyGC == gc.KEY_LEFT || pressedKeyGC == gc.KEY_RIGHT || pressedKeyGC == gc.KEY_UP || pressedKeyGC == gc.KEY_DOWN {
-			win.MovePrint(1,1,"Main Window", pressedKeyGC)
-		} else {
-			pressedKey := unicode.ToLower(rune(pressedKeyGC))
-			keystrokesLetter(win, cancel, pressedKey)
-		}
-
-		
+func keystrokes(ctx context.Context,win *gc.Window, cancel context.CancelFunc) {
+	// pressedKey := unicode.ToLower(rune(win.GetChar()))
+	ch := make(chan gc.Key)
+	go func() {
+		ch <- win.GetChar()
+	}()
 	
+	select {
+		case <-ctx.Done():
+			cancel()
+			return
+		case pressedKeyGC := <-ch:		
+			if pressedKeyGC == gc.KEY_LEFT || pressedKeyGC == gc.KEY_RIGHT || pressedKeyGC == gc.KEY_UP || pressedKeyGC == gc.KEY_DOWN {
+				win.MovePrint(1,1,"Main Window", pressedKeyGC)
+			} else {
+				pressedKey := unicode.ToLower(rune(pressedKeyGC))
+				keystrokesLetter(win, cancel, pressedKey)
+			}
+	}
 }
 
 func keystrokesLetter(win *gc.Window, cancel context.CancelFunc, pressedKey rune) {

@@ -7,12 +7,14 @@ const (
 	MainWindowHeight = 54
 
 	GameWidth = (MainWindowWidth - 10)
-	GameHight = (MainWindowHeight - 6)
+	GameHeight = (MainWindowHeight - 6)
 	
-	RoomWidht = (GameWidth / 3)
-	RoomHeight = (GameHight / 3)
-
-	NumRooms = 9
+	RoomMinHeight = 2
+	RoomMinWidth = 2
+	
+	NumRoomsX = 3
+	NumRoomsY = 3
+	NumRooms = NumRoomsX * NumRoomsY
 )
 
 // стартовые значения

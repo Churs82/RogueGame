@@ -62,4 +62,4 @@ type Backpack struct {
 	Items []Item
 }
 
-type GameMap [data.GameHight][data.GameWidth]int
+type GameMap [data.GameHeight][data.GameWidth]int
