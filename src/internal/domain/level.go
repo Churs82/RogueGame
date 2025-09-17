@@ -29,28 +29,34 @@ func initField() *Level {
 }
 
 func generateRooms(level *Level) {
-	
+	const (
+		maxWidht = 25
+		minWidht = 5
+		gridSize = 3
+		margin   = 1
+	)
+
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
 
-	for row := range data.NumRoomsY {
-		for col := range data.NumRoomsX {
+	for row := range gridSize {
+		for col := range gridSize {
+			randomSize := r.Intn(maxWidht-minWidht+1) + minWidht
+			var topLeftX, topLeftY int
 
-			areaWidth:=data.GameWidth/data.NumRoomsX
-			areaHeight:=data.GameHeight/data.NumRoomsY				
-			topLeftX := col*areaWidth
-			topLeftY := row*areaHeight
-			bottomRightX := (col+1)*areaWidth
-			bottomRightY := (row+1)*areaHeight
+			if randomSize < 18 {
+				topLeftX = margin*4 + col*(data.RoomWidht)
+				topLeftY = margin + row*(data.RoomHeight)
+			} else {
+				topLeftX = margin*2 + col*(data.RoomWidht)
+				topLeftY = margin*3 + row*(data.RoomHeight)
+			}
 
-			room := newRoom()
+			room := Room{
+				TopLeft:     Coord{topLeftX, topLeftY},
+				BottomRight: Coord{topLeftX + randomSize, topLeftY + randomSize/2},
+			}
 
-			room.TopLeft.X = topLeftX+r.Intn(areaWidth-data.RoomMinWidth)
-			room.TopLeft.Y = topLeftY+r.Intn(areaHeight-data.RoomMinHeight)
-
-			room.BottomRight.X = room.TopLeft.X + data.RoomMinWidth + r.Intn(bottomRightX - room.TopLeft.X - data.RoomMinWidth)
-			room.BottomRight.Y = room.TopLeft.Y + data.RoomMinHeight + r.Intn(bottomRightY - room.TopLeft.Y - data.RoomMinHeight) 
-
-			level.Rooms = append(level.Rooms, *room)
+			level.Rooms = append(level.Rooms, room)
 		}
 	}
 }
