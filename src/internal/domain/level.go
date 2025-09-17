@@ -29,12 +29,13 @@ func initField() *Level {
 }
 
 func generateRooms(level *Level) {
-	
+	const (padding = 2)
+
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	for row := range data.NumRoomsY {
 		for col := range data.NumRoomsX {
-			const (padding = 2)
+
 
 			areaWidth:=data.GameWidth/data.NumRoomsX
 			areaHeight:=data.GameHeight/data.NumRoomsY				
