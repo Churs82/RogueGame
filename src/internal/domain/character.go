@@ -11,6 +11,7 @@ func newCharacter () *Character {
 	 }
 }
 
-func (c *Character) Move(direction uint8) {
-	
+func (c *Character) Move(dx, dy int) {
+	c.Location.X += dx
+	c.Location.Y += dy
 }
