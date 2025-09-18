@@ -81,7 +81,7 @@ func keystrokesLetter(win *gc.Window, cancel context.CancelFunc, pressedKey rune
 		//     continue
 				
 		default:
-				win.MovePrint(0,0,"Main Window Даааа, такие дела ", gc.KeyString(gc.Key(pressedKey)))
+				win.MovePrint(0,0,"Main Window ", gc.KeyString(gc.Key(pressedKey)))
 				win.Refresh()
 
 				// continue
