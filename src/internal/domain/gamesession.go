@@ -30,7 +30,7 @@ func GetMapChannel() chan GameMap {
 	return gs.mapChannel
 }
 
-func (gs *GameSession) GetPlayer() *Character {
+func GetPlayer() *Character {
 	return &gs.Player
 }
 

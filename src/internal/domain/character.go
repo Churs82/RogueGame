@@ -11,3 +11,6 @@ func newCharacter () *Character {
 	 }
 }
 
+func (c *Character) Move(direction uint8) {
+	
+}
