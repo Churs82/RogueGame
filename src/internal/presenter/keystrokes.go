@@ -32,8 +32,7 @@ func keystrokesLetter(win *gc.Window, cancel context.CancelFunc, pressedKey rune
 	switch pressedKey {
 		case 'q', gc.KEY_LEFT:
 			win.MovePrint(0,0,"Main Window CLOSING ", pressedKey)	
-			End()
-			defer cancel()
+			cancel()
 		//     return ActionMove{-1, 0}
 		// case 'j', gc.KEY_DOWN:
 		//     return ActionMove{0, 1}
