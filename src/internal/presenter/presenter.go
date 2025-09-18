@@ -54,7 +54,7 @@ func PrintMap(GM domain.GameMap, win *gc.Window) {
 	for i := 0; i < data.GameHeight; i++ {
 		for j := 0; j < data.GameWidth; j++ {
 			if GM[i][j] > -1 {
-				win.MovePrintf(i + 1, j + 1, "%s", data.Pixels[GM[i][j]])
+				win.MoveAddChar(i + 1, j + 1, data.Pixels[GM[i][j]])
 			}
 		}
 	}
