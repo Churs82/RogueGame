@@ -3,87 +3,87 @@ package presenter
 import (
 	"context"
 	"unicode"
+
 	gc "github.com/rthornton128/goncurses"
 )
 
-
-func keystrokes(ctx context.Context,win *gc.Window, cancel context.CancelFunc) {
-	// pressedKey := unicode.ToLower(rune(win.GetChar()))
-	ch := make(chan gc.Key)
+func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
+	ch := make(chan gc.Key, 1)
 	go func() {
 		ch <- win.GetChar()
 		close(ch)
 	}()
-	
+
 	select {
-		case <-ctx.Done():
-			return
-		case pressedKeyGC := <-ch:
-			if pressedKeyGC == gc.KEY_LEFT || pressedKeyGC == gc.KEY_RIGHT || pressedKeyGC == gc.KEY_UP || pressedKeyGC == gc.KEY_DOWN {
-				win.MovePrint(0,0,"Main Window ", gc.KeyString(pressedKeyGC))
-			} else {
-				pressedKey := unicode.ToLower(rune(pressedKeyGC))
-				keystrokesLetter(win, cancel, pressedKey)
+	case <-ctx.Done():
+		return
+	case key := <-ch:
+		switch key {
+		case gc.KEY_LEFT, 'h':
+			//win.MovePrint(0, 0, "Main Window LEFT ARROW")
+		case gc.KEY_RIGHT, 'l':
+			//win.MovePrint(0, 0, "Main Window RIGHT ARROW")
+		case gc.KEY_UP, 'k':
+			//win.MovePrint(0, 0, "Main Window UP ARROW")
+		case gc.KEY_DOWN, 'j':
+			//win.MovePrint(0, 0, "Main Window DOWN ARROW")
+		default:
+			// Если это не специальная клавиша — обрабатываем как символ
+			if key >= 0 && key <= 127 { // Это ASCII
+				r := unicode.ToLower(rune(key))
+				keystrokesLetter(win, cancel, r)
 			}
+		}
 	}
 }
 
 func keystrokesLetter(win *gc.Window, cancel context.CancelFunc, pressedKey rune) {
 	switch pressedKey {
-		case 'q', gc.KEY_LEFT:
-			win.MovePrint(0,0,"Main Window CLOSING ", pressedKey)	
-			cancel()
-		//     return ActionMove{-1, 0}
-		// case 'j', gc.KEY_DOWN:
-		//     return ActionMove{0, 1}
-		// case 'k', gc.KEY_UP:
-		//     return ActionMove{0, -1}
-		// case 'l', gc.KEY_RIGHT:
-		//     return ActionMove{1, 0}
-		// case 'y':
-		//     return ActionMove{-1, -1}
-		// case 'u':
-		//     return ActionMove{1, -1}
-		// case 'b':
-		//     return ActionMove{-1, 1}
-		// case 'n':
-		//     return ActionMove{1, 1}
-				
-		// case '>':
-		//     return ActionDescend
-		// case '<':
-		//     return ActionAscend
-		// case ',':
-		//     return ActionPickup
-		// case 'i':
-		//     return ActionInventory
-		// case 'd':
-		//     return ActionDrop
-		// case 'e':
-		//     return ActionUse
-		// case 'w':
-		//     return ActionWield
-		// case 'r':
-		//     return ActionRead
-		// case 'q':
-		//     return ActionQuaff
-				
-		// case '?':
-		//     g.showHelp()
-		//     continue
-		// case 'S':
-		//     g.saveGame()
-		//     continue
-		// case 'Q':
-		//     if g.confirmQuit() {
-		//         return ActionQuit
-		//     }
-		//     continue
-				
-		default:
-				win.MovePrint(0,0,"Main Window ", gc.KeyString(gc.Key(pressedKey)))
-				win.Refresh()
+	
+	// case 'y':
+	//     return ActionMove{-1, -1}
+	// case 'u':
+	//     return ActionMove{1, -1}
+	// case 'b':
+	//     return ActionMove{-1, 1}
+	// case 'n':
+	//     return ActionMove{1, 1}
 
-				// continue
-		}
+	// case '>':
+	//     return ActionDescend
+	// case '<':
+	//     return ActionAscend
+	// case ',':
+	//     return ActionPickup
+	// case 'i':
+	//     return ActionInventory
+	// case 'd':
+	//     return ActionDrop
+	// case 'e':
+	//     return ActionUse
+	// case 'w':
+	//     return ActionWield
+	// case 'r':
+	//     return ActionRead
+	// case 'q':
+	//     return ActionQuaff
+
+	// case '?':
+	//     g.showHelp()
+	//     continue
+	// case 'S':
+	//     g.saveGame()
+	//     continue
+	// case 'Q':
+	//     if g.confirmQuit() {
+	//         return ActionQuit
+	//     }
+	//     continue
+	case 'q':
+		cancel()
+	default:
+		win.Refresh()
+
+		// continue
+	}
 }
