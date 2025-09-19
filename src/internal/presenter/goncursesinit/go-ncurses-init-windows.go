@@ -27,8 +27,9 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 		
 		return nil, fmt.Errorf("Ошибочка в mainWindow: %s", err)
 	}
-
+	
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
+	win.Keypad(true)
 
 	return win, nil
 }
