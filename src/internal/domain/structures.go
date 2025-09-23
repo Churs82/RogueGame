@@ -40,7 +40,7 @@ type Corridor struct {
 }
 
 type Enemy struct {
-	Etype     string
+	myType    int
 	Health    uint
 	Dexterity uint
 	Strength  uint
@@ -48,14 +48,18 @@ type Enemy struct {
 	Location  Coord
 }
 
+func (e *Enemy) GetType() int {
+	return e.myType
+}
+
 type Item struct {
-	Etype     string
-	Subtype   string
-	Health    uint
-	MaxHealth uint
-	Dexterity uint
-	Strength  uint
-	Value     uint
+	myType   int
+	Value    uint
+	Location Coord
+}
+
+func (i *Item) GetType() int {
+	return i.myType
 }
 
 type Backpack struct {

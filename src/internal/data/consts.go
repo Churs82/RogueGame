@@ -28,18 +28,81 @@ const (
 )
 
 // отображения
-
 var Pixels = map[int]gc.Char{
-	0: ' ',
-	1: gc.ACS_ULCORNER, // верхний левый угол
-	2: gc.ACS_URCORNER, // верхний правый угол
-	3: gc.ACS_LLCORNER, // нижний левый угол
-	4: gc.ACS_LRCORNER, // нижний правый угол
-	5: gc.ACS_VLINE,    // вертикальная стенка
-	6: gc.ACS_HLINE,    // горизонтальная стенка
-	7: gc.ACS_PLUS,     // проход
+	Nothing:  ' ',
+	UlCorner: gc.ACS_ULCORNER, // верхний левый угол
+	UrCorner: gc.ACS_URCORNER, // верхний правый угол
+	LlCorner: gc.ACS_LLCORNER, // нижний левый угол
+	LrCorner: gc.ACS_LRCORNER, // нижний правый угол
+	Vline:    gc.ACS_VLINE,    // вертикальная стенка
+	Hline:    gc.ACS_HLINE,    // горизонтальная стенка
+	Door:     gc.ACS_PLUS,     // проход
 
-	100: '.', // комната
+	EmptyRoom: '.', // комната
 
-	101: gc.ACS_CKBOARD, // коридор
+	Corridor: gc.ACS_CKBOARD, // коридор
+	Player:   gc.ACS_DIAMOND, // игрок
+
+	Zombie:  'z', // зомби
+	Vampire: 'v', // вампир
+	Ghost:   'g', // призрак
+	Ogre:    'o', // огр
+	Snake:   's', // змей
 }
+
+const (
+	InteractionMask   = 10000
+	ObjectTypeMask    = 1000
+	ObjectSubTypeMask = 100
+)
+
+const (
+	//типы объектов с которыми невозможно взаимоействие
+	Nothing  = 0
+	UlCorner = 1
+	UrCorner = 2
+	LlCorner = 3
+	LrCorner = 4
+	Vline    = 5
+	Hline    = 6
+
+	//типы объектов с которыми возможно взаимоействие
+
+	//по которым ходят
+	FreSpace = 10
+	//подтипы
+	EmptyRoom = 100
+	Corridor  = 101
+	Door      = 102
+
+	//по которым не ходят, но атакуют
+	Hero  = 11
+	Enemy = 12
+
+	//подтипы
+	Player = 110
+
+	Zombie  = 120
+	Vampire = 121
+	Ghost   = 122
+	Ogre    = 123
+	Snake   = 124
+
+	//предметы, на них можно наступить и забрать
+	Item = 13
+	//подтипы
+	Gold = 130
+	Food = 131
+
+	HealthPotion    = 132
+	StrengthPotion  = 133
+	DexterityPotion = 134
+
+	HealthScript    = 135
+	StrengthScript  = 136
+	DexterityScript = 137
+
+	Weapon = 138
+
+	Exit = 139
+)
