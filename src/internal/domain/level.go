@@ -25,6 +25,7 @@ func newRoom() *Room {
 func (l *Level) initField() {
 	generateRooms(l)
 	generateCorridors(l)
+	generateEnemy(l)
 }
 
 func generateRooms(level *Level) {
