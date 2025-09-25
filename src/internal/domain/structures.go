@@ -9,7 +9,7 @@ type Coord struct {
 
 type GameSession struct {
 	Level      Level
-	Player     Character
+	player     Character
 	mapChannel chan GameMap
 }
 

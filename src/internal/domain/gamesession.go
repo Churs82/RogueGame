@@ -17,11 +17,10 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 }
 
 func NewGameSession() *GameSession {
-	ch := make(chan GameMap)
 	return &GameSession{
-		Level:      *initField(),
-		Player:     *newCharacter(),
-		mapChannel: ch,
+		player:     *newCharacter(),
+		Level:      *newLevel(),
+		mapChannel: make(chan GameMap),
 	}
 
 }
@@ -31,7 +30,7 @@ func GetMapChannel() chan GameMap {
 }
 
 func GetPlayer() *Character {
-	return &gs.Player
+	return &gs.player
 }
 
 func (gs *GameSession) GetLevel() *Level {
@@ -43,7 +42,7 @@ func (gs *GameSession) GetRoom(index int) *Room {
 }
 
 func (gs *GameSession) GenerateLevel() {
-	gs.Level = *initField()
+	gs.Level.initField()
 }
 
 func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
@@ -90,7 +89,7 @@ func (gs *GameSession) makeMap() GameMap {
 		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
 	}
 
-	gamemap[gs.Player.Location.Y][gs.Player.Location.X] = data.Player
+	gamemap[gs.player.Location.Y][gs.player.Location.X] = data.Player
 
 	return gamemap
 
