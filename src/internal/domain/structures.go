@@ -25,9 +25,15 @@ type Character struct {
 type Level struct {
 	Rooms       []Room
 	Connections []Corridor
+	Enemies     []Enemy
+	Items       []Item
+}
 
-	Enemies []Enemy
-	Items   []Item
+func (l *Level) getSizeRoom(ind int) int {
+	x := l.Rooms[ind].BottomRight.X - l.Rooms[ind].TopLeft.X + 1
+	y := l.Rooms[ind].BottomRight.Y - l.Rooms[ind].TopLeft.Y + 1
+
+	return x * y
 }
 
 type Room struct {
@@ -40,16 +46,17 @@ type Corridor struct {
 }
 
 type Enemy struct {
-	myType    int
+	Type      int
 	Health    uint
 	Dexterity uint
 	Strength  uint
 	Hostility uint
 	Location  Coord
+	Behavior  EnemyBehavior
 }
 
 func (e *Enemy) GetType() int {
-	return e.myType
+	return e.Type
 }
 
 type Item struct {

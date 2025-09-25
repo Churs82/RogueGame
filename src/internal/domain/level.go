@@ -26,6 +26,7 @@ func initField() *Level {
 	level := newLevel()
 	generateRooms(level)
 	generateCorridors(level)
+	generateEnemy(level)
 	return level
 }
 

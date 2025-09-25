@@ -23,7 +23,6 @@ func NewGameSession() *GameSession {
 		Player:     *newCharacter(),
 		mapChannel: ch,
 	}
-
 }
 
 func GetMapChannel() chan GameMap {
