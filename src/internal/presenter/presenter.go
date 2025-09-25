@@ -1,12 +1,13 @@
 package presenter
 
 import (
+	"context"
+	"fmt"
 	"rogue/internal/data"
 	"rogue/internal/domain"
 	"rogue/internal/presenter/goncursesinit"
-	"context"
 	"sync"
-	"fmt" 
+
 	gc "github.com/rthornton128/goncurses"
 )
 
@@ -23,23 +24,20 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 
 	win.Print("Main Window")
 	win.Refresh()
-	
 
 	domain.Init(ctx2, wg)
 	wg.Add(1)
-	go RefreshLoop(ctx2,wg,win,cancel)
-	
+	go RefreshLoop(ctx2, wg, win, cancel)
+
 }
 
 func End() {
 	goncursesinit.End()
 }
 
-
-
-func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *gc.Window, cancel context.CancelFunc) {
+func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel context.CancelFunc) {
 	defer wg.Done()
-	for{
+	for {
 		select {
 		case <-ctx.Done():
 			return
@@ -51,10 +49,10 @@ func RefreshLoop(ctx context.Context,wg *sync.WaitGroup, win *gc.Window, cancel 
 }
 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
-	for i := 0; i < data.GameHeight; i++ {
-		for j := 0; j < data.GameWidth; j++ {
-			if GM[i][j] > -1 {
-				win.MoveAddChar(i + 1, j + 1, data.Pixels[GM[i][j]])
+	for i, a := range GM {
+		for j, v := range a {
+			if v > -1 {
+				win.MoveAddChar(i+1, j+1, data.Pixels[v/data.ObjectSubTypeMask])
 			}
 		}
 	}

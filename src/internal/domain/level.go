@@ -22,12 +22,9 @@ func newRoom() *Room {
 	}
 }
 
-func initField() *Level {
-	level := newLevel()
-	generateRooms(level)
-	generateCorridors(level)
-	generateEnemy(level)
-	return level
+func (l *Level) initField() {
+	generateRooms(l)
+	generateCorridors(l)
 }
 
 func generateRooms(level *Level) {
@@ -58,8 +55,8 @@ func generateRooms(level *Level) {
 			room.BottomRight.Y = r.Intn(bottomRightY-(room.TopLeft.Y+data.RoomMinHeight)) + room.TopLeft.Y + data.RoomMinHeight
 
 			if curRoom == playerRoom {
-				//gs.Player.Location.X = r.Intn(room.BottomRight.X-room.TopLeft.X) + room.TopLeft.X
-				//gs.Player.Location.Y = r.Intn(room.BottomRight.Y-room.TopLeft.Y) + room.TopLeft.Y
+				gs.player.Location.X = r.Intn(room.BottomRight.X-room.TopLeft.X) + room.TopLeft.X
+				gs.player.Location.Y = r.Intn(room.BottomRight.Y-room.TopLeft.Y) + room.TopLeft.Y
 			}
 			level.Rooms = append(level.Rooms, *room)
 			curRoom++
