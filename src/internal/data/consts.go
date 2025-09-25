@@ -32,8 +32,8 @@ var Pixels = map[int]gc.Char{
 	Nothing:  ' ',
 	UlCorner: gc.ACS_ULCORNER, // верхний левый угол
 	UrCorner: gc.ACS_URCORNER, // верхний правый угол
-	LlCorner: gc.ACS_LLCORNER, // нижний левый угол
-	LrCorner: gc.ACS_LRCORNER, // нижний правый угол
+	BlCorner: gc.ACS_LLCORNER, // нижний левый угол
+	BrCorner: gc.ACS_LRCORNER, // нижний правый угол
 	Vline:    gc.ACS_VLINE,    // вертикальная стенка
 	Hline:    gc.ACS_HLINE,    // горизонтальная стенка
 	Door:     gc.ACS_PLUS,     // проход
@@ -41,7 +41,7 @@ var Pixels = map[int]gc.Char{
 	EmptyRoom: '.', // комната
 
 	Corridor: gc.ACS_CKBOARD, // коридор
-	Player:   gc.ACS_DIAMOND, // игрок
+	Player:   '@',            // игрок
 
 	Zombie:  'z', // зомби
 	Vampire: 'v', // вампир
@@ -61,17 +61,17 @@ const (
 	Nothing  = 0
 	UlCorner = 1
 	UrCorner = 2
-	LlCorner = 3
-	LrCorner = 4
+	BlCorner = 3
+	BrCorner = 4
 	Vline    = 5
 	Hline    = 6
 
 	//типы объектов с которыми возможно взаимоействие
 
 	//по которым ходят
-	FreSpace = 10
+	FreSpace = 10 //000
 	//подтипы
-	EmptyRoom = 100
+	EmptyRoom = 100 //00
 	Corridor  = 101
 	Door      = 102
 

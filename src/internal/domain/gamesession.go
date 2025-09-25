@@ -60,27 +60,57 @@ func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
 
 func (gs *GameSession) makeMap() GameMap {
 	var gamemap GameMap
-	for _, c := range gs.Level.Connections {
-		for _, a := range c.Area {
-			if a.X >= data.GameWidth || a.Y >= data.GameHeight {
-				fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
-			} else {
-				gamemap[a.Y][a.X] = data.Corridor
-			}
-		}
-	}
 
 	for n, r := range gs.Level.Rooms {
+
 		for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 			for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
 				if i >= data.GameWidth || j >= data.GameHeight {
 					fmt.Errorf("неправильные координаты комнаты номер %d : %d %d", n, i, j)
 				} else {
-					gamemap[j][i] = data.EmptyRoom
+					gamemap[j][i] = data.EmptyRoom*data.ObjectSubTypeMask + n
+					if i == r.TopLeft.X && i > 0 {
+						gamemap[j][i-1] = data.Vline*data.ObjectSubTypeMask + n
+						if j == r.TopLeft.Y && j > 0 {
+							gamemap[j-1][i-1] = data.UlCorner*data.ObjectSubTypeMask + n
+						}
+					}
+					if i == r.BottomRight.X && i < data.GameWidth-1 {
+						gamemap[j][i+1] = data.Vline*data.ObjectSubTypeMask + n
+						if j == r.BottomRight.Y && j < data.GameHeight-1 {
+							gamemap[j+1][i+1] = data.BrCorner*data.ObjectSubTypeMask + n
+						}
+					}
+					if j == r.TopLeft.Y && j > 0 {
+						gamemap[j-1][i] = data.Hline*data.ObjectSubTypeMask + n
+
+						if i == r.BottomRight.X && i < data.GameWidth-1 {
+							gamemap[j-1][i+1] = data.UrCorner*data.ObjectSubTypeMask + n
+						}
+					}
+					if j == r.BottomRight.Y && j < data.GameHeight-1 {
+						gamemap[j+1][i] = data.Hline*data.ObjectSubTypeMask + n
+						if i == r.TopLeft.X && i > 0 {
+							gamemap[j+1][i-1] = data.BlCorner*data.ObjectSubTypeMask + n
+						}
+					}
 				}
 			}
 		}
 	}
+
+	for n, c := range gs.Level.Connections {
+		for _, a := range c.Area {
+			if a.X >= data.GameWidth || a.Y >= data.GameHeight {
+				fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
+			} else if gamemap[a.Y][a.X] != 0 {
+				gamemap[a.Y][a.X] = data.Door * data.ObjectSubTypeMask
+			} else {
+				gamemap[a.Y][a.X] = data.Corridor*data.ObjectSubTypeMask + n
+			}
+		}
+	}
+
 	for i, n := range gs.Level.Enemies {
 		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
 	}
@@ -89,7 +119,7 @@ func (gs *GameSession) makeMap() GameMap {
 		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
 	}
 
-	gamemap[gs.player.Location.Y][gs.player.Location.X] = data.Player
+	gamemap[gs.player.Location.Y][gs.player.Location.X] = data.Player * data.ObjectSubTypeMask
 
 	return gamemap
 
