@@ -40,7 +40,7 @@ func generateRooms(level *Level) {
 
 			areaWidth := data.GameWidth / data.NumRoomsX
 			areaHeight := data.GameHeight / data.NumRoomsY
-			topLeft := col*areaWidth + padding
+			topLeftX := col*areaWidth + padding
 			topLeftY := row*areaHeight + padding
 			bottomRightX := (col+1)*areaWidth - padding
 			bottomRightY := (row+1)*areaHeight - padding
