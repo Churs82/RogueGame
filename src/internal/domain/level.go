@@ -1,9 +1,7 @@
 package domain
 
 import (
-	"math/rand"
 	"rogue/internal/data"
-	"time"
 )
 
 func newLevel() *Level {
@@ -33,31 +31,31 @@ func generateRooms(level *Level) {
 		padding = 2
 	)
 
-	r := rand.New(rand.NewSource(time.Now().UnixNano()))
+	initRand()
 
-	playerRoom := r.Intn(data.NumRoomsX*data.NumRoomsY - 1)
+	playerRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-1)
 	curRoom := 0
 	for row := range data.NumRoomsY {
 		for col := range data.NumRoomsX {
 
 			areaWidth := data.GameWidth / data.NumRoomsX
 			areaHeight := data.GameHeight / data.NumRoomsY
-			topLeftX := col*areaWidth + padding
+			topLeft := col*areaWidth + padding
 			topLeftY := row*areaHeight + padding
 			bottomRightX := (col+1)*areaWidth - padding
 			bottomRightY := (row+1)*areaHeight - padding
 
 			room := newRoom()
 			//randomNumber := rand.Intn(max-min) + min
-			room.TopLeft.X = r.Intn(bottomRightX-data.RoomMinWidth-topLeftX) + topLeftX
-			room.TopLeft.Y = r.Intn(bottomRightY-data.RoomMinHeight-topLeftY) + topLeftY
+			room.TopLeft.X = randInt(topLeftX, bottomRightX-data.RoomMinWidth)
+			room.TopLeft.Y = randInt(topLeftY, bottomRightY-data.RoomMinHeight)
 
-			room.BottomRight.X = r.Intn(bottomRightX-(room.TopLeft.X+data.RoomMinWidth)) + room.TopLeft.X + data.RoomMinWidth
-			room.BottomRight.Y = r.Intn(bottomRightY-(room.TopLeft.Y+data.RoomMinHeight)) + room.TopLeft.Y + data.RoomMinHeight
+			room.BottomRight.X = randInt(room.TopLeft.X+data.RoomMinWidth, bottomRightX)
+			room.BottomRight.Y = randInt(room.TopLeft.Y+data.RoomMinHeight, bottomRightY)
 
 			if curRoom == playerRoom {
-				gs.player.Location.X = r.Intn(room.BottomRight.X-room.TopLeft.X) + room.TopLeft.X
-				gs.player.Location.Y = r.Intn(room.BottomRight.Y-room.TopLeft.Y) + room.TopLeft.Y
+				gs.player.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
+				gs.player.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
 			}
 			level.Rooms = append(level.Rooms, *room)
 			curRoom++
@@ -91,19 +89,18 @@ func generateCorridors(level *Level) {
 }
 
 func makeHCorridor(room1 Room, room2 Room) *Corridor {
-	random := rand.New(rand.NewSource(time.Now().UnixNano()))
 	corridor := newCorridor()
 	startX := room1.BottomRight.X + 1
 	finishX := room2.TopLeft.X - 1
 	//randomNumber := rand.Intn(max-min) + min - random Y coordinate for the doors
-	startY := random.Intn(room1.BottomRight.Y-room1.TopLeft.Y) + room1.TopLeft.Y
-	finishY := random.Intn(room2.BottomRight.Y-room2.TopLeft.Y) + room2.TopLeft.Y
+	startY := randInt(room1.TopLeft.Y, room1.BottomRight.Y)
+	finishY := randInt(room2.TopLeft.Y, room2.BottomRight.Y)
 
 	//first cell of corridor
 	corridor.Area = append(corridor.Area, Coord{startX, startY})
 
 	//random place for  vertical part
-	edgeX := rand.Intn(finishX-1-startX-1) + startX + 1
+	edgeX := randInt(startX+1, finishX-1)
 	y := startY
 	for x := startX + 1; x < finishX; x++ {
 		if x == edgeX {
@@ -123,19 +120,18 @@ func makeHCorridor(room1 Room, room2 Room) *Corridor {
 }
 
 func makeVCorridor(room1 Room, room2 Room) *Corridor {
-	random := rand.New(rand.NewSource(time.Now().UnixNano()))
 	corridor := newCorridor()
 	startY := room1.BottomRight.Y + 1
 	finishY := room2.TopLeft.Y - 1
 	//randomNumber := rand.Intn(max-min) + min - random X coordinate for the doors
-	startX := random.Intn(room1.BottomRight.X-room1.TopLeft.X) + room1.TopLeft.X
-	finishX := random.Intn(room2.BottomRight.X-room2.TopLeft.X) + room2.TopLeft.X
+	startX := randInt(room1.TopLeft.X, room1.BottomRight.X)
+	finishX := randInt(room2.TopLeft.X, room2.BottomRight.X)
 
 	//first cell of corridor
 	corridor.Area = append(corridor.Area, Coord{startX, startY})
 
 	//random place for  vertical part
-	edgeY := rand.Intn(finishY-1-startY-1) + startY + 1
+	edgeY := randInt(startY+1, finishY-1)
 	x := startX
 	for y := startY + 1; y < finishY; y++ {
 		if y == edgeY {
