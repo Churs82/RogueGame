@@ -23,7 +23,6 @@ func newRoom() *Room {
 func (l *Level) initField() {
 	generateRooms(l)
 	generateCorridors(l)
-	generateEnemy(l)
 }
 
 func generateRooms(level *Level) {
@@ -56,7 +55,10 @@ func generateRooms(level *Level) {
 			if curRoom == playerRoom {
 				gs.player.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
 				gs.player.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
+			} else {
+				level.Enemies = generateEnemy(*room, level.Enemies)
 			}
+
 			level.Rooms = append(level.Rooms, *room)
 			curRoom++
 		}

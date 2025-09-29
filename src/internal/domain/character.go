@@ -6,7 +6,7 @@ func newCharacter() *Character {
 	return &Character{
 		Health:        data.StartHealth,
 		MaxHealth:     data.StartHealth,
-		Location:      Coord{0, 0},
+		Entity:        Entity{eType: data.Player, Location: Coord{0, 0}},
 		Dexterity:     data.StartDexterity,
 		Strength:      data.StartStrength,
 		CurrentWeapon: 0,

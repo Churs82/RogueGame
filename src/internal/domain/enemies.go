@@ -1,7 +1,7 @@
 package domain
 
 import (
-	"math/rand"
+	"rogue/internal/data"
 )
 
 type EnemyBehavior interface {
@@ -65,65 +65,62 @@ func SerpentMove(currentPos Coord, playerPos Coord, level *Level) Coord {
 
 func getCoord(room Room) Coord {
 	// ToDo добавить проверки на занятость клетки
-	x := rand.Intn(room.BottomRight.X-room.TopLeft.X+1) + room.TopLeft.X
-	y := rand.Intn(room.BottomRight.Y-room.TopLeft.Y+1) + room.TopLeft.Y
+	x := randInt(room.TopLeft.X, room.BottomRight.X)
+	y := randInt(room.TopLeft.Y, room.BottomRight.Y)
 	pos := Coord{X: x, Y: y}
 
 	return pos
 }
 
-func generateEnemy(level *Level) {
-	for i, room := range level.Rooms {
-		var numberEnemys int
-		if level.getSizeRoom(i) <= 6 {
-			continue
-		} else if level.getSizeRoom(i) <= 10 {
-			numberEnemys = 1
-		} else {
-			numberEnemys = rand.Intn(3) //ToDo + numberLevel * level.getSizeRoom(i) / 200
-		}
-
-		for j := 0; j < numberEnemys; j++ {
-			kindEnemy := rand.Intn(5) + 120
-
-			location := getCoord(room)
-			enemy := newEnemy(kindEnemy, location)
-
-			level.Enemies = append(level.Enemies, *enemy)
-		}
+func generateEnemy(room Room, enemyArr []Enemy) []Enemy {
+	var numberEnemys int
+	if room.getSize() <= 6 {
+		numberEnemys = 0
+	} else if room.getSize() <= 10 {
+		numberEnemys = 1
+	} else {
+		numberEnemys = randInt(1, 3) //ToDo + numberLevel * level.getSizeRoom(i) / 200
 	}
+
+	for j := 0; j < numberEnemys; j++ {
+		kindEnemy := randInt(data.Zombie, data.Snake)
+		location := getCoord(room)
+		enemy := newEnemy(kindEnemy, location)
+		enemyArr = append(enemyArr, *enemy)
+	}
+	return enemyArr
 }
 
 var enemyTemplates = map[int]Enemy{
-	120: {
+	data.Zombie: {
 		Health:    75,
 		Dexterity: 50,
 		Strength:  75,
 		Hostility: 75,
 		Behavior:  &Zombie{},
 	},
-	121: {
+	data.Vampire: {
 		Health:    75,
 		Dexterity: 75,
 		Strength:  75,
 		Hostility: 100,
 		Behavior:  &Vampire{},
 	},
-	122: {
+	data.Ghost: {
 		Health:    50,
 		Dexterity: 75,
 		Strength:  50,
 		Hostility: 50,
 		Behavior:  &Ghost{},
 	},
-	123: {
+	data.Ogre: {
 		Health:    100,
 		Dexterity: 50,
 		Strength:  100,
 		Hostility: 75,
 		Behavior:  &Ogre{},
 	},
-	124: {
+	data.Snake: {
 		Health:    50,
 		Dexterity: 100,
 		Strength:  50,
@@ -135,12 +132,11 @@ var enemyTemplates = map[int]Enemy{
 func newEnemy(enemyType int, location Coord) *Enemy {
 	stats := enemyTemplates[enemyType]
 	return &Enemy{
-		Type:      enemyType,
+		Entity:    Entity{eType: enemyType, Location: location},
 		Health:    stats.Health,
 		Dexterity: stats.Dexterity,
 		Strength:  stats.Strength,
 		Hostility: stats.Hostility,
-		Location:  location,
 		Behavior:  stats.Behavior,
 	}
 }

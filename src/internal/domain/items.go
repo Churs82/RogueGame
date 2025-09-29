@@ -9,5 +9,5 @@ type Gold struct {
 }
 
 func NewGold(value uint) *Gold {
-	return &Gold{Item{myType: data.Gold, Value: uint(value)}}
+	return &Gold{Item{Entity: Entity{eType: data.Gold}, Value: uint(value)}}
 }
