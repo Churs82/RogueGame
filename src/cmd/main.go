@@ -1,15 +1,16 @@
 package main
 
 import (
-	"rogue/internal/presenter"
 	"context"
-	"sync"
 	"fmt"
+	"rogue/internal/presenter"
+	"sync"
 )
 
 func main() {
 	wg := &sync.WaitGroup{}
 	presenter.Init(context.Background(), wg)
-	wg.Wait()           // Wait for all workers to finish
+	defer presenter.End()
+	wg.Wait() // Wait for all workers to finish
 	fmt.Println("All workers have exited.")
 }

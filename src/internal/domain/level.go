@@ -1,5 +1,9 @@
 package domain
 
+import (
+	"rogue/internal/data"
+)
+
 func newLevel() *Level {
 	return &Level{
 		Rooms:       make([]Room, 0),
@@ -16,32 +20,134 @@ func newRoom() *Room {
 	}
 }
 
-func initField() *Level {
-	level := newLevel()
-	generateRooms(level)
-	return level
+func (l *Level) initField() {
+	generateRooms(l)
+	generateCorridors(l)
 }
 
 func generateRooms(level *Level) {
 	const (
-		roomWidth  = 5
-		roomHeight = 3
-		spacing    = 3
-		gridSize   = 3
-		margin     = 5
+		padding = 2
 	)
 
-	for row := range gridSize {
-		for col := range gridSize {
-			topLeftX := margin + col*(roomWidth+spacing)
-			topLeftY := margin + row*(roomHeight+spacing)
+	initRand()
 
-			room := Room{
-				TopLeft:     Coord{topLeftY, topLeftX},
-				BottomRight: Coord{topLeftY + roomHeight - 1, topLeftX + roomWidth - 1},
+	playerRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-1)
+	curRoom := 0
+	for row := range data.NumRoomsY {
+		for col := range data.NumRoomsX {
+
+			areaWidth := data.GameWidth / data.NumRoomsX
+			areaHeight := data.GameHeight / data.NumRoomsY
+			topLeftX := col*areaWidth + padding
+			topLeftY := row*areaHeight + padding
+			bottomRightX := (col+1)*areaWidth - padding
+			bottomRightY := (row+1)*areaHeight - padding
+
+			room := newRoom()
+			//randomNumber := rand.Intn(max-min) + min
+			room.TopLeft.X = randInt(topLeftX, bottomRightX-data.RoomMinWidth)
+			room.TopLeft.Y = randInt(topLeftY, bottomRightY-data.RoomMinHeight)
+
+			room.BottomRight.X = randInt(room.TopLeft.X+data.RoomMinWidth, bottomRightX)
+			room.BottomRight.Y = randInt(room.TopLeft.Y+data.RoomMinHeight, bottomRightY)
+
+			if curRoom == playerRoom {
+				gs.player.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
+				gs.player.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
+			} else {
+				level.Enemies = generateEnemy(*room, level.Enemies)
 			}
 
-			level.Rooms = append(level.Rooms, room)
+			level.Rooms = append(level.Rooms, *room)
+			curRoom++
 		}
 	}
+}
+
+func newCorridor() *Corridor {
+	return &Corridor{
+		Area: make([]Coord, 0),
+	}
+}
+
+func generateCorridors(level *Level) {
+
+	for n := 0; n < data.NumRoomsY; n++ {
+		for m := 0; m < data.NumRoomsX; m++ {
+			//generate horizontal corridors
+			if m+1 < data.NumRoomsX {
+				corridor := makeHCorridor(level.Rooms[n*data.NumRoomsX+m], level.Rooms[n*data.NumRoomsX+m+1])
+				level.Connections = append(level.Connections, *corridor)
+			}
+
+			//generate vertical corridors
+			if n+1 < data.NumRoomsY {
+				corridor := makeVCorridor(level.Rooms[n*data.NumRoomsX+m], level.Rooms[(n+1)*data.NumRoomsX+m])
+				level.Connections = append(level.Connections, *corridor)
+			}
+		}
+	}
+}
+
+func makeHCorridor(room1 Room, room2 Room) *Corridor {
+	corridor := newCorridor()
+	startX := room1.BottomRight.X + 1
+	finishX := room2.TopLeft.X - 1
+	//randomNumber := rand.Intn(max-min) + min - random Y coordinate for the doors
+	startY := randInt(room1.TopLeft.Y, room1.BottomRight.Y)
+	finishY := randInt(room2.TopLeft.Y, room2.BottomRight.Y)
+
+	//first cell of corridor
+	corridor.Area = append(corridor.Area, Coord{startX, startY})
+
+	//random place for  vertical part
+	edgeX := randInt(startX+1, finishX-1)
+	y := startY
+	for x := startX + 1; x < finishX; x++ {
+		if x == edgeX {
+			for ; y < finishY; y++ {
+				corridor.Area = append(corridor.Area, Coord{x, y})
+			}
+			for ; y > finishY; y-- {
+				corridor.Area = append(corridor.Area, Coord{x, y})
+			}
+			y = finishY
+		}
+		corridor.Area = append(corridor.Area, Coord{x, y})
+	}
+	//last cell of corridor
+	corridor.Area = append(corridor.Area, Coord{finishX, finishY})
+	return corridor
+}
+
+func makeVCorridor(room1 Room, room2 Room) *Corridor {
+	corridor := newCorridor()
+	startY := room1.BottomRight.Y + 1
+	finishY := room2.TopLeft.Y - 1
+	//randomNumber := rand.Intn(max-min) + min - random X coordinate for the doors
+	startX := randInt(room1.TopLeft.X, room1.BottomRight.X)
+	finishX := randInt(room2.TopLeft.X, room2.BottomRight.X)
+
+	//first cell of corridor
+	corridor.Area = append(corridor.Area, Coord{startX, startY})
+
+	//random place for  vertical part
+	edgeY := randInt(startY+1, finishY-1)
+	x := startX
+	for y := startY + 1; y < finishY; y++ {
+		if y == edgeY {
+			for ; x < finishX; x++ {
+				corridor.Area = append(corridor.Area, Coord{x, y})
+			}
+			for ; x > finishX; x-- {
+				corridor.Area = append(corridor.Area, Coord{x, y})
+			}
+			x = finishX
+		}
+		corridor.Area = append(corridor.Area, Coord{x, y})
+	}
+	//last cell of corridor
+	corridor.Area = append(corridor.Area, Coord{finishX, finishY})
+	return corridor
 }

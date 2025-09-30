@@ -8,28 +8,28 @@ import (
 )
 
 func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
-	y, x := 0, 0
 	height, widht := stdscr.MaxYX()
-	if height > data.MainWindowHeight {
-		y =  2
+	if height < data.MainWindowHeight || widht < data.MainWindowWidth {
+		gc.ResizeTerm(data.MainWindowHeight, data.MainWindowWidth)
+		height, widht = stdscr.MaxYX()
+		//return nil, fmt.Errorf("ошибка в размерах экрана. Увеличьте размер консоли c %dx%d на %dx%d", height, widht, data.MainWindowHeight, data.MainWindowWidth)
 	}
-	if widht > data.MainWindowWidth {
-		x =  2
-	}
+	
 
 	win, err := gc.NewWindow(
-		height,
-		widht,
-		y,
-		x,
+		data.MainWindowHeight,
+		data.MainWindowWidth,
+		(height - data.MainWindowHeight) / 2,
+		(widht - data.MainWindowWidth) / 2,
 	)
-	if err != nil {
-		fmt.Println("Ошибочка в mainWindow:", err)
-		return nil, err
-	}
 
+	if err != nil {
+		
+		return nil, fmt.Errorf("Ошибочка в mainWindow: %s", err)
+	}
+	
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
+	win.Keypad(true)
 
 	return win, nil
-
 }

@@ -9,14 +9,23 @@ type Coord struct {
 
 type GameSession struct {
 	Level      Level
-	Player     Character
+	player     Character
 	mapChannel chan GameMap
 }
 
+type Entity struct {
+	Location Coord
+	eType    int
+}
+
+func (e *Entity) GetType() int {
+	return e.eType
+}
+
 type Character struct {
+	Entity
 	Health        uint
 	MaxHealth     uint
-	Location      Coord
 	Dexterity     uint
 	Strength      uint
 	CurrentWeapon uint
@@ -25,9 +34,15 @@ type Character struct {
 type Level struct {
 	Rooms       []Room
 	Connections []Corridor
+	Enemies     []Enemy
+	Items       []Item
+}
 
-	Enemies []Enemy
-	Items   []Item
+func (r *Room) getSize() int {
+	x := r.BottomRight.X - r.TopLeft.X + 1
+	y := r.BottomRight.Y - r.TopLeft.Y + 1
+
+	return x * y
 }
 
 type Room struct {
@@ -40,26 +55,21 @@ type Corridor struct {
 }
 
 type Enemy struct {
-	Etype     string
+	Entity
 	Health    uint
 	Dexterity uint
 	Strength  uint
 	Hostility uint
-	Location  Coord
+	Behavior  EnemyBehavior
 }
 
 type Item struct {
-	Etype     string
-	Subtype   string
-	Health    uint
-	MaxHealth uint
-	Dexterity uint
-	Strength  uint
-	Value     uint
+	Entity
+	Value uint
 }
 
 type Backpack struct {
 	Items []Item
 }
 
-type GameMap [data.GameHight][data.GameWidth]int
+type GameMap [data.GameHeight][data.GameWidth]int
