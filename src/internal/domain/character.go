@@ -25,8 +25,8 @@ func (c *Character) Move(dx, dy int) {
 	}
 
 	// 2. Получаем текущую карту
-	gs := GetGameSession()
-	cellValue := gs.currentMap[newY][newX]
+	currentMap := <-GetMapChannel()
+	cellValue := currentMap[newY][newX]
 	cellType := cellValue / data.ObjectSubTypeMask
 
 	// 3. Разрешено ли ходить?

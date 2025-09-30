@@ -47,11 +47,8 @@ func (gs *GameSession) GenerateLevel() {
 func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for {
-		newMap := gs.makeMap()
-		gs.currentMap = newMap // ← сохраняем копию
-
 		select {
-		case gs.mapChannel <- newMap:
+		case gs.mapChannel <- gs.makeMap():
 		case <-ctx.Done():
 			close(gs.mapChannel)
 			return
