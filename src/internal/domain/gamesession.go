@@ -47,14 +47,16 @@ func (gs *GameSession) GenerateLevel() {
 func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for {
+		newMap := gs.makeMap()
+		gs.currentMap = newMap // ← сохраняем копию
+
 		select {
-		case gs.mapChannel <- gs.makeMap():
+		case gs.mapChannel <- newMap:
 		case <-ctx.Done():
 			close(gs.mapChannel)
 			return
 		}
 	}
-
 }
 
 func (gs *GameSession) makeMap() GameMap {
@@ -122,4 +124,8 @@ func (gs *GameSession) makeMap() GameMap {
 
 	return gamemap
 
+}
+
+func GetGameSession() *GameSession {
+	return gs
 }

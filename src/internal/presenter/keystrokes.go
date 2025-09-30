@@ -3,36 +3,60 @@ package presenter
 import (
 	"context"
 	"unicode"
-
+	"rogue/internal/domain"
 	gc "github.com/rthornton128/goncurses"
 )
 
-func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
-	ch := make(chan gc.Key, 1)
-	go func() {
-		ch <- win.GetChar()
-		close(ch)
-	}()
-
-	select {
-	case <-ctx.Done():
-		return
-	case key := <-ch:
-		switch key {
-		case gc.KEY_LEFT, 'h':
-			//win.MovePrint(0, 0, "Main Window LEFT ARROW")
-		case gc.KEY_RIGHT, 'l':
-			//win.MovePrint(0, 0, "Main Window RIGHT ARROW")
-		case gc.KEY_UP, 'k':
-			//win.MovePrint(0, 0, "Main Window UP ARROW")
-		case gc.KEY_DOWN, 'j':
-			//win.MovePrint(0, 0, "Main Window DOWN ARROW")
+func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) bool {
+	for {
+		select {
+		case <-ctx.Done():
+			return true // контекст отменён — выходим
 		default:
-			// Если это не специальная клавиша — обрабатываем как символ
-			if key >= 0 && key <= 127 { // Это ASCII
-				r := unicode.ToLower(rune(key))
-				keystrokesLetter(win, cancel, r)
+			key := win.GetChar()
+
+			// Если нет ввода (Timeout(0))
+			if int(key) == -1 {
+				return false
 			}
+
+			player := domain.GetPlayer()
+
+			switch key {
+			case gc.KEY_LEFT:
+				player.Move(-1, 0)
+				return false
+			case gc.KEY_RIGHT:
+				player.Move(1, 0)
+				return false
+			case gc.KEY_UP:
+				player.Move(0, -1)
+				return false
+			case gc.KEY_DOWN:
+				player.Move(0, 1)
+				return false
+			case 'h':
+				player.Move(-1, 0)
+				return false
+			case 'j':
+				player.Move(0, 1)
+				return false
+			case 'k':
+				player.Move(0, -1)
+				return false
+			case 'l':
+				player.Move(1, 0)
+				return false
+			case 'q':
+				cancel()
+				return true
+			default:
+				if key >= 0 && key <= 127 {
+					r := unicode.ToLower(rune(key))
+					keystrokesLetter(win, cancel, r)
+				}
+			}
+			return false
 		}
 	}
 }

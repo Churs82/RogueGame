@@ -41,20 +41,39 @@ func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel
 		select {
 		case <-ctx.Done():
 			return
-		case GM := <-domain.GetMapChannel():
+		case GM, ok := <-domain.GetMapChannel():
+			if !ok {
+				return
+			}
 			PrintMap(GM, win)
-			keystrokes(ctx, win, cancel)
+			if keystrokes(ctx, win, cancel) { // если вернуло true — выходим
+				return
+			}
 		}
 	}
 }
 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
-	for i, a := range GM {
-		for j, v := range a {
-			if v > -1 {
-				win.MoveAddChar(i+1, j+1, data.Pixels[v/data.ObjectSubTypeMask])
+	win.Clear()
+	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
+
+	// Рисуем тайлы
+	for i := 0; i < len(GM); i++ {
+		for j := 0; j < len(GM[i]); j++ {
+			val := GM[i][j]
+			tileType := val / data.ObjectSubTypeMask
+			if char, ok := data.Pixels[tileType]; ok {
+				win.MoveAddChar(i+1, j+1, char)
 			}
 		}
 	}
+
+	// Рисуем игрока
+	player := domain.GetPlayer()
+	x, y := player.Location.X, player.Location.Y
+	if x >= 0 && x < data.GameWidth && y >= 0 && y < data.GameHeight {
+		win.MoveAddChar(y+1, x+1, '@')
+	}
+
 	win.Refresh()
 }
