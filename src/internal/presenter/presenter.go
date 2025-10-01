@@ -36,9 +36,8 @@ func End() {
 
 func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel context.CancelFunc) {
 	defer wg.Done()
-
+	PrintMap(<-domain.GetMapChannel(), win)
 	for {
-		
 		select {
 		case <-ctx.Done():
 			return
