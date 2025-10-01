@@ -126,3 +126,7 @@ func (gs *GameSession) makeMap() GameMap {
 func GetGameSession() *GameSession {
 	return gs
 }
+
+func RefreshMap() {
+	<-gs.mapChannel
+}

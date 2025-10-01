@@ -11,7 +11,6 @@ type GameSession struct {
 	Level      Level
 	player     Character
 	mapChannel chan GameMap
-	currentMap  GameMap
 }
 
 type Entity struct {

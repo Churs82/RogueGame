@@ -26,4 +26,5 @@ func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) 
 	case 'q':
 		cancel()
 	}
+	domain.RefreshMap()
 }
