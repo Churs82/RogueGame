@@ -28,7 +28,6 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	domain.Init(ctx2, wg)
 	wg.Add(1)
 	go RefreshLoop(ctx2, wg, win, cancel)
-
 }
 
 func End() {
@@ -39,11 +38,12 @@ func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel
 	defer wg.Done()
 
 	for {
-		keystrokes(ctx, win, cancel)
+		
 		select {
 		case <-ctx.Done():
 			return
 		case <-domain.GetMapChannel():
+			keystrokes(ctx, win, cancel)
 			PrintMap(<-domain.GetMapChannel(), win)
 		}
 	}

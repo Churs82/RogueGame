@@ -8,23 +8,35 @@ import (
 )
 
 func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
-	key := win.GetChar()
+	c := make(chan gc.Key)
+	defer close(c)
+	go func() {
+		c <- win.GetChar()
+	}()
+	
 	player := domain.GetPlayer()
-	switch key {
-	case gc.KEY_LEFT, 'h':
-		player.Move(-1, 0)
+	select {
+	case key := <-c:
+		switch key {
+		case gc.KEY_LEFT, 'h':
+			player.Move(-1, 0)
 
-	case gc.KEY_RIGHT, 'l':
-		player.Move(1, 0)
+		case gc.KEY_RIGHT, 'l':
+			player.Move(1, 0)
 
-	case gc.KEY_UP, 'k':
-		player.Move(0, -1)
+		case gc.KEY_UP, 'k':
+			player.Move(0, -1)
 
-	case gc.KEY_DOWN, 'j':
-		player.Move(0, 1)
+		case gc.KEY_DOWN, 'j':
+			player.Move(0, 1)
 
-	case 'q':
-		cancel()
+		case 'q':
+			cancel()
+		}
+
+	case <-ctx.Done():
+		return
 	}
+	
 	domain.RefreshMap()
 }
