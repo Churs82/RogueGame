@@ -54,7 +54,6 @@ func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
 			return
 		}
 	}
-
 }
 
 func (gs *GameSession) makeMap() GameMap {
@@ -122,4 +121,12 @@ func (gs *GameSession) makeMap() GameMap {
 
 	return gamemap
 
+}
+
+func GetGameSession() *GameSession {
+	return gs
+}
+
+func RefreshMap() {
+	<-gs.mapChannel
 }

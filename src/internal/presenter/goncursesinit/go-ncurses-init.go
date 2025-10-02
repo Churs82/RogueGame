@@ -17,8 +17,9 @@ func Init() *gc.Window {
 	gc.Cursor(0)
 	stdscr.Keypad(true)
 	stdscr.Clear()
-	stdscr.Refresh()
 
+	stdscr.Timeout(-1)
+	stdscr.Refresh()
 	return stdscr
 }
 

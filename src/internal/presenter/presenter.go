@@ -28,7 +28,6 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	domain.Init(ctx2, wg)
 	wg.Add(1)
 	go RefreshLoop(ctx2, wg, win, cancel)
-
 }
 
 func End() {
@@ -37,18 +36,22 @@ func End() {
 
 func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel context.CancelFunc) {
 	defer wg.Done()
+	PrintMap(<-domain.GetMapChannel(), win)
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case GM := <-domain.GetMapChannel():
-			PrintMap(GM, win)
+		case <-domain.GetMapChannel():
 			keystrokes(ctx, win, cancel)
+			PrintMap(<-domain.GetMapChannel(), win)
 		}
 	}
 }
 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
+	win.Clear()
+	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
+
 	for i, a := range GM {
 		for j, v := range a {
 			if v > -1 {
@@ -56,5 +59,6 @@ func PrintMap(GM domain.GameMap, win *gc.Window) {
 			}
 		}
 	}
+
 	win.Refresh()
 }
