@@ -28,6 +28,7 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	}
 
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
+	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
 	win.Keypad(true)
 	//win.Timeout(0)
 

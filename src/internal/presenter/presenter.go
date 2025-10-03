@@ -49,12 +49,9 @@ func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel
 }
 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
-	win.Clear()
-	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
-
 	for i, a := range GM {
 		for j, v := range a {
-			if v > -1 {
+			if v > 0 {
 				win.MoveAddChar(i+1, j+1, data.Pixels[v/data.ObjectSubTypeMask])
 			}
 		}
