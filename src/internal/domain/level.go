@@ -30,7 +30,7 @@ func generateRooms(level *Level) {
 		padding = 2
 	)
 
-	initRand()
+	//initRand() // is deprecated . From Go 1.20 random seeded on startup
 
 	playerRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-1)
 	curRoom := 0
@@ -73,8 +73,8 @@ func newCorridor() *Corridor {
 
 func generateCorridors(level *Level) {
 
-	for n := 0; n < data.NumRoomsY; n++ {
-		for m := 0; m < data.NumRoomsX; m++ {
+	for n := range data.NumRoomsY {
+		for m := range data.NumRoomsX {
 			//generate horizontal corridors
 			if m+1 < data.NumRoomsX {
 				corridor := makeHCorridor(level.Rooms[n*data.NumRoomsX+m], level.Rooms[n*data.NumRoomsX+m+1])
@@ -94,7 +94,6 @@ func makeHCorridor(room1 Room, room2 Room) *Corridor {
 	corridor := newCorridor()
 	startX := room1.BottomRight.X + 1
 	finishX := room2.TopLeft.X - 1
-	//randomNumber := rand.Intn(max-min) + min - random Y coordinate for the doors
 	startY := randInt(room1.TopLeft.Y, room1.BottomRight.Y)
 	finishY := randInt(room2.TopLeft.Y, room2.BottomRight.Y)
 
@@ -125,7 +124,6 @@ func makeVCorridor(room1 Room, room2 Room) *Corridor {
 	corridor := newCorridor()
 	startY := room1.BottomRight.Y + 1
 	finishY := room2.TopLeft.Y - 1
-	//randomNumber := rand.Intn(max-min) + min - random X coordinate for the doors
 	startX := randInt(room1.TopLeft.X, room1.BottomRight.X)
 	finishX := randInt(room2.TopLeft.X, room2.BottomRight.X)
 

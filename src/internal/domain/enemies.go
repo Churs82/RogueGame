@@ -4,6 +4,10 @@ import (
 	"rogue/internal/data"
 )
 
+func (e *Enemy) Move() {
+	e.Behavior.Move(e.Location, gs.player.Location, gs.GetLevel())
+}
+
 type EnemyBehavior interface {
 	Move(currentPos Coord, playerPos Coord, level *Level) Coord
 }
@@ -11,59 +15,40 @@ type EnemyBehavior interface {
 type Zombie struct{}
 
 func (z *Zombie) Move(currentPos Coord, playerPos Coord, level *Level) Coord {
-	return ZoombieMove(currentPos, playerPos, level)
+	// ToDo
+	return Coord{}
 }
 
 type Vampire struct{}
 
 func (v *Vampire) Move(currentPos Coord, playerPos Coord, level *Level) Coord {
-	return VampireMove(currentPos, playerPos, level)
+	// ToDo
+	return Coord{}
 }
 
 type Ghost struct{}
 
 func (g *Ghost) Move(currentPos Coord, playerPos Coord, level *Level) Coord {
-	return GhostMove(currentPos, playerPos, level)
+	// ToDo
+	return Coord{}
 }
 
 type Ogre struct{}
 
 func (o *Ogre) Move(currentPos Coord, playerPos Coord, level *Level) Coord {
-	return OgreMove(currentPos, playerPos, level)
+	// ToDo
+	return Coord{}
 }
 
 type SerpentMage struct{}
 
 func (s *SerpentMage) Move(currentPos Coord, playerPos Coord, level *Level) Coord {
-	return SerpentMove(currentPos, playerPos, level)
-}
-
-func ZoombieMove(currentPos Coord, playerPos Coord, level *Level) Coord {
-	// ToDo
-	return Coord{}
-}
-
-func VampireMove(currentPos Coord, playerPos Coord, level *Level) Coord {
-	// ToDo
-	return Coord{}
-}
-
-func GhostMove(currentPos Coord, playerPos Coord, level *Level) Coord {
-	// ToDo
-	return Coord{}
-}
-
-func OgreMove(currentPos Coord, playerPos Coord, level *Level) Coord {
-	// ToDo
-	return Coord{}
-}
-
-func SerpentMove(currentPos Coord, playerPos Coord, level *Level) Coord {
 	// ToDo
 	return Coord{}
 }
 
 func getCoord(room Room) Coord {
+
 	// ToDo добавить проверки на занятость клетки
 	x := randInt(room.TopLeft.X, room.BottomRight.X)
 	y := randInt(room.TopLeft.Y, room.BottomRight.Y)

@@ -25,7 +25,7 @@ func (c *Character) Move(dx, dy int) {
 	}
 
 	// 2. Получаем текущую карту
-	currentMap := <-GetMapChannel()
+	currentMap := gs.makeMap()
 	cellValue := currentMap[newY][newX]
 	cellType := cellValue / data.ObjectSubTypeMask
 

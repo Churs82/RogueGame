@@ -2,14 +2,10 @@ package domain
 
 import (
 	"math/rand"
-	"time")
-
-func initRand() {
-	rand.Seed(time.Now().UnixNano())
-}
+)
 
 func randInt(min, max int) int {
-	return rand.Intn(max-min) + min
+	return rand.Intn(max-min+1) + min
 }
 
 func randCoord(tl Coord, br Coord) Coord {

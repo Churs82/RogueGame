@@ -134,3 +134,4 @@ dkms.conf
 !go.mod
 !go.sum
 .env
+.vscode/launch.json

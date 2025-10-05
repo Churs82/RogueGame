@@ -1,19 +1,19 @@
 package domain
 
 import (
-	"context"
-	"fmt"
 	"rogue/internal/data"
-	"sync"
 )
 
 var gs *GameSession
 
-func Init(ctx context.Context, wg *sync.WaitGroup) {
+func Init() {
 	gs = NewGameSession()
 	gs.GenerateLevel()
-	wg.Add(1)
-	go gs.generateMap(ctx, wg)
+	gs.mapChannel <- gs.makeMap()
+}
+
+func End() {
+	close(gs.mapChannel)
 }
 
 func NewGameSession() *GameSession {
@@ -44,15 +44,10 @@ func (gs *GameSession) GenerateLevel() {
 	gs.Level.initField()
 }
 
-func (gs *GameSession) generateMap(ctx context.Context, wg *sync.WaitGroup) {
-	defer wg.Done()
-	for {
-		select {
-		case gs.mapChannel <- gs.makeMap():
-		case <-ctx.Done():
-			close(gs.mapChannel)
-			return
-		}
+func (gs *GameSession) generateMap() {
+	select {
+	case gs.mapChannel <- gs.makeMap():
+	default:
 	}
 }
 
@@ -64,7 +59,8 @@ func (gs *GameSession) makeMap() GameMap {
 		for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 			for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
 				if i >= data.GameWidth || j >= data.GameHeight {
-					fmt.Errorf("неправильные координаты комнаты номер %d : %d %d", n, i, j)
+					//fmt.Errorf("неправильные координаты комнаты номер %d : %d %d", n, i, j)
+					return gamemap
 				} else {
 					gamemap[j][i] = data.EmptyRoom*data.ObjectSubTypeMask + n
 					if i == r.TopLeft.X && i > 0 {
@@ -100,7 +96,8 @@ func (gs *GameSession) makeMap() GameMap {
 	for n, c := range gs.Level.Connections {
 		for _, a := range c.Area {
 			if a.X >= data.GameWidth || a.Y >= data.GameHeight {
-				fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
+				//fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
+				return gamemap
 			} else if gamemap[a.Y][a.X] != 0 {
 				gamemap[a.Y][a.X] = data.Door * data.ObjectSubTypeMask
 			} else {
@@ -128,5 +125,17 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
-	<-gs.mapChannel
+	gs.generateMap()
+}
+
+func PlayerMove(dx, dy int) {
+	gs.player.Move(dx, dy)
+	EnemiesMove()
+}
+
+func EnemiesMove() {
+	for _, n := range gs.Level.Enemies {
+		n.Move()
+	}
+	RefreshMap()
 }

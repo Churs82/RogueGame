@@ -25,25 +25,42 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	win.Print("Main Window")
 	win.Refresh()
 
-	domain.Init(ctx2, wg)
 	wg.Add(1)
-	go RefreshLoop(ctx2, wg, win, cancel)
+
+	go refreshLoop(ctx2, wg, win)
+	domain.Init()
+	gameLoop(ctx2, win, cancel)
 }
 
 func End() {
+	domain.End()
 	goncursesinit.End()
 }
 
-func RefreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window, cancel context.CancelFunc) {
-	defer wg.Done()
-	PrintMap(<-domain.GetMapChannel(), win)
+func gameLoop(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-domain.GetMapChannel():
+		default:
 			keystrokes(ctx, win, cancel)
-			PrintMap(<-domain.GetMapChannel(), win)
+		}
+	}
+}
+
+func refreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window) {
+	defer wg.Done()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case GM := <-domain.GetMapChannel():
+			PrintMap(GM, win)
+
+			/* TODO: presenter.PrintStats function and domain logic for it.
+			case GS :=<-domain.GetStatsChannel():
+			PrintStats(GS, win)
+			*/
 		}
 	}
 }
@@ -56,6 +73,5 @@ func PrintMap(GM domain.GameMap, win *gc.Window) {
 			}
 		}
 	}
-
 	win.Refresh()
 }
