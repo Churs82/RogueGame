@@ -85,4 +85,5 @@ type GameStats struct {
 	Armor   uint
 	Exp     uint
 	ExpMax  uint
+	Message string
 }
