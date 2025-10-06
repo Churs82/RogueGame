@@ -33,12 +33,12 @@ func generateRooms(level *Level) {
 	//initRand() // is deprecated . From Go 1.20 random seeded on startup
 
 	playerRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-1)
+	areaWidth := data.GameWidth / data.NumRoomsX
+	areaHeight := data.GameHeight / data.NumRoomsY
 	curRoom := 0
 	for row := range data.NumRoomsY {
 		for col := range data.NumRoomsX {
 
-			areaWidth := data.GameWidth / data.NumRoomsX
-			areaHeight := data.GameHeight / data.NumRoomsY
 			topLeftX := col*areaWidth + padding
 			topLeftY := row*areaHeight + padding
 			bottomRightX := (col+1)*areaWidth - padding

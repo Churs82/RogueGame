@@ -18,9 +18,9 @@ func End() {
 
 func NewGameSession() *GameSession {
 	return &GameSession{
-		player:     *newCharacter(),
-		Level:      *newLevel(),
-		mapChannel: make(chan GameMap),
+		player:       *newCharacter(),
+		Level:        *newLevel(),
+		mapChannel:   make(chan GameMap),
 		statsChannel: make(chan GameStats),
 	}
 }
@@ -113,8 +113,8 @@ func (gs *GameSession) makeMap() GameMap {
 			if a.X >= data.GameWidth || a.Y >= data.GameHeight {
 				//fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
 				return gamemap
-			} else if gamemap[a.Y][a.X] != 0 {
-				gamemap[a.Y][a.X] = data.Door * data.ObjectSubTypeMask
+			} else if gamemap[a.Y][a.X]/data.ObjectSubTypeMask == data.EmptyRoom {
+				gamemap[a.Y][a.X] = data.Door*data.ObjectSubTypeMask + n
 			} else {
 				gamemap[a.Y][a.X] = data.Corridor*data.ObjectSubTypeMask + n
 			}

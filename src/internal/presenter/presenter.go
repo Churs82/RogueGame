@@ -64,8 +64,8 @@ func refreshLoop(ctx context.Context, wg *sync.WaitGroup, winMain *gc.Window, wi
 		case GM := <-domain.GetMapChannel():
 			PrintMap(GM, winMain)
 
-		//  TODO: presenter.PrintStats function and domain logic for it.
-			// GS := <-domain.GetStatsChannel()
+			//  TODO: presenter.PrintStats function and domain logic for it.
+			//case GS := <-domain.GetStatsChannel()
 
 			PrintStats(domain.GameStats{
 				Level:   1,
@@ -78,34 +78,30 @@ func refreshLoop(ctx context.Context, wg *sync.WaitGroup, winMain *gc.Window, wi
 				Exp:     177,
 				ExpMax:  797,
 				Message: "Broooooo, do you ...?",
-			}, winMain, winStats)
+			}, winStats)
 		}
 	}
 }
 
 func PrintMap(GM domain.GameMap, win *gc.Window) {
-	// win.Clear()
-	for i, a := range GM {
-		for j, v := range a {
-
-			if v > 0 {
-				win.MoveAddChar(i + 2, j + 1, data.Pixels[v/data.ObjectSubTypeMask])
-			}
+	//win.Clear()
+	for y, a := range GM {
+		for x, v := range a {
+			win.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
 		}
 	}
 	win.Refresh()
 }
 
-func PrintStats(GS domain.GameStats, winMain *gc.Window, winStats *gc.Window) {
+func PrintStats(GS domain.GameStats, winStats *gc.Window) {
 	winStats.MovePrintf(1, 15, "%d", GS.Level)
 	winStats.MovePrintf(1, 27, "%d(%d)", GS.Hits, GS.HitsMax)
 	winStats.MovePrintf(1, 42, "%d(%d)", GS.Str, GS.StrMax)
-	
+
 	winStats.MovePrintf(1, 58, "%d", GS.Gold)
 	winStats.MovePrintf(1, 75, "%d", GS.Armor)
 	winStats.MovePrintf(1, 88, "%d(%d)", GS.Exp, GS.ExpMax)
-	winMain.MovePrintf(1, 1, "%s", GS.Message)
-
+	//winMain.MovePrintf(1, 1, "%s", GS.Message)
 
 	winStats.Refresh()
 }
