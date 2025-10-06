@@ -11,6 +11,7 @@ type GameSession struct {
 	Level      Level
 	player     Character
 	mapChannel chan GameMap
+	statsChannel chan GameStats
 }
 
 type Entity struct {
@@ -73,3 +74,15 @@ type Backpack struct {
 }
 
 type GameMap [data.GameHeight][data.GameWidth]int
+
+type GameStats struct {
+	Level   uint
+	Hits    uint
+	HitsMax uint
+	Str     uint
+	StrMax  uint
+	Gold    uint
+	Armor   uint
+	Exp     uint
+	ExpMax  uint
+}

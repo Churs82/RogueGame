@@ -21,11 +21,26 @@ func NewGameSession() *GameSession {
 		player:     *newCharacter(),
 		Level:      *newLevel(),
 		mapChannel: make(chan GameMap),
+		statsChannel: make(chan GameStats),
 	}
 }
 
 func GetMapChannel() chan GameMap {
 	return gs.mapChannel
+}
+func GetStatsChannel() chan GameStats {
+	gs.statsChannel <- GameStats{
+		Level:   1,
+		Hits:    10,
+		HitsMax: 1,
+		Str:     1,
+		StrMax:  1,
+		Gold:    1,
+		Armor:   1,
+		Exp:     1,
+		ExpMax:  1,
+	}
+	return gs.statsChannel
 }
 
 func GetPlayer() *Character {
