@@ -72,3 +72,13 @@ func PrintMap(GM domain.GameMap, win *gc.Window) {
 	}
 	win.Refresh()
 }
+func PrintStats(GS domain.GameStats, winStats *gc.Window) {
+	winStats.MovePrintf(1, 15, "%d", GS.Level)
+	winStats.MovePrintf(1, 27, "%d(%d)", GS.Hits, GS.HitsMax)
+	winStats.MovePrintf(1, 42, "%d(%d)", GS.Str, GS.StrMax)
+
+	winStats.MovePrintf(1, 58, "%d", GS.Gold)
+	winStats.MovePrintf(1, 75, "%d", GS.Armor)
+	winStats.MovePrintf(1, 88, "%d(%d)", GS.Exp, GS.ExpMax)
+	winStats.Refresh()
+}
