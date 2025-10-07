@@ -7,10 +7,10 @@ import (
 // размеры окон
 const (
 	MainWindowWidth  = 102
-	MainWindowHeight = 42
+	MainWindowHeight = 32
 
 	GameWidth  = (MainWindowWidth - 2)
-	GameHeight = (MainWindowHeight - 6)
+	GameHeight = (MainWindowHeight - 3)
 
 	RoomMinHeight = 2
 	RoomMinWidth  = 2
