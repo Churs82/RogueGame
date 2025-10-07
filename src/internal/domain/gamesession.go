@@ -10,6 +10,7 @@ func Init() {
 	gs = NewGameSession()
 	gs.GenerateLevel()
 	gs.mapChannel <- gs.makeMap()
+	gs.statsChannel <- gs.getStats()
 }
 
 func End() {
@@ -40,6 +41,10 @@ func GetStatsChannel() chan GameStats {
 		Exp:     1,
 		ExpMax:  1,
 	}
+	return gs.statsChannel
+}
+
+func GetStatsChannel() chan GameStats {
 	return gs.statsChannel
 }
 

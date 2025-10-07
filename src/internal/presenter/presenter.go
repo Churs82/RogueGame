@@ -62,23 +62,9 @@ func refreshLoop(ctx context.Context, wg *sync.WaitGroup, winMain *gc.Window, wi
 		case <-ctx.Done():
 			return
 		case GM := <-domain.GetMapChannel():
-			PrintMap(GM, winMain)
-
-			//  TODO: presenter.PrintStats function and domain logic for it.
-			//case GS := <-domain.GetStatsChannel()
-
-			PrintStats(domain.GameStats{
-				Level:   1,
-				Hits:    10,
-				HitsMax: 20,
-				Str:     7,
-				StrMax:  70,
-				Gold:    9000,
-				Armor:   37,
-				Exp:     177,
-				ExpMax:  797,
-				Message: "Broooooo, do you ...?",
-			}, winStats)
+			PrintMap(GM, win)
+		case GS := <-domain.GetStatsChannel():
+			PrintStats(GS, win)
 		}
 	}
 }
