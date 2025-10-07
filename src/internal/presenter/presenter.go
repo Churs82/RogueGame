@@ -14,6 +14,7 @@ import (
 func Init(ctx context.Context, wg *sync.WaitGroup) {
 	stdscr := goncursesinit.Init()
 	ctx2, cancel := context.WithCancel(ctx)
+
 	winMain, MainWindowInitErr := goncursesinit.MainWindowInit(stdscr)
 	if MainWindowInitErr != nil {
 		End()
@@ -21,6 +22,14 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 		fmt.Println(MainWindowInitErr)
 		return
 	}
+	winMsg, MessageWindowInitErr := goncursesinit.MessageWindowInit(stdscr)
+	if MessageWindowInitErr != nil {
+		End()
+		cancel()
+		fmt.Println(MessageWindowInitErr)
+		return
+	}
+
 	winStats, StatsWindowInitErr := goncursesinit.StatsWindowInit(stdscr)
 	if StatsWindowInitErr != nil {
 		End()
@@ -29,7 +38,8 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 		return
 	}
 
-	winMain.Print("Main Window")
+	winMsg.MovePrintf(1, 1, "Get ready!!!")
+	winMsg.Refresh()
 	winMain.Refresh()
 
 	wg.Add(1)
