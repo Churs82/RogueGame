@@ -11,3 +11,7 @@ type Gold struct {
 func NewGold(value uint) *Gold {
 	return &Gold{Item{Entity: Entity{eType: data.Gold}, Value: uint(value)}}
 }
+
+type Weapon struct {
+	Item
+}

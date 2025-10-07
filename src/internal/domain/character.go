@@ -11,7 +11,7 @@ func newCharacter() *Character {
 		Entity:        Entity{eType: data.Player, Location: Coord{0, 0}},
 		Dexterity:     data.StartDexterity,
 		Strength:      data.StartStrength,
-		CurrentWeapon: 0,
+		CurrentWeapon: Weapon{},
 	}
 }
 
@@ -37,4 +37,24 @@ func (c *Character) Move(dx, dy int) {
 	default:
 		return // нельзя идти — стена или угол
 	}
+}
+
+func (c *Character) GetLocation() Coord {
+	return c.Location
+}
+
+func (c *Character) GetHealth() uint {
+	return c.Health
+}
+
+func (c *Character) GetMaxHealth() uint {
+	return c.MaxHealth
+}
+
+func (c *Character) GetDexterity() uint {
+	return c.Dexterity
+}
+
+func (c *Character) GetStrength() uint {
+	return c.Strength + c.CurrentWeapon.Value
 }

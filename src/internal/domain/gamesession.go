@@ -29,20 +29,6 @@ func NewGameSession() *GameSession {
 func GetMapChannel() chan GameMap {
 	return gs.mapChannel
 }
-func GetStatsChannel() chan GameStats {
-	gs.statsChannel <- GameStats{
-		Level:   1,
-		Hits:    10,
-		HitsMax: 1,
-		Str:     1,
-		StrMax:  1,
-		Gold:    1,
-		Armor:   1,
-		Exp:     1,
-		ExpMax:  1,
-	}
-	return gs.statsChannel
-}
 
 func GetStatsChannel() chan GameStats {
 	return gs.statsChannel
@@ -118,7 +104,7 @@ func (gs *GameSession) makeMap() GameMap {
 			if a.X >= data.GameWidth || a.Y >= data.GameHeight {
 				//fmt.Errorf("неправильные координаты коридора %d %d", a.X, a.Y)
 				return gamemap
-			} else if gamemap[a.Y][a.X]/data.ObjectSubTypeMask == data.EmptyRoom {
+			} else if gamemap[a.Y][a.X]/data.ObjectSubTypeMask != 0 {
 				gamemap[a.Y][a.X] = data.Door*data.ObjectSubTypeMask + n
 			} else {
 				gamemap[a.Y][a.X] = data.Corridor*data.ObjectSubTypeMask + n
@@ -158,4 +144,15 @@ func EnemiesMove() {
 		n.Move()
 	}
 	RefreshMap()
+}
+
+func (gs *GameSession) getStats() GameStats {
+	return GameStats{
+		Level:   gs.Level.index,
+		Hits:    gs.player.Health,
+		HitsMax: gs.player.MaxHealth,
+		Str:     gs.player.GetStrength(),
+		Gold:    gs.player.Gold,
+		Armor:   gs.player.Armor,
+	}
 }

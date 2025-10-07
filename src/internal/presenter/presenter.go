@@ -62,9 +62,9 @@ func refreshLoop(ctx context.Context, wg *sync.WaitGroup, winMain *gc.Window, wi
 		case <-ctx.Done():
 			return
 		case GM := <-domain.GetMapChannel():
-			PrintMap(GM, win)
+			PrintMap(GM, winMain)
 		case GS := <-domain.GetStatsChannel():
-			PrintStats(GS, win)
+			PrintStats(GS, winStats)
 		}
 	}
 }

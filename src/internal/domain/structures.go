@@ -29,8 +29,9 @@ type Character struct {
 	MaxHealth     uint
 	Dexterity     uint
 	Strength      uint
-	MaxStrength   uint
-	CurrentWeapon uint
+	CurrentWeapon Weapon
+	Gold          uint
+	Armor         uint
 }
 
 type Level struct {
@@ -38,6 +39,7 @@ type Level struct {
 	Connections []Corridor
 	Enemies     []Enemy
 	Items       []Item
+	index       uint
 }
 
 func (r *Room) getSize() int {
