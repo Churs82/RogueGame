@@ -10,6 +10,7 @@ func Init() {
 	gs = NewGameSession()
 	gs.GenerateLevel()
 	gs.mapChannel <- gs.makeMap()
+	gs.statsChannel <- gs.getStats()
 }
 
 func End() {
@@ -18,14 +19,19 @@ func End() {
 
 func NewGameSession() *GameSession {
 	return &GameSession{
-		player:     *newCharacter(),
-		Level:      *newLevel(),
-		mapChannel: make(chan GameMap),
+		player:       *newCharacter(),
+		Level:        *newLevel(),
+		mapChannel:   make(chan GameMap),
+		statsChannel: make(chan GameStats),
 	}
 }
 
 func GetMapChannel() chan GameMap {
 	return gs.mapChannel
+}
+
+func GetStatsChannel() chan GameStats {
+	return gs.statsChannel
 }
 
 func GetPlayer() *Character {

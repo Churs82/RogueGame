@@ -8,9 +8,10 @@ type Coord struct {
 }
 
 type GameSession struct {
-	Level      Level
-	player     Character
-	mapChannel chan GameMap
+	Level        Level
+	player       Character
+	mapChannel   chan GameMap
+	statsChannel chan GameStats
 }
 
 type Entity struct {
@@ -28,6 +29,7 @@ type Character struct {
 	MaxHealth     uint
 	Dexterity     uint
 	Strength      uint
+	MaxStrength   uint
 	CurrentWeapon uint
 }
 

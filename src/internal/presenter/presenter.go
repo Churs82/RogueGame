@@ -22,7 +22,7 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 		return
 	}
 
-	win.Print("Main Window")
+	//win.Print("Main Window")
 	win.Refresh()
 
 	wg.Add(1)
@@ -56,11 +56,8 @@ func refreshLoop(ctx context.Context, wg *sync.WaitGroup, win *gc.Window) {
 			return
 		case GM := <-domain.GetMapChannel():
 			PrintMap(GM, win)
-
-			/* TODO: presenter.PrintStats function and domain logic for it.
-			case GS :=<-domain.GetStatsChannel():
+		case GS := <-domain.GetStatsChannel():
 			PrintStats(GS, win)
-			*/
 		}
 	}
 }
