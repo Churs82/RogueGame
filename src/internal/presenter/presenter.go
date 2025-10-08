@@ -8,6 +8,7 @@ import (
 	"rogue/internal/presenter/goncursesinit"
 	"sync"
 
+	"github.com/rthornton128/goncurses"
 	gc "github.com/rthornton128/goncurses"
 )
 
@@ -40,13 +41,14 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 
 	winMsg.MovePrintf(1, 1, "Get ready!!!")
 	winMsg.Refresh()
-	winMain.Refresh()
 
 	wg.Add(1)
 
-	go refreshLoop(ctx2, wg, winMain, winStats)
 	domain.Init()
-	gameLoop(ctx2, winMain, cancel)
+
+	go refreshLoop(ctx2, wg, winMain, winStats)
+
+	gameLoop(ctx2, winMsg, cancel)
 }
 
 func End() {
@@ -55,6 +57,9 @@ func End() {
 }
 
 func gameLoop(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
+	domain.RefreshMap()
+	domain.RefreshStats()
+
 	for {
 		select {
 		case <-ctx.Done():
@@ -90,10 +95,20 @@ func PrintMap(GM domain.GameMap, win *gc.Window) {
 }
 
 func PrintStats(GS domain.GameStats, winStats *gc.Window) {
+	//winStats.Clear()
 	winStats.MovePrintf(1, 15, "%d", GS.Level)
 	winStats.MovePrintf(1, 27, "%d(%d)", GS.Hits, GS.HitsMax)
 	winStats.MovePrintf(1, 42, "%d", GS.Str)
 	winStats.MovePrintf(1, 58, "%d", GS.Gold)
 	winStats.MovePrintf(1, 75, "%d", GS.Armor)
 	winStats.Refresh()
+}
+
+func showMessages(mchan chan string, win *goncurses.Window) {
+	win.Clear()
+	for ch := range mchan {
+		win.MovePrint(1, 1, ch)
+		win.Refresh()
+		win.GetChar()
+	}
 }

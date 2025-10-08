@@ -9,8 +9,6 @@ var gs *GameSession
 func Init() {
 	gs = NewGameSession()
 	gs.GenerateLevel()
-	gs.mapChannel <- gs.makeMap()
-	gs.statsChannel <- gs.getStats()
 }
 
 func End() {
@@ -131,12 +129,20 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
-	gs.generateMap()
+	gs.mapChannel <- gs.makeMap()
 }
 
-func PlayerMove(dx, dy int) {
+func RefreshStats() {
+
+	gs.statsChannel <- gs.getStats()
+
+}
+
+func PlayerMove(dx, dy int, ch chan string) {
 	gs.player.Move(dx, dy)
+	ch <- "You Moved!!!"
 	EnemiesMove()
+	close(ch)
 }
 
 func EnemiesMove() {

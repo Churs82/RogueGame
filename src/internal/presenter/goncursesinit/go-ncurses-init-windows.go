@@ -15,7 +15,7 @@ func MessageWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 		return nil, fmt.Errorf("ошибочка в messageWindow: %s", err)
 	}
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
-
+	win.Keypad(true)
 	return win, nil
 }
 
@@ -39,8 +39,6 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	}
 
 	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
-
-	win.Keypad(true)
 
 	return win, nil
 }

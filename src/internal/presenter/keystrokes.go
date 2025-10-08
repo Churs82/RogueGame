@@ -2,7 +2,6 @@ package presenter
 
 import (
 	"context"
-	"rogue/internal/domain"
 
 	gc "github.com/rthornton128/goncurses"
 )
@@ -23,24 +22,37 @@ func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) 
 	case key := <-c:
 		switch key {
 		case gc.KEY_LEFT, 'h':
-			domain.PlayerMove(-1, 0)
+			PlayerMove(-1, 0, win)
 
 		case gc.KEY_RIGHT, 'l':
-			domain.PlayerMove(1, 0)
+			PlayerMove(1, 0, win)
 
 		case gc.KEY_UP, 'k':
-			domain.PlayerMove(0, -1)
+			PlayerMove(0, -1, win)
 
 		case gc.KEY_DOWN, 'j':
-			domain.PlayerMove(0, 1)
+			PlayerMove(0, 1, win)
+
+		case gc.KEY_PAGEUP:
+			PlayerMove(-1, 1, win)
+
+		case gc.KEY_PAGEDOWN:
+			PlayerMove(1, 1, win)
+
+		case gc.KEY_HOME:
+			PlayerMove(-1, -1, win)
+
+		case gc.KEY_END:
+			PlayerMove(1, -1, win)
 
 		case ' ', '.':
-			domain.PlayerMove(0, 0)
+			PlayerMove(0, 0, win)
 
 		case 'q':
 			cancel()
 		}
 	case <-ctx.Done():
+
 		return
 	}
 }
