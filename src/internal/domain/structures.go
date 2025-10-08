@@ -8,10 +8,9 @@ type Coord struct {
 }
 
 type GameSession struct {
-	Level        Level
-	player       Character
-	mapChannel   chan GameMap
-	statsChannel chan GameStats
+	Level  Level
+	player Character
+	drawer Drawer
 }
 
 type Entity struct {
