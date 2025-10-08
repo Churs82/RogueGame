@@ -113,7 +113,10 @@ func (gs *GameSession) makeMap() GameMap {
 	}
 
 	for i, n := range gs.Level.Enemies {
-		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
+		if enemy, ok := n.(IEnemy); ok {
+        pos := enemy.GetPosition()
+        gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
+    }
 	}
 
 	for i, n := range gs.Level.Items {
@@ -141,7 +144,9 @@ func PlayerMove(dx, dy int) {
 
 func EnemiesMove() {
 	for _, n := range gs.Level.Enemies {
-		n.Move()
+		if enemy, ok := n.(IEnemy); ok {
+      enemy.NextStep()
+    }
 	}
 	RefreshMap()
 }

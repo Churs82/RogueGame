@@ -8,7 +8,7 @@ func newLevel() *Level {
 	return &Level{
 		Rooms:       make([]Room, 0),
 		Connections: make([]Corridor, 0),
-		Enemies:     make([]Enemy, 0),
+		Enemies:     make([]interface{}, 0),
 		Items:       make([]Item, 0),
 	}
 }
