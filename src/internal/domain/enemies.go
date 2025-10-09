@@ -16,27 +16,33 @@ type IEnemy interface {
 
 func (e *Enemy) NextStep() {
 	// Условие, при котором будет выбрано движение для врага, преследовать или рандомно перемещаться
-	rand := randInt(0, 1)
-	if rand != 0 {
+	// rand := randInt(0, 1)
+	if true {
 		e.behavior(e)
 	} else {
 		e.chasing()
 	}
 }
 
-// преследование (Враг сагрился на героя)
-func (e *Enemy) chasing() {
-	x := randInt(-1, 1)
-	y := randInt(-1, 1)
 
-	e.Location.X += x
-	e.Location.Y += y
+func (e *Enemy) chasing() {
+	newX := e.Location.X + randInt(-1, 1)
+	newY := e.Location.Y + randInt(-1, 1)
+
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+		e.Location = coor
+	}
 }
 
 
 
 func stepZigZag(e *Enemy) {
-	e.Location.X++
+	newX := e.Location.X + randInt(-1, 1)
+	newY := e.Location.Y + randInt(-1, 1)
+
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+		e.Location = coor
+	}
 }
 
 func stepPukiPuki(e *Enemy) {
@@ -61,7 +67,7 @@ func ContructZombie(location Coord) *Zombie {
 			Dexterity: 50,
 			Strength:  75,
 			Hostility: 75,
-			behavior: stepPukiPuki,
+			behavior: stepZigZag,
 		},
 	}
 }

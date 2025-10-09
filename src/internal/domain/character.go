@@ -19,23 +19,8 @@ func (c *Character) Move(dx, dy int) {
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
 
-	// 1. Проверка границ экрана
-	if newX < 0 || newX >= data.GameWidth || newY < 0 || newY >= data.GameHeight {
-		return
-	}
-
-	// 2. Получаем текущую карту
-	currentMap := gs.makeMap()
-	cellValue := currentMap[newY][newX]
-	cellType := cellValue / data.ObjectSubTypeMask
-
-	// 3. Разрешено ли ходить?
-	switch cellType {
-	case data.EmptyRoom, data.Corridor, data.Door:
-		c.Location.X = newX
-		c.Location.Y = newY
-	default:
-		return // нельзя идти — стена или угол
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+		c.Location = coor
 	}
 }
 
