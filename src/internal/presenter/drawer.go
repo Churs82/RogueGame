@@ -31,7 +31,7 @@ func (d *Drawer) Close() {
 
 }
 
-func (d *Drawer) GetKeyChannel() chan goncurses.Key {
+func (d *Drawer) GetKeysChannel() chan goncurses.Key {
 	return d.keysChannel
 }
 
