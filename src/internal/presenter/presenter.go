@@ -46,7 +46,7 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	winMain.Delete()
 	winMsg.Delete()
 	winStats.Delete()
-	End()
+
 }
 
 func End() {
