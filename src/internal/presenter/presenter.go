@@ -3,12 +3,11 @@ package presenter
 import (
 	"context"
 	"fmt"
-	"rogue/internal/data"
 	"rogue/internal/domain"
 	"rogue/internal/presenter/goncursesinit"
 	"sync"
 
-	gc "github.com/rthornton128/goncurses"
+	"github.com/rthornton128/goncurses"
 )
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {
@@ -38,15 +37,16 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 		return
 	}
 
-	winMsg.MovePrintf(1, 1, "Get ready!!!")
-	winMsg.Refresh()
-	winMain.Refresh()
+	drawer := NewDrawer(winMain, winStats, winMsg)
+	domain.Init(drawer)
+	drawer.Run(ctx2, wg)
 
-	wg.Add(1)
+	gameLoop(ctx2, drawer, winMsg, cancel)
 
-	go refreshLoop(ctx2, wg, winMain, winStats)
-	domain.Init()
-	gameLoop(ctx2, winMain, cancel)
+	winMain.Delete()
+	winMsg.Delete()
+	winStats.Delete()
+	End()
 }
 
 func End() {
@@ -54,46 +54,13 @@ func End() {
 	goncursesinit.End()
 }
 
-func gameLoop(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
+func gameLoop(ctx context.Context, drawer *Drawer, win *goncurses.Window, cancel context.CancelFunc) {
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		default:
-			keystrokes(ctx, win, cancel)
+			moveStrokes(ctx, win, cancel)
 		}
 	}
-}
-
-func refreshLoop(ctx context.Context, wg *sync.WaitGroup, winMain *gc.Window, winStats *gc.Window) {
-	defer wg.Done()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case GM := <-domain.GetMapChannel():
-			PrintMap(GM, winMain)
-		case GS := <-domain.GetStatsChannel():
-			PrintStats(GS, winStats)
-		}
-	}
-}
-
-func PrintMap(GM domain.GameMap, win *gc.Window) {
-	//win.Clear()
-	for y, a := range GM {
-		for x, v := range a {
-			win.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
-		}
-	}
-	win.Refresh()
-}
-
-func PrintStats(GS domain.GameStats, winStats *gc.Window) {
-	winStats.MovePrintf(1, 15, "%d", GS.Level)
-	winStats.MovePrintf(1, 27, "%d(%d)", GS.Hits, GS.HitsMax)
-	winStats.MovePrintf(1, 42, "%d", GS.Str)
-	winStats.MovePrintf(1, 58, "%d", GS.Gold)
-	winStats.MovePrintf(1, 75, "%d", GS.Armor)
-	winStats.Refresh()
 }

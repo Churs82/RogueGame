@@ -2,12 +2,36 @@ package presenter
 
 import (
 	"context"
-	"rogue/internal/domain"
 
 	gc "github.com/rthornton128/goncurses"
 )
 
-func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
+func messageStrokes(ctx context.Context, win *gc.Window) {
+	c := make(chan gc.Key)
+	defer close(c)
+	for {
+		go func() {
+			select {
+			case <-ctx.Done():
+				return
+			case c <- win.GetChar():
+			}
+		}()
+
+		select {
+		case key := <-c:
+			switch key {
+			case ' ', 'q':
+				return
+			}
+		case <-ctx.Done():
+			return
+		}
+	}
+
+}
+
+func moveStrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
 	c := make(chan gc.Key)
 	defer close(c)
 	go func() {
@@ -23,24 +47,37 @@ func keystrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) 
 	case key := <-c:
 		switch key {
 		case gc.KEY_LEFT, 'h':
-			domain.PlayerMove(-1, 0)
+			PlayerMove(-1, 0)
 
 		case gc.KEY_RIGHT, 'l':
-			domain.PlayerMove(1, 0)
+			PlayerMove(1, 0)
 
 		case gc.KEY_UP, 'k':
-			domain.PlayerMove(0, -1)
+			PlayerMove(0, -1)
 
 		case gc.KEY_DOWN, 'j':
-			domain.PlayerMove(0, 1)
+			PlayerMove(0, 1)
+
+		case gc.KEY_PAGEUP:
+			PlayerMove(1, -1)
+
+		case gc.KEY_PAGEDOWN:
+			PlayerMove(1, 1)
+
+		case gc.KEY_HOME:
+			PlayerMove(-1, -1)
+
+		case gc.KEY_END:
+			PlayerMove(-1, 1)
 
 		case ' ', '.':
-			domain.PlayerMove(0, 0)
+			PlayerMove(0, 0)
 
 		case 'q':
 			cancel()
 		}
 	case <-ctx.Done():
+
 		return
 	}
 }

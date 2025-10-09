@@ -6,32 +6,28 @@ import (
 
 var gs *GameSession
 
-func Init() {
-	gs = NewGameSession()
+func Init(drawer Drawer) {
+	gs = NewGameSession(drawer)
 	gs.GenerateLevel()
-	gs.mapChannel <- gs.makeMap()
-	gs.statsChannel <- gs.getStats()
+	go RefreshMap()
+	go RefreshStats()
 }
 
 func End() {
-	close(gs.mapChannel)
 }
 
-func NewGameSession() *GameSession {
+func NewGameSession(drawer Drawer) *GameSession {
 	return &GameSession{
-		player:       *newCharacter(),
-		Level:        *newLevel(),
-		mapChannel:   make(chan GameMap),
-		statsChannel: make(chan GameStats),
+		player: *newCharacter(),
+		Level:  *newLevel(),
+		drawer: drawer,
 	}
 }
 
-func GetMapChannel() chan GameMap {
-	return gs.mapChannel
-}
-
-func GetStatsChannel() chan GameStats {
-	return gs.statsChannel
+type Drawer interface {
+	DrawMap(GameMap)
+	DrawStats(GameStats)
+	DrawMessage(string)
 }
 
 func GetPlayer() *Character {
@@ -48,13 +44,6 @@ func (gs *GameSession) GetRoom(index int) *Room {
 
 func (gs *GameSession) GenerateLevel() {
 	gs.Level.initField()
-}
-
-func (gs *GameSession) generateMap() {
-	select {
-	case gs.mapChannel <- gs.makeMap():
-	default:
-	}
 }
 
 func (gs *GameSession) makeMap() GameMap {
@@ -134,11 +123,18 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
-	gs.generateMap()
+	gs.drawer.DrawMap(gs.makeMap())
+}
+
+func RefreshStats() {
+	gs.drawer.DrawStats(gs.getStats())
 }
 
 func PlayerMove(dx, dy int) {
 	gs.player.Move(dx, dy)
+	RefreshMap()
+	//gs.drawer.DrawMessage("You Moved!!!")
+	RefreshStats()
 	EnemiesMove()
 }
 
@@ -147,8 +143,10 @@ func EnemiesMove() {
 		if enemy, ok := n.(IEnemy); ok {
       enemy.NextStep()
     }
+		RefreshMap()
+		RefreshStats()
 	}
-	RefreshMap()
+
 }
 
 func (gs *GameSession) getStats() GameStats {

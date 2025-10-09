@@ -14,8 +14,8 @@ func MessageWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	if err != nil {
 		return nil, fmt.Errorf("ошибочка в messageWindow: %s", err)
 	}
-	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
 
+	win.Keypad(true)
 	return win, nil
 }
 
@@ -38,10 +38,6 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 		return nil, fmt.Errorf("ошибочка в mainWindow: %s", err)
 	}
 
-	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
-
-	win.Keypad(true)
-
 	return win, nil
 }
 
@@ -59,17 +55,5 @@ func StatsWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 		return nil, fmt.Errorf("ошибочка в mainWindow: %s", err)
 	}
 
-	statsPrintTitle(win)
-
-	win.Box(gc.ACS_VLINE, gc.ACS_HLINE)
-
 	return win, nil
-}
-
-func statsPrintTitle(win *gc.Window) {
-	win.MovePrint(1, 8, "Level:")
-	win.MovePrint(1, 21, "Hits:")
-	win.MovePrint(1, 37, "Str:")
-	win.MovePrint(1, 52, "Gold:")
-	win.MovePrint(1, 68, "Armor:")
 }
