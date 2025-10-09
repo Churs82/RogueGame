@@ -55,12 +55,15 @@ func End() {
 }
 
 func gameLoop(ctx context.Context, drawer *Drawer, win *goncurses.Window, cancel context.CancelFunc) {
+	domain.RefreshMap()
+	domain.RefreshStats()
+
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		default:
-			moveStrokes(ctx, win, cancel)
+		case key := <-drawer.GetKeysChannel():
+			moveStrokes(key, cancel)
 		}
 	}
 }

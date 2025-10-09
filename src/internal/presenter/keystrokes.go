@@ -6,78 +6,47 @@ import (
 	gc "github.com/rthornton128/goncurses"
 )
 
-func messageStrokes(ctx context.Context, win *gc.Window) {
-	c := make(chan gc.Key)
-	defer close(c)
-	for {
-		go func() {
-			select {
-			case <-ctx.Done():
-				return
-			case c <- win.GetChar():
-			}
-		}()
-
-		select {
-		case key := <-c:
-			switch key {
-			case ' ', 'q':
-				return
-			}
-		case <-ctx.Done():
-			return
-		}
+func messageStrokes(key gc.Key, cancel context.CancelFunc) {
+	switch key {
+	case ' ':
+		return
+	case 'q':
+		cancel()
 	}
 
 }
 
-func moveStrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
-	c := make(chan gc.Key)
-	defer close(c)
-	go func() {
-		select {
-		case <-ctx.Done():
-			return
-		case c <- win.GetChar():
-		}
+func moveStrokes(key gc.Key, cancel context.CancelFunc) {
 
-	}()
+	switch key {
+	case gc.KEY_LEFT, 'h':
+		PlayerMove(-1, 0)
 
-	select {
-	case key := <-c:
-		switch key {
-		case gc.KEY_LEFT, 'h':
-			PlayerMove(-1, 0)
+	case gc.KEY_RIGHT, 'l':
+		PlayerMove(1, 0)
 
-		case gc.KEY_RIGHT, 'l':
-			PlayerMove(1, 0)
+	case gc.KEY_UP, 'k':
+		PlayerMove(0, -1)
 
-		case gc.KEY_UP, 'k':
-			PlayerMove(0, -1)
+	case gc.KEY_DOWN, 'j':
+		PlayerMove(0, 1)
 
-		case gc.KEY_DOWN, 'j':
-			PlayerMove(0, 1)
+	case gc.KEY_PAGEUP:
+		PlayerMove(1, -1)
 
-		case gc.KEY_PAGEUP:
-			PlayerMove(1, -1)
+	case gc.KEY_PAGEDOWN:
+		PlayerMove(1, 1)
 
-		case gc.KEY_PAGEDOWN:
-			PlayerMove(1, 1)
+	case gc.KEY_HOME:
+		PlayerMove(-1, -1)
 
-		case gc.KEY_HOME:
-			PlayerMove(-1, -1)
+	case gc.KEY_END:
+		PlayerMove(-1, 1)
 
-		case gc.KEY_END:
-			PlayerMove(-1, 1)
+	case ' ', '.':
+		PlayerMove(0, 0)
 
-		case ' ', '.':
-			PlayerMove(0, 0)
-
-		case 'q':
-			cancel()
-		}
-	case <-ctx.Done():
-
-		return
+	case 'q':
+		cancel()
 	}
 }

@@ -9,8 +9,6 @@ var gs *GameSession
 func Init(drawer Drawer) {
 	gs = NewGameSession(drawer)
 	gs.GenerateLevel()
-	go RefreshMap()
-	go RefreshStats()
 }
 
 func End() {
@@ -103,9 +101,9 @@ func (gs *GameSession) makeMap() GameMap {
 
 	for i, n := range gs.Level.Enemies {
 		if enemy, ok := n.(IEnemy); ok {
-        pos := enemy.GetPosition()
-        gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
-    }
+			pos := enemy.GetPosition()
+			gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
+		}
 	}
 
 	for i, n := range gs.Level.Items {
@@ -141,8 +139,8 @@ func PlayerMove(dx, dy int) {
 func EnemiesMove() {
 	for _, n := range gs.Level.Enemies {
 		if enemy, ok := n.(IEnemy); ok {
-      enemy.NextStep()
-    }
+			enemy.NextStep()
+		}
 		RefreshMap()
 		RefreshStats()
 	}

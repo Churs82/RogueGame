@@ -13,13 +13,26 @@ type Drawer struct {
 	mapChannnel     chan domain.GameMap
 	statsChannnel   chan domain.GameStats
 	messageChannnel chan string
+	keysChannel     chan goncurses.Key
 	winMap          *goncurses.Window
 	winStats        *goncurses.Window
 	winMessage      *goncurses.Window
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
-	return &Drawer{make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), winMap, winStats, winMessage}
+	return &Drawer{make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
+}
+
+func (d *Drawer) Close() {
+	//close(d.keysChannel)
+	close(d.mapChannnel)
+	close(d.statsChannnel)
+	close(d.messageChannnel)
+
+}
+
+func (d *Drawer) GetKeyChannel() chan goncurses.Key {
+	return d.keysChannel
 }
 
 func (d *Drawer) DrawMap(GM domain.GameMap) {
@@ -45,19 +58,27 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	for {
 		select {
 		case <-ctx.Done():
-			close(d.mapChannnel)
-			close(d.statsChannnel)
-			close(d.messageChannnel)
+			//d.Close()
+			d.DrawMessage("Game Over")
 			return
 		case GM := <-d.mapChannnel:
 			d.printMap(GM)
 		case GS := <-d.statsChannnel:
 			d.printStats(GS)
 		case msg := <-d.messageChannnel:
-			d.printMessage(ctx, msg)
-		}
+			d.printMessage(msg)
+		default:
+			d.keysChannel <- d.getKey()
 
+		}
 	}
+}
+
+func (d *Drawer) getKey() goncurses.Key {
+	var key goncurses.Key
+	key = d.winMessage.GetChar()
+
+	return key
 }
 
 func (d *Drawer) printMap(GM domain.GameMap) {
@@ -83,12 +104,11 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Refresh()
 }
 
-func (d *Drawer) printMessage(ctx context.Context, msg string) {
+func (d *Drawer) printMessage(msg string) {
 	d.winStats.Erase()
 	d.winStats.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	d.winMessage.MovePrint(1, 1, msg)
 	d.winMessage.Refresh()
-	messageStrokes(ctx, d.winMessage)
 }
 
 func (d *Drawer) statsPrintTitle() {
