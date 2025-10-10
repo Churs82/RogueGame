@@ -31,14 +31,14 @@ func messageStrokes(ctx context.Context, win *gc.Window) {
 
 }
 
-func moveStrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc) {
+func moveStrokes(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
 	c := make(chan gc.Key)
 	defer close(c)
 	go func() {
 		select {
 		case <-ctx.Done():
 			return
-		case c <- win.GetChar():
+		case c <- drawer.winMessage.GetChar():
 		}
 
 	}()
@@ -72,6 +72,9 @@ func moveStrokes(ctx context.Context, win *gc.Window, cancel context.CancelFunc)
 
 		case ' ', '.':
 			PlayerMove(0, 0)
+		
+		case 'i', 'I':
+			openInventory(drawer.winMap)
 
 		case 'q':
 			cancel()

@@ -60,7 +60,7 @@ func gameLoop(ctx context.Context, drawer *Drawer, win *goncurses.Window, cancel
 		case <-ctx.Done():
 			return
 		default:
-			moveStrokes(ctx, win, cancel)
+			moveStrokes(ctx, drawer, cancel)
 		}
 	}
 }
