@@ -12,6 +12,7 @@ func Init(drawer Drawer) {
 }
 
 func End() {
+	gs.drawer.Close()
 }
 
 func NewGameSession(drawer Drawer) *GameSession {
@@ -26,6 +27,7 @@ type Drawer interface {
 	DrawMap(GameMap)
 	DrawStats(GameStats)
 	DrawMessage(string)
+	Close()
 }
 
 func GetPlayer() *Character {

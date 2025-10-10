@@ -58,7 +58,7 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	for {
 		select {
 		case <-ctx.Done():
-			d.Close()
+			//d.Close()
 			//d.DrawMessage("Game Over")
 			return
 		case GM := <-d.mapChannnel:
@@ -142,6 +142,8 @@ func (d *Drawer) printMessage(ctx context.Context, msg string) {
 			d.winMessage.Refresh()
 			return
 		case ch <- d.getKey():
+		case <-ctx.Done():
+			return
 		}
 	}
 }
