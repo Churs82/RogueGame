@@ -19,7 +19,10 @@ func (e *Enemy) NextStep() {
 	// rand := randInt(0, 1)
 	if true {
 		e.behavior(e)
-		gs.drawer.DrawMessage(fmt.Sprintf("Distance: %d", BFSDistance(gs.makeMap(), e.Location, gs.player.Location)))
+		distance := BFSDistance(gs.makeMap(), e.Location, gs.player.Location)
+		if distance > -1 {
+			gs.drawer.DrawMessage(fmt.Sprintf("Distance: %d", distance))
+		}
 	} else {
 		e.chasing()
 	}

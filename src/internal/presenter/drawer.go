@@ -10,7 +10,6 @@ import (
 )
 
 type Drawer struct {
-	exitChannel     chan struct{}
 	mapChannnel     chan domain.GameMap
 	statsChannnel   chan domain.GameStats
 	messageChannnel chan string
@@ -21,11 +20,10 @@ type Drawer struct {
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
-	return &Drawer{make(chan struct{}), make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
+	return &Drawer{make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
 }
 
 func (d *Drawer) Close() {
-	close(d.exitChannel)
 	close(d.keysChannel)
 	close(d.mapChannnel)
 	close(d.statsChannnel)
@@ -38,31 +36,15 @@ func (d *Drawer) GetKeysChannel() chan goncurses.Key {
 }
 
 func (d *Drawer) DrawMap(GM domain.GameMap) {
-	select {
-	case <-d.exitChannel:
-		return
-	default:
-	}
 	d.mapChannnel <- GM
-
 }
 
 func (d *Drawer) DrawStats(GS domain.GameStats) {
-	select {
-	case <-d.exitChannel:
-		return
-	default:
-		d.statsChannnel <- GS
-	}
+	d.statsChannnel <- GS
 }
 
 func (d *Drawer) DrawMessage(msg string) {
-	select {
-	case <-d.exitChannel:
-		return
-	default:
-		d.messageChannnel <- msg
-	}
+	d.messageChannnel <- msg
 }
 
 func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
@@ -73,7 +55,6 @@ func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
 
 func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	defer wg.Done()
-	defer d.Close()
 	for {
 		select {
 		case <-ctx.Done():
