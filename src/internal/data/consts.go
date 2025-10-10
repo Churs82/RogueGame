@@ -57,14 +57,16 @@ const (
 )
 
 const (
+
 	//типы объектов с которыми невозможно взаимоействие
-	Nothing  = 0
-	UlCorner = 1
-	UrCorner = 2
-	BlCorner = 3
-	BrCorner = 4
-	Vline    = 5
-	Hline    = 6
+	Construction = 0
+	Nothing      = 0
+	UlCorner     = 1
+	UrCorner     = 2
+	BlCorner     = 3
+	BrCorner     = 4
+	Vline        = 5
+	Hline        = 6
 
 	//типы объектов с которыми возможно взаимоействие
 

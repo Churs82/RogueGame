@@ -55,6 +55,7 @@ func End() {
 func gameLoop(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
 	domain.RefreshMap()
 	domain.RefreshStats()
+	drawer.DrawMessage("Welcome to Rogue!")
 
 	for {
 		select {

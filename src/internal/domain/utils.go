@@ -5,7 +5,6 @@ import (
 	"rogue/internal/data"
 )
 
-
 func randInt(min, max int) int {
 	return rand.Intn(max-min+1) + min
 }
@@ -21,11 +20,14 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 
 	currentMap := gs.makeMap()
 	cellValue := currentMap[y][x]
-	cellType := cellValue / data.ObjectSubTypeMask
 
-	switch cellType {
-	case data.EmptyRoom, data.Corridor, data.Door:
+	switch {
+	case cellValue/data.ObjectTypeMask == data.FreSpace:
 		return Coord{x, y}, true
+	case cellValue/data.ObjectTypeMask == data.Enemy:
+		return Coord{}, false
+	case cellValue/data.ObjectTypeMask == data.Construction:
+		return Coord{}, false
 	default:
 		return Coord{}, false
 	}
