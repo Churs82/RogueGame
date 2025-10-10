@@ -22,7 +22,7 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 	cellValue := currentMap[y][x]
 
 	switch {
-	case cellValue/data.ObjectTypeMask == data.FreSpace:
+	case cellValue/data.ObjectTypeMask == data.FreeSpace:
 		return Coord{x, y}, true
 	case cellValue/data.ObjectTypeMask == data.Enemy:
 		return Coord{}, false
@@ -31,4 +31,45 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 	default:
 		return Coord{}, false
 	}
+}
+
+func BFSDistance(gm GameMap, monsterPos, playerPos Coord) int {
+	rows := len(gm)
+	cols := len(gm[0])
+
+	directions := [8][2]int{{-1, 0}, {-1, -1}, {0, 1}, {1, 0}, {1, 1}, {0, -1}, {1, -1}, {-1, 1}}
+	visited := make([][]bool, rows)
+	for i := range visited {
+		visited[i] = make([]bool, cols)
+	}
+
+	queue := []Coord{monsterPos}
+	visited[monsterPos.Y][monsterPos.X] = true
+	distance := 0
+
+	for len(queue) > 0 {
+		levelSize := len(queue)
+
+		for i := 0; i < levelSize; i++ {
+			current := queue[0]
+			queue = queue[1:]
+
+			if current == playerPos {
+				return distance
+			}
+
+			for _, dir := range directions {
+				newX, newY := current.X+dir[0], current.Y+dir[1]
+
+				if newY >= 0 && newY < rows && newX >= 0 && newX < cols &&
+					gm[newY][newX]/data.ObjectTypeMask == data.FreeSpace && !visited[newY][newX] {
+					visited[newY][newX] = true
+					queue = append(queue, Coord{newX, newY})
+				}
+			}
+		}
+		distance++
+	}
+
+	return -1 // Путь не найден
 }
