@@ -10,6 +10,7 @@ import (
 )
 
 type Drawer struct {
+	exitChannel     chan struct{}
 	mapChannnel     chan domain.GameMap
 	statsChannnel   chan domain.GameStats
 	messageChannnel chan string
@@ -20,11 +21,12 @@ type Drawer struct {
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
-	return &Drawer{make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
+	return &Drawer{make(chan struct{}), make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
 }
 
 func (d *Drawer) Close() {
-	//close(d.keysChannel)
+	close(d.exitChannel)
+	close(d.keysChannel)
 	close(d.mapChannnel)
 	close(d.statsChannnel)
 	close(d.messageChannnel)
@@ -36,15 +38,31 @@ func (d *Drawer) GetKeysChannel() chan goncurses.Key {
 }
 
 func (d *Drawer) DrawMap(GM domain.GameMap) {
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+	}
 	d.mapChannnel <- GM
+
 }
 
 func (d *Drawer) DrawStats(GS domain.GameStats) {
-	d.statsChannnel <- GS
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+		d.statsChannnel <- GS
+	}
 }
 
 func (d *Drawer) DrawMessage(msg string) {
-	d.messageChannnel <- msg
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+		d.messageChannnel <- msg
+	}
 }
 
 func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
@@ -55,11 +73,10 @@ func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
 
 func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	defer wg.Done()
+	defer d.Close()
 	for {
 		select {
 		case <-ctx.Done():
-			d.Close()
-			//d.DrawMessage("Game Over")
 			return
 		case GM := <-d.mapChannnel:
 			d.printMap(GM)
@@ -82,9 +99,8 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 
 func (d *Drawer) getKey() goncurses.Key {
 	var key goncurses.Key
-	d.winMessage.Timeout(200)
+	d.winMessage.Timeout(20)
 	key = d.winMessage.GetChar()
-
 	return key
 }
 
@@ -115,7 +131,7 @@ func (d *Drawer) printMessage(ctx context.Context, msg string) {
 	d.winMessage.Erase()
 	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	d.winMessage.MovePrint(1, 1, msg)
-	d.winMessage.Print("Space to continue")
+	d.winMessage.Print(" Press Space to continue")
 	d.winMessage.Refresh()
 	ch := make(chan goncurses.Key)
 	ret := make(chan struct{})
