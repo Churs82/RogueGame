@@ -144,6 +144,7 @@ func EnemiesMove() {
 		RefreshMap()
 		RefreshStats()
 	}
+	//gs.drawer.DrawMessage("Enemies have Moved!!!")
 
 }
 

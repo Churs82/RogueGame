@@ -58,17 +58,23 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	for {
 		select {
 		case <-ctx.Done():
-			//d.Close()
-			d.DrawMessage("Game Over")
+			d.Close()
+			//d.DrawMessage("Game Over")
 			return
 		case GM := <-d.mapChannnel:
 			d.printMap(GM)
 		case GS := <-d.statsChannnel:
 			d.printStats(GS)
 		case msg := <-d.messageChannnel:
-			d.printMessage(msg)
-		default:
-			d.keysChannel <- d.getKey()
+			d.printMessage(ctx, msg)
+
+		case d.keysChannel <- 0:
+			select {
+			case <-ctx.Done():
+				return
+			case d.keysChannel <- d.getKey():
+			default:
+			}
 
 		}
 	}
@@ -76,14 +82,15 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 
 func (d *Drawer) getKey() goncurses.Key {
 	var key goncurses.Key
+	d.winMessage.Timeout(200)
 	key = d.winMessage.GetChar()
 
 	return key
 }
 
 func (d *Drawer) printMap(GM domain.GameMap) {
-	d.winMessage.Erase()
-	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+	d.winMap.Erase()
+	d.winMap.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	for y, a := range GM {
 		for x, v := range a {
 			d.winMap.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
@@ -104,11 +111,39 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Refresh()
 }
 
-func (d *Drawer) printMessage(msg string) {
-	d.winStats.Erase()
-	d.winStats.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+func (d *Drawer) printMessage(ctx context.Context, msg string) {
+	d.winMessage.Erase()
+	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	d.winMessage.MovePrint(1, 1, msg)
+	d.winMessage.Print("Space to continue")
 	d.winMessage.Refresh()
+	ch := make(chan goncurses.Key)
+	ret := make(chan struct{})
+	go func() {
+		defer close(ret)
+		for {
+			select {
+			case key := <-ch:
+				if key == ' ' {
+					return
+				}
+			case <-ctx.Done():
+				return
+			}
+		}
+
+	}()
+	for {
+		select {
+		case <-ret:
+			d.winMessage.Clear()
+			d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+			d.winMessage.MovePrint(1, 1, msg)
+			d.winMessage.Refresh()
+			return
+		case ch <- d.getKey():
+		}
+	}
 }
 
 func (d *Drawer) statsPrintTitle() {
