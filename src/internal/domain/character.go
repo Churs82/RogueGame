@@ -4,6 +4,17 @@ import (
 	"rogue/internal/data"
 )
 
+type Character struct {
+	Entity
+	Health        uint
+	MaxHealth     uint
+	Dexterity     uint
+	Strength      uint
+	CurrentWeapon Weapon
+	Gold          uint
+	Armor         uint
+}
+
 func newCharacter() *Character {
 	return &Character{
 		Health:        data.StartHealth,
@@ -13,6 +24,9 @@ func newCharacter() *Character {
 		Strength:      data.StartStrength,
 		CurrentWeapon: Weapon{},
 	}
+}
+func (c *Character) GetLevel() uint {
+	return gs.Level.index
 }
 
 func (c *Character) Move(dx, dy int) {

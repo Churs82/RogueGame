@@ -33,9 +33,10 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 	}
 }
 
-func BFSDistance(gm GameMap, monsterPos, playerPos Coord) int {
+func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 	rows := len(gm)
 	cols := len(gm[0])
+	err = false
 
 	directions := [8][2]int{{-1, 0}, {-1, -1}, {0, 1}, {1, 0}, {1, 1}, {0, -1}, {1, -1}, {-1, 1}}
 	visited := make([][]bool, rows)
@@ -43,9 +44,9 @@ func BFSDistance(gm GameMap, monsterPos, playerPos Coord) int {
 		visited[i] = make([]bool, cols)
 	}
 
-	queue := []Coord{monsterPos}
-	visited[monsterPos.Y][monsterPos.X] = true
-	distance := 0
+	queue := []Coord{start}
+	visited[start.Y][start.X] = true
+	distance = 0
 
 	for len(queue) > 0 {
 		levelSize := len(queue)
@@ -54,22 +55,22 @@ func BFSDistance(gm GameMap, monsterPos, playerPos Coord) int {
 			current := queue[0]
 			queue = queue[1:]
 
-			if current == playerPos {
-				return distance
-			}
-
 			for _, dir := range directions {
 				newX, newY := current.X+dir[0], current.Y+dir[1]
-
+				if goal == (Coord{newX, newY}) {
+					return
+				}
 				if newY >= 0 && newY < rows && newX >= 0 && newX < cols &&
 					gm[newY][newX]/data.ObjectTypeMask == data.FreeSpace && !visited[newY][newX] {
 					visited[newY][newX] = true
 					queue = append(queue, Coord{newX, newY})
+
 				}
 			}
+
 		}
 		distance++
 	}
-
-	return -1 // Путь не найден
+	err = true
+	return // Путь не найден
 }

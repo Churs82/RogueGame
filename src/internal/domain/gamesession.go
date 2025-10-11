@@ -4,6 +4,13 @@ import (
 	"rogue/internal/data"
 )
 
+type GameSession struct {
+	Level   Level
+	player  Character
+	drawer  Drawer
+	lastMap GameMap
+}
+
 var gs *GameSession
 
 func Init(drawer Drawer) {
@@ -12,7 +19,6 @@ func Init(drawer Drawer) {
 }
 
 func End() {
-	gs.drawer.Close()
 }
 
 func NewGameSession(drawer Drawer) *GameSession {
@@ -27,7 +33,6 @@ type Drawer interface {
 	DrawMap(GameMap)
 	DrawStats(GameStats)
 	DrawMessage(string)
-	Close()
 }
 
 func GetPlayer() *Character {
@@ -123,6 +128,7 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
+	gs.lastMap = gs.makeMap()
 	gs.drawer.DrawMap(gs.makeMap())
 }
 
@@ -133,7 +139,6 @@ func RefreshStats() {
 func PlayerMove(dx, dy int) {
 	gs.player.Move(dx, dy)
 	RefreshMap()
-	//gs.drawer.DrawMessage("You Moved!!!")
 	RefreshStats()
 	EnemiesMove()
 }
@@ -146,17 +151,16 @@ func EnemiesMove() {
 		RefreshMap()
 		RefreshStats()
 	}
-	//gs.drawer.DrawMessage("Enemies have Moved!!!")
-
 }
 
 func (gs *GameSession) getStats() GameStats {
+	player := GetPlayer()
 	return GameStats{
-		Level:   gs.Level.index,
-		Hits:    gs.player.Health,
-		HitsMax: gs.player.MaxHealth,
-		Str:     gs.player.GetStrength(),
-		Gold:    gs.player.Gold,
-		Armor:   gs.player.Armor,
+		Level:   player.GetLevel(),
+		Hits:    player.Health,
+		HitsMax: player.MaxHealth,
+		Str:     player.GetStrength(),
+		Gold:    player.Gold,
+		Armor:   player.Armor,
 	}
 }

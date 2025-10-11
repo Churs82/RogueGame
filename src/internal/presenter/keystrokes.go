@@ -6,17 +6,18 @@ import (
 	gc "github.com/rthornton128/goncurses"
 )
 
-func messageStrokes(key gc.Key, cancel context.CancelFunc) {
+func messageStrokes(key gc.Key, cancel context.CancelFunc) bool {
 	switch key {
 	case ' ':
-		return
+		return true
 	case 'q':
 		cancel()
 	}
+	return false
 
 }
 
-func moveStrokes(key gc.Key, cancel context.CancelFunc) {
+func moveStrokes(key gc.Key, cancel context.CancelFunc) bool {
 
 	switch key {
 	case gc.KEY_LEFT, 'h':
@@ -48,5 +49,7 @@ func moveStrokes(key gc.Key, cancel context.CancelFunc) {
 
 	case 'q':
 		cancel()
+		return false
 	}
+	return true
 }

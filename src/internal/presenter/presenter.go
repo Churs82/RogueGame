@@ -44,7 +44,6 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	winMain.Delete()
 	winMsg.Delete()
 	winStats.Delete()
-
 }
 
 func End() {
@@ -60,6 +59,7 @@ func gameLoop(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
 	for {
 		select {
 		case <-ctx.Done():
+
 			return
 		case key := <-drawer.GetKeysChannel():
 			moveStrokes(key, cancel)

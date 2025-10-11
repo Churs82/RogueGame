@@ -5,6 +5,20 @@ import (
 	"rogue/internal/data"
 )
 
+type Enemy struct {
+	Entity
+	Name      string
+	Health    uint
+	Dexterity uint
+	Strength  uint
+	Hostility uint
+	behavior  TEnemyMove
+}
+
+func (e *Enemy) GetName() string {
+	return e.Name
+}
+
 type TEnemyMove func(*Enemy)
 
 type IEnemy interface {
@@ -12,17 +26,19 @@ type IEnemy interface {
 	GetPosition() Coord
 	NextStep()
 	chasing()
+	GetName() string
 }
 
 func (e *Enemy) NextStep() {
 	// Условие, при котором будет выбрано движение для врага, преследовать или рандомно перемещаться
 	// rand := randInt(0, 1)
+	distance, err := BFSDistance(gs.makeMap(), e.GetPosition(), gs.player.Location)
+	if !err && distance <= e.Hostility {
+		gs.drawer.DrawMessage(fmt.Sprintf("%s saw you! Distance: %d", e.GetName(), distance))
+	}
 	if true {
 		e.behavior(e)
-		distance := BFSDistance(gs.makeMap(), e.Location, gs.player.Location)
-		if distance > -1 {
-			gs.drawer.DrawMessage(fmt.Sprintf("Distance: %d", distance))
-		}
+
 	} else {
 		e.chasing()
 	}
@@ -62,10 +78,11 @@ func ContructZombie(location Coord) *Zombie {
 				eType:    120,
 				Location: location,
 			},
+			Name:      "Zombie",
 			Health:    75,
 			Dexterity: 50,
 			Strength:  75,
-			Hostility: 75,
+			Hostility: 5,
 			behavior:  stepZigZag,
 		},
 	}
@@ -83,10 +100,11 @@ func ContructVampire(location Coord) *Vampire {
 				eType:    121,
 				Location: location,
 			},
+			Name:      "Vampire",
 			Health:    75,
 			Dexterity: 75,
 			Strength:  75,
-			Hostility: 100,
+			Hostility: 5,
 			behavior:  stepZigZag,
 		},
 	}
@@ -104,10 +122,11 @@ func ContructGhost(location Coord) *Ghost {
 				eType:    122,
 				Location: location,
 			},
+			Name:      "Ghost",
 			Health:    50,
 			Dexterity: 75,
 			Strength:  50,
-			Hostility: 50,
+			Hostility: 5,
 			behavior:  stepZigZag,
 		},
 	}
@@ -125,10 +144,11 @@ func ContructOgre(location Coord) *Ogre {
 				eType:    123,
 				Location: location,
 			},
+			Name:      "Ogre",
 			Health:    100,
 			Dexterity: 50,
 			Strength:  100,
-			Hostility: 75,
+			Hostility: 5,
 			behavior:  stepZigZag,
 		},
 	}
@@ -146,10 +166,11 @@ func ContructSnake(location Coord) *Snake {
 				eType:    124,
 				Location: location,
 			},
+			Name:      "Snake",
 			Health:    50,
 			Dexterity: 100,
 			Strength:  50,
-			Hostility: 100,
+			Hostility: 5,
 			behavior:  stepZigZag,
 		},
 	}
@@ -186,15 +207,15 @@ func generateEnemy(room Room, enemyArr []interface{}) []interface{} {
 
 func newEnemy(kindEnemy int, location Coord) IEnemy {
 	switch kindEnemy {
-	case 120:
+	case data.Zombie:
 		return ContructZombie(location)
-	case 121:
+	case data.Vampire:
 		return ContructVampire(location)
-	case 122:
+	case data.Ghost:
 		return ContructGhost(location)
-	case 123:
+	case data.Ogre:
 		return ContructOgre(location)
-	case 124:
+	case data.Snake:
 		return ContructSnake(location)
 	default:
 		return ContructZombie(location)

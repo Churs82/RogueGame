@@ -7,13 +7,6 @@ type Coord struct {
 	Y int
 }
 
-
-type GameSession struct {
-	Level  Level
-	player Character
-	drawer Drawer
-}
-
 type Entity struct {
 	Location Coord
 	eType    int
@@ -25,25 +18,6 @@ func (e *Entity) GetType() int {
 
 func (e *Entity) GetPosition() Coord {
 	return e.Location
-}
-
-type Character struct {
-	Entity
-	Health        uint
-	MaxHealth     uint
-	Dexterity     uint
-	Strength      uint
-	CurrentWeapon Weapon
-	Gold          uint
-	Armor         uint
-}
-
-type Level struct {
-	Rooms       []Room
-	Connections []Corridor
-	Enemies     []interface{}
-	Items       []Item
-	index       uint
 }
 
 func (r *Room) getSize() int {
@@ -71,16 +45,6 @@ type Corridor struct {
 // 	Behavior  EnemyBehavior
 // }
 
-type Enemy struct {
-	Entity
-	Health    uint
-	Dexterity uint
-	Strength  uint
-	Hostility uint
-	behavior  TEnemyMove
-}
-
-
 type Item struct {
 	Entity
 	Value uint
@@ -97,10 +61,6 @@ type GameStats struct {
 	Hits    uint
 	HitsMax uint
 	Str     uint
-	StrMax  uint
 	Gold    uint
 	Armor   uint
-	Exp     uint
-	ExpMax  uint
-	Message string
 }
