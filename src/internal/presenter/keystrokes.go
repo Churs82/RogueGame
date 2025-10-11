@@ -44,7 +44,7 @@ func moveStrokes(key gc.Key, cancel context.CancelFunc) bool {
 	case gc.KEY_END:
 		PlayerMove(-1, 1)
 
-	case ' ', '.':
+	case '.':
 		PlayerMove(0, 0)
 
 	case 'q':

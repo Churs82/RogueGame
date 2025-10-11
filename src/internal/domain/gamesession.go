@@ -2,6 +2,7 @@ package domain
 
 import (
 	"rogue/internal/data"
+	"sync"
 )
 
 type GameSession struct {
@@ -9,6 +10,7 @@ type GameSession struct {
 	player  Character
 	drawer  Drawer
 	lastMap GameMap
+	mu      sync.RWMutex
 }
 
 var gs *GameSession
@@ -26,6 +28,7 @@ func NewGameSession(drawer Drawer) *GameSession {
 		player: *newCharacter(),
 		Level:  *newLevel(),
 		drawer: drawer,
+		mu:     sync.RWMutex{},
 	}
 }
 
@@ -53,7 +56,8 @@ func (gs *GameSession) GenerateLevel() {
 
 func (gs *GameSession) makeMap() GameMap {
 	var gamemap GameMap
-
+	gs.mu.RLock()
+	defer gs.mu.RUnlock()
 	for n, r := range gs.Level.Rooms {
 
 		for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
@@ -128,8 +132,11 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
-	gs.lastMap = gs.makeMap()
-	gs.drawer.DrawMap(gs.lastMap)
+	lastMap := gs.makeMap()
+	gs.mu.Lock()
+	gs.lastMap = lastMap
+	gs.mu.Unlock()
+	gs.drawer.DrawMap(lastMap)
 }
 
 func RefreshStats() {
