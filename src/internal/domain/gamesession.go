@@ -129,7 +129,7 @@ func GetGameSession() *GameSession {
 
 func RefreshMap() {
 	gs.lastMap = gs.makeMap()
-	gs.drawer.DrawMap(gs.makeMap())
+	gs.drawer.DrawMap(gs.lastMap)
 }
 
 func RefreshStats() {

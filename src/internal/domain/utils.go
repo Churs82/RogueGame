@@ -18,8 +18,7 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 		return Coord{}, false
 	}
 
-	currentMap := gs.makeMap()
-	cellValue := currentMap[y][x]
+	cellValue := gs.lastMap[y][x]
 
 	switch {
 	case cellValue/data.ObjectTypeMask == data.FreeSpace:

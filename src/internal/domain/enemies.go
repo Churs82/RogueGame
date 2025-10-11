@@ -32,7 +32,7 @@ type IEnemy interface {
 func (e *Enemy) NextStep() {
 	// Условие, при котором будет выбрано движение для врага, преследовать или рандомно перемещаться
 	// rand := randInt(0, 1)
-	distance, err := BFSDistance(gs.makeMap(), e.GetPosition(), gs.player.Location)
+	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
 	if !err && distance <= e.Hostility {
 		gs.drawer.DrawMessage(fmt.Sprintf("%s saw you! Distance: %d", e.GetName(), distance))
 	}
