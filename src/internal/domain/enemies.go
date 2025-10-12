@@ -1,7 +1,6 @@
 package domain
 
 import (
-	"fmt"
 	"rogue/internal/data"
 )
 
@@ -34,19 +33,32 @@ func (e *Enemy) NextStep() {
 	// rand := randInt(0, 1)
 	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
 	if !err && distance <= e.Hostility {
-		gs.drawer.DrawMessage(fmt.Sprintf("%s saw you! Distance: %d", e.GetName(), distance))
-	}
-	if true {
-		e.behavior(e)
-
-	} else {
+		//gs.drawer.DrawMessage(fmt.Sprintf("%s saw you! Distance: %d", e.GetName(), distance))
 		e.chasing()
+	} else {
+		e.behavior(e)
 	}
 }
 
 func (e *Enemy) chasing() {
-	newX := e.Location.X + randInt(-1, 1)
-	newY := e.Location.Y + randInt(-1, 1)
+	newX := e.Location.X
+	newY := e.Location.Y
+	_, ok := commonMoveSpecificPlace(gs.player.GetLocation().X, gs.player.GetLocation().Y)
+	if e.Location.X < gs.player.GetLocation().X && e.Location.Y < gs.player.GetLocation().Y && ok {
+		newX++
+		newY++
+	} else if e.Location.X > gs.player.GetLocation().X && e.Location.Y > gs.player.GetLocation().Y && ok {
+		newX--
+		newY--
+	} else if _, ok := commonMoveSpecificPlace(newX+1, newY); ok && e.Location.X < gs.player.GetLocation().X {
+		newX++
+	} else if _, ok := commonMoveSpecificPlace(newX, newY+1); ok && e.Location.Y < gs.player.GetLocation().Y {
+		newY++
+	} else if _, ok := commonMoveSpecificPlace(newX-1, newY); ok && e.Location.X > gs.player.GetLocation().X {
+		newX--
+	} else if _, ok := commonMoveSpecificPlace(newX, newY-1); ok && e.Location.Y > gs.player.GetLocation().Y {
+		newY--
+	}
 
 	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
 		e.Location = coor

@@ -27,6 +27,8 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 		return Coord{}, false
 	case cellValue/data.ObjectTypeMask == data.Construction:
 		return Coord{}, false
+	case cellValue/data.ObjectTypeMask == data.Corridor:
+		return Coord{}, false
 	default:
 		return Coord{}, false
 	}
