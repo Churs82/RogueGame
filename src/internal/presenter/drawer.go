@@ -61,16 +61,27 @@ func (d *Drawer) DrawMessage(msg string) {
 	case <-d.exitChannel:
 		return
 	default:
-		d.messageChannnel <- msg
+		d.messageChannnel <- msg + " Press Space to continue..."
+		for {
+			select {
+			case key := <-d.keysChannel:
+				if messageStrokes(key, func() {}) {
+					d.messageChannnel <- msg
+					return
+				}
+			case <-d.exitChannel:
+				return
+			}
+		}
 	}
 }
 
 func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
-	wg.Add(1)
 	go d.refreshLoop(ctx, wg)
 }
 
 func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
+	wg.Add(1)
 	defer d.Close()
 	defer wg.Done()
 	for {
@@ -82,9 +93,9 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 		case GS := <-d.statsChannnel:
 			d.printStats(GS)
 		case msg := <-d.messageChannnel:
-			d.printMessage(ctx, msg, func() {})
+			d.printMessage(msg)
 
-		case d.keysChannel <- 0:
+		default:
 			select {
 			case <-ctx.Done():
 				return
@@ -126,41 +137,11 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Refresh()
 }
 
-func (d *Drawer) printMessage(ctx context.Context, msg string, cancel context.CancelFunc) {
+func (d *Drawer) printMessage(msg string) {
 	d.winMessage.Erase()
 	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	d.winMessage.MovePrint(1, 1, msg)
-	d.winMessage.Print(" Press Space to continue")
 	d.winMessage.Refresh()
-	ch := make(chan goncurses.Key)
-	ret := make(chan struct{})
-	go func() {
-		for {
-			select {
-			case key := <-ch:
-				if messageStrokes(key, cancel) {
-					close(ret)
-					return
-				}
-			case <-ctx.Done():
-				return
-			}
-		}
-
-	}()
-	for {
-		select {
-		case <-ret:
-			d.winMessage.Clear()
-			d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
-			d.winMessage.MovePrint(1, 1, msg)
-			d.winMessage.Refresh()
-			return
-		case ch <- d.getKey():
-		case <-ctx.Done():
-			return
-		}
-	}
 }
 
 func (d *Drawer) statsPrintTitle() {
