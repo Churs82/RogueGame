@@ -29,40 +29,40 @@ type IEnemy interface {
 }
 
 func (e *Enemy) NextStep() {
-	// Условие, при котором будет выбрано движение для врага, преследовать или рандомно перемещаться
-	// rand := randInt(0, 1)
 	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
+
 	if !err && distance <= e.Hostility {
-		//gs.drawer.DrawMessage(fmt.Sprintf("%s saw you! Distance: %d", e.GetName(), distance))
+		if areAdjacent(e.Location, gs.player.Location) {
+			return
+		}
 		e.chasing()
 	} else {
 		e.behavior(e)
 	}
 }
 
+// Проверяет, находятся ли две точки рядом (4 направления)
+func areAdjacent(a, b Coord) bool {
+	dx := a.X - b.X
+	dy := a.Y - b.Y
+	if dx < 0 {
+		dx = -dx
+	}
+	if dy < 0 {
+		dy = -dy
+	}
+	return (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
+}
+
 func (e *Enemy) chasing() {
-	newX := e.Location.X
-	newY := e.Location.Y
-	_, ok := commonMoveSpecificPlace(gs.player.GetLocation().X, gs.player.GetLocation().Y)
-	if e.Location.X < gs.player.GetLocation().X && e.Location.Y < gs.player.GetLocation().Y && ok {
-		newX++
-		newY++
-	} else if e.Location.X > gs.player.GetLocation().X && e.Location.Y > gs.player.GetLocation().Y && ok {
-		newX--
-		newY--
-	} else if _, ok := commonMoveSpecificPlace(newX+1, newY); ok && e.Location.X < gs.player.GetLocation().X {
-		newX++
-	} else if _, ok := commonMoveSpecificPlace(newX, newY+1); ok && e.Location.Y < gs.player.GetLocation().Y {
-		newY++
-	} else if _, ok := commonMoveSpecificPlace(newX-1, newY); ok && e.Location.X > gs.player.GetLocation().X {
-		newX--
-	} else if _, ok := commonMoveSpecificPlace(newX, newY-1); ok && e.Location.Y > gs.player.GetLocation().Y {
-		newY--
+	path, _, err := BFSDistanceWithDiagonal(e.Location, gs.player.GetLocation())
+
+	if err || len(path) == 0 {
+		return
 	}
 
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-		e.Location = coor
-	}
+	nextStep := path[0]
+	e.Location = nextStep
 }
 
 func stepZigZag(e *Enemy) {
