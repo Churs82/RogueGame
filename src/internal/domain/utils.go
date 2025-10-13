@@ -86,7 +86,7 @@ func BFSDistanceWithDiagonal(start, goal Coord) (path []Coord, distance uint, er
 		foundNeighbor := false
 
 		for _, n := range neighbors {
-			if canMoveTo(n) {
+			if _, ok := commonMoveSpecificPlace(n.X, n.Y); ok {
 				closestNeighbor = n
 				foundNeighbor = true
 				break
@@ -177,6 +177,8 @@ func getNeighbors(pos Coord) []Coord {
 }
 
 func isCorridorCell(pos Coord) bool {
+	//ToDo бессмылсенная функция, если есть возможность отличить коридоры с
+	//дверьми от свободных клеток, то модифицировать, если нет, заменить на commonMoveSpecificPlace
 	x, y := pos.X, pos.Y
 	if x < 0 || x >= data.GameWidth || y < 0 || y >= data.GameHeight {
 		return false
@@ -200,28 +202,8 @@ func getDirectionsForLocation(isCorridor bool) [][2]int {
 	}
 }
 
-func canMoveTo(pos Coord) bool {
-	x, y := pos.X, pos.Y
-	if x < 0 || x >= data.GameWidth || y < 0 || y >= data.GameHeight {
-		return false
-	}
-
-	cellValue := gs.lastMap[y][x]
-
-	switch {
-	case cellValue/data.ObjectTypeMask == data.FreeSpace:
-		return true
-	case cellValue/data.ObjectTypeMask == data.Enemy:
-		return false
-	case cellValue/data.ObjectTypeMask == data.Construction:
-		return false
-	default:
-		return false
-	}
-}
-
 func reconstructPath(parent [][]Coord, start, goal Coord) []Coord {
-	path := []Coord{}
+	var path []Coord
 	current := goal
 
 	for current != start {
@@ -254,8 +236,6 @@ func canMoveToForPathfinding(pos Coord, target Coord) bool {
 		switch {
 		case cellValue/data.ObjectTypeMask == data.FreeSpace:
 			return true
-		case cellValue/data.ObjectTypeMask == data.Corridor:
-			return true
 		default:
 			return false
 		}
@@ -268,8 +248,6 @@ func canMoveToForPathfinding(pos Coord, target Coord) bool {
 
 	switch {
 	case cellType == data.FreeSpace:
-		return true
-	case cellType == data.Corridor:
 		return true
 	case cellType == data.Construction:
 		return false

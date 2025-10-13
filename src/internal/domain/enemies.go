@@ -55,14 +55,37 @@ func areAdjacent(a, b Coord) bool {
 }
 
 func (e *Enemy) chasing() {
-	path, _, err := BFSDistanceWithDiagonal(e.Location, gs.player.GetLocation())
+	neighbors := getNeighbors(gs.player.GetLocation())
+	bestTarget := Coord{-1, -1}
+	minDistance := uint(999999)
+
+	for _, n := range neighbors {
+		if _, ok := commonMoveSpecificPlace(n.X, n.Y); ok {
+			dist, err := BFSDistance(gs.lastMap, e.Location, n)
+			if !err && dist < minDistance {
+				minDistance = dist
+				bestTarget = n
+			}
+		}
+	}
+
+	if bestTarget.X == -1 {
+		return // Нет доступных клеток
+	}
+
+	path, _, err := BFSDistanceWithDiagonal(e.Location, bestTarget)
 
 	if err || len(path) == 0 {
 		return
 	}
 
 	nextStep := path[0]
-	e.Location = nextStep
+	cellValue := gs.lastMap[nextStep.Y][nextStep.X]
+	cellType := cellValue / data.ObjectTypeMask
+
+	if cellType == data.FreeSpace {
+		e.Location = nextStep
+	}
 }
 
 func stepZigZag(e *Enemy) {
