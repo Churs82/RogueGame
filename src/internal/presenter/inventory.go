@@ -31,36 +31,44 @@ var store = []itemItem{
 	{title: "Tomato"},
 }
 
-func openInventory(win *gc.Window) {
-	win.Clear()
+func openInventory(drawer *Drawer) {
 	var index int = 0
 	var exit bool = false
-
+	win := drawer.winMap
+	
 	win.MovePrint(1, 45, "Player's backpack")
-
+	keyChan := drawer.GetKeysChannel()
+	
+	win.Clear()
 	for !exit {
+		ch := <-keyChan
+
 		for id, item := range store {
+			if id == index {win.AttrOn(gc.ColorPair(1))}
 			win.MovePrint((id * 2) + 3, 10, item.GetTitle())
+			if id == index {win.AttrOff(gc.ColorPair(1))}
 		}
 
-		ch := win.GetChar()
+		win.MovePrintf(20, 60,"%d", index)
+		
 		switch ch {
 		case gc.KEY_DOWN:
 			index++
-			if index >= len(domain.GetGameSession().Level.Items) {
+			if index >= len(store) {
 				index = 0
 			}
 		case gc.KEY_UP:
 			index--
 			if index < 0 {
-				index = len(domain.GetGameSession().Level.Items) - 1
+				index = len(store) - 1
 			}
+
 		case 32:
 			exit = true
 		}
+		win.Refresh()
 	}
-
-	win.Refresh()
+	domain.RefreshMap()
 }
 
 

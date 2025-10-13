@@ -48,7 +48,7 @@ func moveStrokes(key gc.Key, cancel context.CancelFunc, drawer *Drawer) bool {
 		PlayerMove(0, 0)
 
 	case 'i', 'I':
-		openInventory(drawer.winMap)
+		openInventory(drawer)
 
 	case 'q':
 		cancel()

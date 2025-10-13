@@ -39,6 +39,8 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 		return nil, fmt.Errorf("ошибочка в mainWindow: %s", err)
 	}
 
+	win.Keypad(true)
+
 	return win, nil
 }
 
