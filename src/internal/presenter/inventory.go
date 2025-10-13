@@ -35,51 +35,55 @@ var store = []itemItem{
 func openInventory(drawer *Drawer) {
 	var index int = 0
 	var exit bool = false
-	drawer.locker.Lock()
-	win := drawer.winMap
-	win.Clear()
-	win.MovePrint(1, 45, "Player's backpack")
-	drawer.locker.Unlock()
+	drawer.messageChannnel <- "Player's backpack. Press Space to return."
 
 	for !exit {
-		drawer.locker.Lock()
-		for id, item := range store {
 
-			if id == index {
-				win.AttrOn(gc.ColorPair(1))
+		drawInventory(drawer, index)
+		select {
+		case <-drawer.exitChannel:
+			return
+		default:
+			switch <-drawer.GetKeysChannel() {
+			case gc.KEY_DOWN:
+				index++
+				if index >= len(store) {
+					index = 0
+				}
+			case gc.KEY_UP:
+				index--
+				if index < 0 {
+					index = len(store) - 1
+				}
+
+			case 32:
+				exit = true
 			}
-
-			win.MovePrint((id*2)+3, 10, item.GetTitle())
-
-			if id == index {
-				win.AttrOff(gc.ColorPair(1))
-			}
-
 		}
-		win.MovePrintf(20, 60, "%d", index)
-		win.Refresh()
-		drawer.locker.Unlock()
-
-		switch <-drawer.GetKeysChannel() {
-		case gc.KEY_DOWN:
-			index++
-			if index >= len(store) {
-				index = 0
-			}
-		case gc.KEY_UP:
-			index--
-			if index < 0 {
-				index = len(store) - 1
-			}
-
-		case 32:
-			exit = true
-		}
-
 	}
+	drawer.messageChannnel <- ""
 	domain.RefreshMap()
 }
 
-// func drawText(win *gc.Window, x, y int, title string) {
+func drawInventory(drawer *Drawer, index int) {
 
-// }
+	drawer.locker.Lock()
+	win := drawer.winMap
+	win.Clear()
+	for id, item := range store {
+
+		if id == index {
+			win.AttrOn(gc.ColorPair(1))
+		}
+
+		win.MovePrint((id*2)+3, 10, item.GetTitle())
+
+		if id == index {
+			win.AttrOff(gc.ColorPair(1))
+		}
+
+	}
+	win.MovePrintf(20, 60, "%d", index)
+	win.Refresh()
+	drawer.locker.Unlock()
+}
