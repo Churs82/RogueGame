@@ -43,11 +43,11 @@ var Pixels = map[int]gc.Char{
 	Corridor: gc.ACS_CKBOARD, // коридор
 	Player:   '@',            // игрок
 
-	Zombie:  'z', // зомби
-	Vampire: 'v', // вампир
-	Ghost:   'g', // призрак
-	Ogre:    'o', // огр
-	Snake:   's', // змей
+	Zombie:  'Z', // зомби
+	Vampire: 'V', // вампир
+	Ghost:   'G', // призрак
+	Ogre:    'O', // огр
+	Snake:   'S', // змей
 }
 
 const (
@@ -60,13 +60,14 @@ const (
 
 	//типы объектов с которыми невозможно взаимоействие
 	Construction = 0
-	Nothing      = 0
-	UlCorner     = 1
-	UrCorner     = 2
-	BlCorner     = 3
-	BrCorner     = 4
-	Vline        = 5
-	Hline        = 6
+
+	Nothing  = 0
+	UlCorner = 1
+	UrCorner = 2
+	BlCorner = 3
+	BrCorner = 4
+	Vline    = 5
+	Hline    = 6
 
 	//типы объектов с которыми возможно взаимоействие
 
@@ -106,5 +107,5 @@ const (
 
 	Weapon = 138
 
-	Exit = 139
+	Exit = 140
 )
