@@ -10,59 +10,113 @@ import (
 )
 
 type Drawer struct {
+	exitChannel     chan struct{}
 	mapChannnel     chan domain.GameMap
 	statsChannnel   chan domain.GameStats
 	messageChannnel chan string
+	keysChannel     chan goncurses.Key
 	winMap          *goncurses.Window
 	winStats        *goncurses.Window
 	winMessage      *goncurses.Window
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
-	return &Drawer{make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), winMap, winStats, winMessage}
+	return &Drawer{make(chan struct{}), make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
+}
+
+func (d *Drawer) Close() {
+	close(d.exitChannel)
+	close(d.keysChannel)
+	close(d.mapChannnel)
+	close(d.statsChannnel)
+	close(d.messageChannnel)
+
+}
+
+func (d *Drawer) GetKeysChannel() chan goncurses.Key {
+	return d.keysChannel
 }
 
 func (d *Drawer) DrawMap(GM domain.GameMap) {
-	d.mapChannnel <- GM
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+		d.mapChannnel <- GM
+	}
+
 }
 
 func (d *Drawer) DrawStats(GS domain.GameStats) {
-	d.statsChannnel <- GS
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+		d.statsChannnel <- GS
+	}
 }
 
 func (d *Drawer) DrawMessage(msg string) {
-	d.messageChannnel <- msg
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+		d.messageChannnel <- msg + " Press Space to continue..."
+		for {
+			select {
+			case key := <-d.keysChannel:
+				if messageStrokes(key, func() {}) {
+					d.messageChannnel <- msg
+					return
+				}
+			case <-d.exitChannel:
+				return
+			}
+		}
+	}
 }
 
 func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
-	wg.Add(1)
-
 	go d.refreshLoop(ctx, wg)
 }
 
 func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
+	wg.Add(1)
+	defer d.Close()
 	defer wg.Done()
 	for {
 		select {
 		case <-ctx.Done():
-			close(d.mapChannnel)
-			close(d.statsChannnel)
-			close(d.messageChannnel)
 			return
 		case GM := <-d.mapChannnel:
 			d.printMap(GM)
 		case GS := <-d.statsChannnel:
 			d.printStats(GS)
 		case msg := <-d.messageChannnel:
-			d.printMessage(ctx, msg)
-		}
+			d.printMessage(msg)
 
+		default:
+			select {
+			case <-ctx.Done():
+				return
+			case d.keysChannel <- d.getKey():
+			default:
+			}
+
+		}
 	}
 }
 
+func (d *Drawer) getKey() goncurses.Key {
+	var key goncurses.Key
+	d.winMessage.Timeout(20)
+	key = d.winMessage.GetChar()
+	return key
+}
+
 func (d *Drawer) printMap(GM domain.GameMap) {
-	d.winMessage.Erase()
-	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+	d.winMap.Erase()
+	d.winMap.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	for y, a := range GM {
 		for x, v := range a {
 			d.winMap.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
@@ -83,12 +137,11 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Refresh()
 }
 
-func (d *Drawer) printMessage(ctx context.Context, msg string) {
-	d.winStats.Erase()
-	d.winStats.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+func (d *Drawer) printMessage(msg string) {
+	d.winMessage.Erase()
+	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	d.winMessage.MovePrint(1, 1, msg)
 	d.winMessage.Refresh()
-	messageStrokes(ctx, d.winMessage)
 }
 
 func (d *Drawer) statsPrintTitle() {

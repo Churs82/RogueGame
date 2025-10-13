@@ -4,6 +4,14 @@ import (
 	"rogue/internal/data"
 )
 
+type Level struct {
+	Rooms       []Room
+	Connections []Corridor
+	Enemies     []interface{}
+	Items       []Item
+	index       uint
+}
+
 func newLevel() *Level {
 	return &Level{
 		Rooms:       make([]Room, 0),
@@ -45,7 +53,7 @@ func generateRooms(level *Level) {
 			bottomRightY := (row+1)*areaHeight - padding
 
 			room := newRoom()
-			//randomNumber := rand.Intn(max-min) + min
+
 			room.TopLeft.X = randInt(topLeftX, bottomRightX-data.RoomMinWidth)
 			room.TopLeft.Y = randInt(topLeftY, bottomRightY-data.RoomMinHeight)
 

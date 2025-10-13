@@ -6,8 +6,6 @@ import (
 	"rogue/internal/domain"
 	"rogue/internal/presenter/goncursesinit"
 	"sync"
-
-	"github.com/rthornton128/goncurses"
 )
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {
@@ -41,12 +39,11 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	domain.Init(drawer)
 	drawer.Run(ctx2, wg)
 
-	gameLoop(ctx2, drawer, winMsg, cancel)
+	gameLoop(ctx2, drawer, cancel)
 
 	winMain.Delete()
 	winMsg.Delete()
 	winStats.Delete()
-
 }
 
 func End() {
@@ -54,13 +51,17 @@ func End() {
 	goncursesinit.End()
 }
 
-func gameLoop(ctx context.Context, drawer *Drawer, win *goncurses.Window, cancel context.CancelFunc) {
+func gameLoop(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
+	domain.RefreshMap()
+	domain.RefreshStats()
+	drawer.DrawMessage("Welcome to Rogue!")
+
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		default:
-			moveStrokes(ctx, drawer, cancel)
+		case key := <-drawer.GetKeysChannel():
+			moveStrokes(key, cancel, drawer)
 		}
 	}
 }

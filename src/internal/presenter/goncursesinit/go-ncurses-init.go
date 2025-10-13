@@ -12,14 +12,11 @@ func Init() *gc.Window {
 		fmt.Println("Ошибочка:", err)
 	}
 
-	gc.Raw(true)
+	gc.CBreak(true)
 	gc.Echo(false)
 	gc.Cursor(0)
 	stdscr.Keypad(true)
-	stdscr.Clear()
-
-	stdscr.Timeout(-1)
-	stdscr.Refresh()
+	stdscr.Timeout(100)
 	return stdscr
 }
 

@@ -16,6 +16,7 @@ func MessageWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	}
 
 	win.Keypad(true)
+	stdscr.Timeout(100)
 	return win, nil
 }
 
