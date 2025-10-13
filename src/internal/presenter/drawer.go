@@ -109,7 +109,7 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 
 func (d *Drawer) getKey() goncurses.Key {
 	var key goncurses.Key
-	d.winMessage.Timeout(20)
+	d.winMessage.Timeout(5)
 	key = d.winMessage.GetChar()
 	return key
 }
