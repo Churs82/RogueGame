@@ -3,6 +3,7 @@ package presenter
 import (
 	// "rogue/internal/data"
 	"rogue/internal/domain"
+
 	gc "github.com/rthornton128/goncurses"
 )
 
@@ -34,24 +35,32 @@ var store = []itemItem{
 func openInventory(drawer *Drawer) {
 	var index int = 0
 	var exit bool = false
+	drawer.locker.Lock()
 	win := drawer.winMap
-	
-	win.MovePrint(1, 45, "Player's backpack")
-	keyChan := drawer.GetKeysChannel()
-	
 	win.Clear()
+	win.MovePrint(1, 45, "Player's backpack")
+	drawer.locker.Unlock()
+
 	for !exit {
-		ch := <-keyChan
-
+		drawer.locker.Lock()
 		for id, item := range store {
-			if id == index {win.AttrOn(gc.ColorPair(1))}
-			win.MovePrint((id * 2) + 3, 10, item.GetTitle())
-			if id == index {win.AttrOff(gc.ColorPair(1))}
-		}
 
-		win.MovePrintf(20, 60,"%d", index)
-		
-		switch ch {
+			if id == index {
+				win.AttrOn(gc.ColorPair(1))
+			}
+
+			win.MovePrint((id*2)+3, 10, item.GetTitle())
+
+			if id == index {
+				win.AttrOff(gc.ColorPair(1))
+			}
+
+		}
+		win.MovePrintf(20, 60, "%d", index)
+		win.Refresh()
+		drawer.locker.Unlock()
+
+		switch <-drawer.GetKeysChannel() {
 		case gc.KEY_DOWN:
 			index++
 			if index >= len(store) {
@@ -66,12 +75,10 @@ func openInventory(drawer *Drawer) {
 		case 32:
 			exit = true
 		}
-		win.Refresh()
+
 	}
 	domain.RefreshMap()
 }
-
-
 
 // func drawText(win *gc.Window, x, y int, title string) {
 
