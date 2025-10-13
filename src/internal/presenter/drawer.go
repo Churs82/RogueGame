@@ -18,19 +18,20 @@ type Drawer struct {
 	winMap          *goncurses.Window
 	winStats        *goncurses.Window
 	winMessage      *goncurses.Window
+	locker          sync.Mutex
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
-	return &Drawer{make(chan struct{}), make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
+	return &Drawer{make(chan struct{}), make(chan domain.GameMap),
+		make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage, sync.Mutex{}}
 }
 
 func (d *Drawer) Close() {
 	close(d.exitChannel)
-	close(d.keysChannel)
 	close(d.mapChannnel)
 	close(d.statsChannnel)
 	close(d.messageChannnel)
-
+	close(d.keysChannel)
 }
 
 func (d *Drawer) GetKeysChannel() chan goncurses.Key {
@@ -61,45 +62,80 @@ func (d *Drawer) DrawMessage(msg string) {
 	case <-d.exitChannel:
 		return
 	default:
-		d.messageChannnel <- msg
+		d.messageChannnel <- msg + " Press Space to continue..."
+		for {
+			select {
+			case <-d.exitChannel:
+				return
+			default:
+				key := <-d.keysChannel
+				if messageStrokes(key, func() {}) {
+					d.messageChannnel <- msg
+					return
+				}
+			}
+		}
 	}
 }
 
 func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
-	wg.Add(1)
 	go d.refreshLoop(ctx, wg)
+	go d.keyListener(ctx, wg)
 }
 
 func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
-	defer d.Close()
+	wg.Add(1)
 	defer wg.Done()
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case GM := <-d.mapChannnel:
+			d.locker.Lock()
 			d.printMap(GM)
+			d.locker.Unlock()
 		case GS := <-d.statsChannnel:
+			d.locker.Lock()
 			d.printStats(GS)
+			d.locker.Unlock()
 		case msg := <-d.messageChannnel:
-			d.printMessage(ctx, msg, func() {})
+			d.locker.Lock()
+			d.printMessage(msg)
+			d.locker.Unlock()
+		}
+	}
+}
 
-		case d.keysChannel <- 0:
+func (d *Drawer) keyListener(ctx context.Context, wg *sync.WaitGroup) {
+	wg.Add(1)
+	defer wg.Done()
+
+	for {
+		var key goncurses.Key = 0
+		for key == 0 {
 			select {
 			case <-ctx.Done():
+				d.Close()
 				return
-			case d.keysChannel <- d.getKey():
 			default:
+				key = d.getKey()
 			}
-
 		}
+		select {
+		case <-d.keysChannel:
+		default:
+			d.keysChannel <- key
+		}
+
 	}
 }
 
 func (d *Drawer) getKey() goncurses.Key {
 	var key goncurses.Key
-	d.winMessage.Timeout(20)
+	d.locker.Lock()
+	d.winMessage.Timeout(5)
 	key = d.winMessage.GetChar()
+	d.locker.Unlock()
 	return key
 }
 
@@ -126,41 +162,11 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Refresh()
 }
 
-func (d *Drawer) printMessage(ctx context.Context, msg string, cancel context.CancelFunc) {
+func (d *Drawer) printMessage(msg string) {
 	d.winMessage.Erase()
 	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	d.winMessage.MovePrint(1, 1, msg)
-	d.winMessage.Print(" Press Space to continue")
 	d.winMessage.Refresh()
-	ch := make(chan goncurses.Key)
-	ret := make(chan struct{})
-	go func() {
-		for {
-			select {
-			case key := <-ch:
-				if messageStrokes(key, cancel) {
-					close(ret)
-					return
-				}
-			case <-ctx.Done():
-				return
-			}
-		}
-
-	}()
-	for {
-		select {
-		case <-ret:
-			d.winMessage.Clear()
-			d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
-			d.winMessage.MovePrint(1, 1, msg)
-			d.winMessage.Refresh()
-			return
-		case ch <- d.getKey():
-		case <-ctx.Done():
-			return
-		}
-	}
 }
 
 func (d *Drawer) statsPrintTitle() {
@@ -169,4 +175,24 @@ func (d *Drawer) statsPrintTitle() {
 	d.winStats.MovePrint(1, 37, "Str:")
 	d.winStats.MovePrint(1, 52, "Gold:")
 	d.winStats.MovePrint(1, 68, "Armor:")
+}
+
+func (d *Drawer) printInventory(store []ItemS, selected int) {
+	d.locker.Lock()
+	win := d.winMap
+	win.Clear()
+	for id, item := range store {
+
+		if id == selected {
+			win.AttrOn(goncurses.ColorPair(1))
+		}
+
+		win.MovePrint((id*2)+3, 10, item.GetName())
+
+		if id == selected {
+			win.AttrOff(goncurses.ColorPair(1))
+		}
+	}
+	win.Refresh()
+	d.locker.Unlock()
 }

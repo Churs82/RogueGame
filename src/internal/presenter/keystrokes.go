@@ -17,7 +17,7 @@ func messageStrokes(key gc.Key, cancel context.CancelFunc) bool {
 
 }
 
-func moveStrokes(key gc.Key, cancel context.CancelFunc) bool {
+func moveStrokes(key gc.Key, cancel context.CancelFunc, drawer *Drawer) bool {
 
 	switch key {
 	case gc.KEY_LEFT, 'h':
@@ -46,6 +46,9 @@ func moveStrokes(key gc.Key, cancel context.CancelFunc) bool {
 
 	case '.':
 		PlayerMove(0, 0)
+
+	case 'i', 'I':
+		openInventory(drawer)
 
 	case 'q':
 		cancel()

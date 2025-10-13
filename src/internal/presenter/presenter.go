@@ -59,10 +59,9 @@ func gameLoop(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
 	for {
 		select {
 		case <-ctx.Done():
-
 			return
 		case key := <-drawer.GetKeysChannel():
-			moveStrokes(key, cancel)
+			moveStrokes(key, cancel, drawer)
 		}
 	}
 }
