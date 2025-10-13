@@ -1,7 +1,6 @@
 package domain
 
 import (
-	"fmt"
 	"rogue/internal/data"
 )
 
@@ -30,26 +29,62 @@ type IEnemy interface {
 }
 
 func (e *Enemy) NextStep() {
-	// Условие, при котором будет выбрано движение для врага, преследовать или рандомно перемещаться
-	// rand := randInt(0, 1)
 	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
-	if !err && distance <= e.Hostility {
-		gs.drawer.DrawMessage(fmt.Sprintf("%s saw you! Distance: %d", e.GetName(), distance))
-	}
-	if true {
-		e.behavior(e)
 
-	} else {
+	if !err && distance <= e.Hostility {
+		if areAdjacent(e.Location, gs.player.Location) {
+			return
+		}
 		e.chasing()
+	} else {
+		e.behavior(e)
 	}
 }
 
-func (e *Enemy) chasing() {
-	newX := e.Location.X + randInt(-1, 1)
-	newY := e.Location.Y + randInt(-1, 1)
+// Проверяет, находятся ли две точки рядом (4 направления)
+func areAdjacent(a, b Coord) bool {
+	dx := a.X - b.X
+	dy := a.Y - b.Y
+	if dx < 0 {
+		dx = -dx
+	}
+	if dy < 0 {
+		dy = -dy
+	}
+	return (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
+}
 
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-		e.Location = coor
+func (e *Enemy) chasing() {
+	neighbors := getNeighbors(gs.player.GetLocation())
+	bestTarget := Coord{-1, -1}
+	minDistance := uint(999999)
+
+	for _, n := range neighbors {
+		if _, ok := commonMoveSpecificPlace(n.X, n.Y); ok {
+			dist, err := BFSDistance(gs.lastMap, e.Location, n)
+			if !err && dist < minDistance {
+				minDistance = dist
+				bestTarget = n
+			}
+		}
+	}
+
+	if bestTarget.X == -1 {
+		return // Нет доступных клеток
+	}
+
+	path, _, err := BFSDistanceWithDiagonal(e.Location, bestTarget)
+
+	if err || len(path) == 0 {
+		return
+	}
+
+	nextStep := path[0]
+	cellValue := gs.lastMap[nextStep.Y][nextStep.X]
+	cellType := cellValue / data.ObjectTypeMask
+
+	if cellType == data.FreeSpace {
+		e.Location = nextStep
 	}
 }
 
