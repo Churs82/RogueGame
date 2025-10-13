@@ -15,8 +15,12 @@ func (i *itemItem) Drop() {
 	// выбросили предмет
 }
 
-func (i *itemItem) GetTitle() string {
+func (i *itemItem) GetName() string {
 	return i.title
+}
+
+type ItemS interface {
+	GetName() string
 }
 
 var store = []itemItem{
@@ -36,10 +40,14 @@ func openInventory(drawer *Drawer) {
 	var index int = 0
 	var exit bool = false
 	drawer.messageChannnel <- "Player's backpack. Press Space to return."
+	items := make([]ItemS, len(store))
+	for i, v := range store {
+		items[i] = &v
+	}
 
 	for !exit {
 
-		drawInventory(drawer, index)
+		drawer.printInventory(items, index)
 		select {
 		case <-drawer.exitChannel:
 			return
@@ -63,27 +71,4 @@ func openInventory(drawer *Drawer) {
 	}
 	drawer.messageChannnel <- ""
 	domain.RefreshMap()
-}
-
-func drawInventory(drawer *Drawer, index int) {
-
-	drawer.locker.Lock()
-	win := drawer.winMap
-	win.Clear()
-	for id, item := range store {
-
-		if id == index {
-			win.AttrOn(gc.ColorPair(1))
-		}
-
-		win.MovePrint((id*2)+3, 10, item.GetTitle())
-
-		if id == index {
-			win.AttrOff(gc.ColorPair(1))
-		}
-
-	}
-	win.MovePrintf(20, 60, "%d", index)
-	win.Refresh()
-	drawer.locker.Unlock()
 }

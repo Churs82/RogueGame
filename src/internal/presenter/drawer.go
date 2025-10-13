@@ -176,3 +176,23 @@ func (d *Drawer) statsPrintTitle() {
 	d.winStats.MovePrint(1, 52, "Gold:")
 	d.winStats.MovePrint(1, 68, "Armor:")
 }
+
+func (d *Drawer) printInventory(store []ItemS, selected int) {
+	d.locker.Lock()
+	win := d.winMap
+	win.Clear()
+	for id, item := range store {
+
+		if id == selected {
+			win.AttrOn(goncurses.ColorPair(1))
+		}
+
+		win.MovePrint((id*2)+3, 10, item.GetName())
+
+		if id == selected {
+			win.AttrOff(goncurses.ColorPair(1))
+		}
+	}
+	win.Refresh()
+	d.locker.Unlock()
+}
