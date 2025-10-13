@@ -18,19 +18,20 @@ type Drawer struct {
 	winMap          *goncurses.Window
 	winStats        *goncurses.Window
 	winMessage      *goncurses.Window
+	locker          sync.Mutex
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
-	return &Drawer{make(chan struct{}), make(chan domain.GameMap), make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage}
+	return &Drawer{make(chan struct{}), make(chan domain.GameMap),
+		make(chan domain.GameStats), make(chan string), make(chan goncurses.Key), winMap, winStats, winMessage, sync.Mutex{}}
 }
 
 func (d *Drawer) Close() {
 	close(d.exitChannel)
-	close(d.keysChannel)
 	close(d.mapChannnel)
 	close(d.statsChannnel)
 	close(d.messageChannnel)
-
+	close(d.keysChannel)
 }
 
 func (d *Drawer) GetKeysChannel() chan goncurses.Key {
@@ -64,13 +65,14 @@ func (d *Drawer) DrawMessage(msg string) {
 		d.messageChannnel <- msg + " Press Space to continue..."
 		for {
 			select {
-			case key := <-d.keysChannel:
+			case <-d.exitChannel:
+				return
+			default:
+				key := <-d.keysChannel
 				if messageStrokes(key, func() {}) {
 					d.messageChannnel <- msg
 					return
 				}
-			case <-d.exitChannel:
-				return
 			}
 		}
 	}
@@ -78,39 +80,62 @@ func (d *Drawer) DrawMessage(msg string) {
 
 func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
 	go d.refreshLoop(ctx, wg)
+	go d.keyListener(ctx, wg)
 }
 
 func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	wg.Add(1)
-	defer d.Close()
 	defer wg.Done()
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case GM := <-d.mapChannnel:
+			d.locker.Lock()
 			d.printMap(GM)
+			d.locker.Unlock()
 		case GS := <-d.statsChannnel:
+			d.locker.Lock()
 			d.printStats(GS)
+			d.locker.Unlock()
 		case msg := <-d.messageChannnel:
+			d.locker.Lock()
 			d.printMessage(msg)
+			d.locker.Unlock()
+		}
+	}
+}
 
-		default:
+func (d *Drawer) keyListener(ctx context.Context, wg *sync.WaitGroup) {
+	wg.Add(1)
+	defer wg.Done()
+
+	for {
+		var key goncurses.Key = 0
+		for key == 0 {
 			select {
 			case <-ctx.Done():
+				d.Close()
 				return
-			case d.keysChannel <- d.getKey():
 			default:
+				key = d.getKey()
 			}
-
 		}
+		select {
+		case <-d.keysChannel:
+		default:
+			d.keysChannel <- key
+		}
+
 	}
 }
 
 func (d *Drawer) getKey() goncurses.Key {
 	var key goncurses.Key
+	d.locker.Lock()
 	d.winMessage.Timeout(5)
 	key = d.winMessage.GetChar()
+	d.locker.Unlock()
 	return key
 }
 
