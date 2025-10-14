@@ -6,11 +6,12 @@ import (
 )
 
 type GameSession struct {
-	Level   Level
-	player  Character
-	drawer  Drawer
-	lastMap GameMap
-	mu      sync.RWMutex
+	Level       Level
+	player      Character
+	drawer      Drawer
+	lastMap     GameMap
+	originalMap GameMap
+	mu          sync.RWMutex
 }
 
 var gs *GameSession
@@ -52,6 +53,7 @@ func (gs *GameSession) GetRoom(index int) *Room {
 
 func (gs *GameSession) GenerateLevel() {
 	gs.Level.initField()
+	gs.originalMap = gs.makeMap()
 }
 
 func (gs *GameSession) makeMap() GameMap {

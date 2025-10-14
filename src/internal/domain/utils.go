@@ -177,15 +177,13 @@ func getNeighbors(pos Coord) []Coord {
 }
 
 func isCorridorCell(pos Coord) bool {
-	//ToDo бессмылсенная функция, если есть возможность отличить коридоры с
-	//дверьми от свободных клеток, то модифицировать, если нет, заменить на commonMoveSpecificPlace
 	x, y := pos.X, pos.Y
 	if x < 0 || x >= data.GameWidth || y < 0 || y >= data.GameHeight {
 		return false
 	}
 
-	cellValue := gs.lastMap[y][x]
-	return cellValue/data.ObjectTypeMask == data.Corridor
+	cellValue := gs.originalMap[y][x]
+	return cellValue/data.ObjectSubTypeMask == data.Corridor || cellValue/data.ObjectSubTypeMask == data.Door
 }
 
 func getDirectionsForLocation(isCorridor bool) [][2]int {
@@ -233,12 +231,8 @@ func canMoveToForPathfinding(pos Coord, target Coord) bool {
 	cellValue := gs.lastMap[y][x]
 
 	if pos == target {
-		switch {
-		case cellValue/data.ObjectTypeMask == data.FreeSpace:
-			return true
-		default:
-			return false
-		}
+		cellType := cellValue / data.ObjectTypeMask
+		return cellType == data.FreeSpace
 	}
 
 	cellType := cellValue / data.ObjectTypeMask
@@ -246,12 +240,6 @@ func canMoveToForPathfinding(pos Coord, target Coord) bool {
 		return false
 	}
 
-	switch {
-	case cellType == data.FreeSpace:
-		return true
-	case cellType == data.Construction:
-		return false
-	default:
-		return false
-	}
+	subType := cellValue / data.ObjectTypeMask
+	return subType == data.FreeSpace
 }
