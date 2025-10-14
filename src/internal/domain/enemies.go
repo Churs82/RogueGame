@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"math/rand"
 	"rogue/internal/data"
 )
 
@@ -89,16 +90,60 @@ func (e *Enemy) chasing() {
 }
 
 func stepZigZag(e *Enemy) {
-	newX := e.Location.X + randInt(-1, 1)
-	newY := e.Location.Y + randInt(-1, 1)
+	step := []int{-1, 1}
+	randDirection := step[rand.Intn(2)]
+	randX := step[rand.Intn(2)]
+	randY := step[rand.Intn(2)]
+	newX := e.Location.X
+	newY := e.Location.Y
+
+	switch randDirection {
+	case 0:
+		newX += randX
+		newY += randY
+	case 1:
+		newX += randX
+	case 2:
+		newY += randY
+	}
 
 	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
 		e.Location = coor
 	}
 }
 
-func stepPukiPuki(e *Enemy) {
-	e.Location.Y--
+func stepOgre(e *Enemy) {
+	step := []int{-1, 1}
+	randDirection := rand.Intn(3)
+	newX := e.Location.X
+	newY := e.Location.Y
+	cell := gs.originalMap[newY][newX]
+	randX := step[rand.Intn(2)]
+	randY := step[rand.Intn(2)]
+
+	if randDirection == 0 && (cell/data.ObjectSubTypeMask != data.Corridor) &&
+		(cell/data.ObjectSubTypeMask != data.Door) {
+		newX += randX
+		newY += randY
+		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
+			newX += randX
+			newY += randY
+		}
+	} else if randDirection == 1 {
+		newX += randX
+		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
+			newX += randX
+		}
+	} else if randDirection == 2 {
+		newY += randY
+		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
+			newY += randY
+		}
+	}
+
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+		e.Location = coor
+	}
 }
 
 // ==================  Zombie  ==================
@@ -139,7 +184,7 @@ func ContructVampire(location Coord) *Vampire {
 			Health:    75,
 			Dexterity: 75,
 			Strength:  75,
-			Hostility: 5,
+			Hostility: 6,
 			behavior:  stepZigZag,
 		},
 	}
@@ -148,6 +193,7 @@ func ContructVampire(location Coord) *Vampire {
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
+	visibility int
 }
 
 func ContructGhost(location Coord) *Ghost {
@@ -161,9 +207,10 @@ func ContructGhost(location Coord) *Ghost {
 			Health:    50,
 			Dexterity: 75,
 			Strength:  50,
-			Hostility: 5,
+			Hostility: 4,
 			behavior:  stepZigZag,
 		},
+		visibility: 1,
 	}
 }
 
@@ -184,7 +231,7 @@ func ContructOgre(location Coord) *Ogre {
 			Dexterity: 50,
 			Strength:  100,
 			Hostility: 5,
-			behavior:  stepZigZag,
+			behavior:  stepOgre,
 		},
 	}
 }
@@ -205,7 +252,7 @@ func ContructSnake(location Coord) *Snake {
 			Health:    50,
 			Dexterity: 100,
 			Strength:  50,
-			Hostility: 5,
+			Hostility: 6,
 			behavior:  stepZigZag,
 		},
 	}
