@@ -22,9 +22,9 @@ const (
 
 // стартовые значения
 const (
-	StartHealth    = 10
-	StartDexterity = 10
-	StartStrength  = 10
+	StartHealth    = 100
+	StartDexterity = 100
+	StartStrength  = 100
 )
 
 // отображения
@@ -85,11 +85,12 @@ const (
 	//подтипы
 	Player = 110
 
-	Zombie  = 120
-	Vampire = 121
-	Ghost   = 122
-	Ogre    = 123
-	Snake   = 124
+	Zombie         = 120
+	Vampire        = 121
+	Ghost          = 122
+	Ogre           = 123
+	Snake          = 124
+	InvisibleGhost = 125
 
 	//предметы, на них можно наступить и забрать
 	Item = 13

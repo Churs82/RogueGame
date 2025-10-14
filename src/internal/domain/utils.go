@@ -5,6 +5,13 @@ import (
 	"rogue/internal/data"
 )
 
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
 func randInt(min, max int) int {
 	return rand.Intn(max-min+1) + min
 }
@@ -23,6 +30,8 @@ func commonMoveSpecificPlace(x, y int) (Coord, bool) {
 	switch {
 	case cellValue/data.ObjectTypeMask == data.FreeSpace:
 		return Coord{x, y}, true
+	case cellValue/data.ObjectTypeMask == data.Item:
+		return Coord{x, y}, true
 	case cellValue/data.ObjectTypeMask == data.Enemy:
 		return Coord{}, false
 	case cellValue/data.ObjectTypeMask == data.Construction:
@@ -36,8 +45,11 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 	rows := len(gm)
 	cols := len(gm[0])
 	err = false
+	if goal.Y < 0 || goal.Y >= rows || goal.X < 0 || goal.X >= cols || start.Y < 0 || start.Y >= rows || start.X < 0 || start.X >= cols { // нет пути за пределы экрана и наоборот
+		return 0, true
+	}
 
-	directions := [8][2]int{{-1, 0}, {-1, -1}, {0, 1}, {1, 0}, {1, 1}, {0, -1}, {1, -1}, {-1, 1}}
+	directions := [8][2]int{{-1, 0}, {-1, -1}, {0, 1}, {1, 0}, {1, 1}, {0, -1}, {1, -1}, {-1, 1}} //8 направлений, 4 из них диагонали
 	visited := make([][]bool, rows)
 	for i := range visited {
 		visited[i] = make([]bool, cols)
@@ -54,13 +66,16 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 			queue = queue[1:]
 			for _, dir := range directions {
 				newX, newY := current.X+dir[0], current.Y+dir[1]
-				if goal == (Coord{newX, newY}) {
-					return
-				}
-				if newY >= 0 && newY < rows && newX >= 0 && newX < cols &&
-					gm[newY][newX]/data.ObjectTypeMask == data.FreeSpace && !visited[newY][newX] {
-					visited[newY][newX] = true
-					queue = append(queue, Coord{newX, newY})
+				if newY >= 0 && newY < rows && newX >= 0 && newX < cols {
+					if goal == (Coord{newX, newY}) && (gm[newY][current.X]/data.InteractionMask != data.Construction && gm[current.Y][newX]/data.InteractionMask != data.Construction) {
+						return
+					}
+
+					if (gm[newY][newX]/data.ObjectTypeMask == data.FreeSpace || gm[newY][newX]/data.ObjectTypeMask == data.Item) && !visited[newY][newX] && (gm[newY][current.X]/data.InteractionMask != data.Construction && gm[current.Y][newX]/data.InteractionMask != data.Construction) {
+						visited[newY][newX] = true
+						queue = append(queue, Coord{newX, newY})
+
+					}
 				}
 			}
 		}
@@ -68,101 +83,6 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 	}
 	err = true
 	return // Путь не найден
-}
-
-func BFSDistanceWithDiagonal(start, goal Coord) (path []Coord, distance uint, err bool) {
-	rows := len(gs.lastMap)
-	cols := len(gs.lastMap[0])
-	err = false
-
-	if start == goal {
-		return []Coord{}, 0, false
-	}
-
-	cellValue := gs.lastMap[goal.Y][goal.X]
-	if cellValue/data.ObjectTypeMask == data.Hero || cellValue/data.ObjectTypeMask == data.Enemy {
-		neighbors := getNeighbors(goal)
-		var closestNeighbor Coord
-		foundNeighbor := false
-
-		for _, n := range neighbors {
-			if _, ok := commonMoveSpecificPlace(n.X, n.Y); ok {
-				closestNeighbor = n
-				foundNeighbor = true
-				break
-			}
-		}
-
-		if !foundNeighbor {
-			err = true
-			return []Coord{}, 0, err
-		}
-
-		goal = closestNeighbor
-	}
-
-	visited := make([][]bool, rows)
-	parent := make([][]Coord, rows)
-	for i := range visited {
-		visited[i] = make([]bool, cols)
-		parent[i] = make([]Coord, cols)
-		for j := range parent[i] {
-			parent[i][j] = Coord{-1, -1}
-		}
-	}
-
-	type QueueItem struct {
-		pos  Coord
-		dist uint
-	}
-
-	queue := []QueueItem{{pos: start, dist: 0}}
-	visited[start.Y][start.X] = true
-
-	found := false
-	for len(queue) > 0 {
-		current := queue[0]
-		queue = queue[1:]
-
-		if current.pos == goal {
-			distance = current.dist
-			found = true
-			break
-		}
-
-		currentIsCorridor := isCorridorCell(current.pos)
-		directions := getDirectionsForLocation(currentIsCorridor)
-
-		for _, dir := range directions {
-			newX, newY := current.pos.X+dir[0], current.pos.Y+dir[1]
-			nextPos := Coord{X: newX, Y: newY}
-
-			if newY >= 0 && newY < rows && newX >= 0 && newX < cols &&
-				!visited[newY][newX] &&
-				canMoveToForPathfinding(nextPos, goal) {
-				visited[newY][newX] = true
-				parent[newY][newX] = current.pos
-				queue = append(queue, QueueItem{pos: nextPos, dist: current.dist + 1})
-
-				if nextPos == goal {
-					distance = current.dist + 1
-					found = true
-					break
-				}
-			}
-		}
-		if found {
-			break
-		}
-	}
-
-	if !found {
-		err = true
-		return []Coord{}, 0, err
-	}
-
-	path = reconstructPath(parent, start, goal)
-	return path, distance, false
 }
 
 func getNeighbors(pos Coord) []Coord {
@@ -174,52 +94,6 @@ func getNeighbors(pos Coord) []Coord {
 	}
 
 	return neighbors
-}
-
-func isCorridorCell(pos Coord) bool {
-	x, y := pos.X, pos.Y
-	if x < 0 || x >= data.GameWidth || y < 0 || y >= data.GameHeight {
-		return false
-	}
-
-	cellValue := gs.lastMap[y][x]
-	return cellValue/data.ObjectSubTypeMask == data.Corridor || cellValue/data.ObjectSubTypeMask == data.Door
-}
-
-func getDirectionsForLocation(isCorridor bool) [][2]int {
-	if isCorridor {
-		return [][2]int{
-			{-1, 0}, {1, 0},
-			{0, -1}, {0, 1},
-		}
-	} else {
-		return [][2]int{
-			{-1, 0}, {1, 0}, {0, -1}, {0, 1},
-			{-1, -1}, {-1, 1}, {1, -1}, {1, 1},
-		}
-	}
-}
-
-func reconstructPath(parent [][]Coord, start, goal Coord) []Coord {
-	var path []Coord
-	current := goal
-
-	for current != start {
-		path = append(path, current)
-		current = parent[current.Y][current.X]
-	}
-
-	path = append(path, start)
-
-	for i, j := 0, len(path)-1; i < j; i, j = i+1, j-1 {
-		path[i], path[j] = path[j], path[i]
-	}
-
-	if len(path) > 0 {
-		path = path[1:]
-	}
-
-	return path
 }
 
 func canMoveToForPathfinding(pos Coord, target Coord) bool {

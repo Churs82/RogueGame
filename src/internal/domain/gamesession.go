@@ -145,10 +145,11 @@ func RefreshStats() {
 }
 
 func PlayerMove(dx, dy int) {
-	gs.player.Move(dx, dy)
-	RefreshMap()
-	RefreshStats()
-	EnemiesMove()
+	if gs.player.Move(dx, dy) {
+		RefreshMap()
+		RefreshStats()
+		EnemiesMove()
+	}
 }
 
 func EnemiesMove() {

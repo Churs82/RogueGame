@@ -29,12 +29,20 @@ func (c *Character) GetLevel() uint {
 	return gs.Level.index
 }
 
-func (c *Character) Move(dx, dy int) {
+func (c *Character) Move(dx, dy int) bool {
+	if dx == 0 && dy == 0 {
+		return true
+	}
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
+	gm := gs.lastMap
 
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok && (gm[newY][c.Location.X]/data.InteractionMask != data.Construction && gm[c.Location.Y][newX]/data.InteractionMask != data.Construction) {
 		c.Location = coor
+		return true
+	} else {
+		//TODO тут еще надо принять решение об атаке
+		return false
 	}
 }
 
