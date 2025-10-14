@@ -7,7 +7,6 @@ type Coord struct {
 	Y int
 }
 
-
 type GameSession struct {
 	Level  Level
 	player Character
@@ -78,12 +77,6 @@ type Enemy struct {
 	Strength  uint
 	Hostility uint
 	behavior  TEnemyMove
-}
-
-
-type Item struct {
-	Entity
-	Value uint
 }
 
 type Backpack struct {
