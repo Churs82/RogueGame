@@ -41,6 +41,7 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 
 	gameLoop(ctx2, drawer, cancel)
 
+	wg.Wait()
 	winMain.Delete()
 	winMsg.Delete()
 	winStats.Delete()

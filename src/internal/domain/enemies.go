@@ -12,6 +12,7 @@ type Enemy struct {
 	Dexterity uint
 	Strength  uint
 	Hostility uint
+	isAngry   bool
 	behavior  TEnemyMove
 }
 
@@ -33,9 +34,7 @@ func (e *Enemy) NextStep() {
 	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
 
 	if !err && distance <= e.Hostility {
-		if areAdjacent(e.Location, gs.player.Location) {
-			return
-		}
+		e.isAngry = true
 		e.chasing()
 	} else {
 		e.behavior(e)
@@ -44,49 +43,39 @@ func (e *Enemy) NextStep() {
 
 // Проверяет, находятся ли две точки рядом (4 направления)
 func areAdjacent(a, b Coord) bool {
-	dx := a.X - b.X
-	dy := a.Y - b.Y
-	if dx < 0 {
-		dx = -dx
-	}
-	if dy < 0 {
-		dy = -dy
-	}
+	dx := abs(a.X - b.X)
+	dy := abs(a.Y - b.Y)
 	return (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
 }
 
 func (e *Enemy) chasing() {
-	neighbors := getNeighbors(gs.player.GetLocation())
-	bestTarget := Coord{-1, -1}
-	minDistance := uint(999999)
-
-	for _, n := range neighbors {
-		if _, ok := commonMoveSpecificPlace(n.X, n.Y); ok {
-			dist, err := BFSDistance(gs.lastMap, e.Location, n)
-			if !err && dist < minDistance {
-				minDistance = dist
-				bestTarget = n
-			}
-		}
-	}
-
-	if bestTarget.X == -1 {
-		return // Нет доступных клеток
-	}
-
-	path, _, err := BFSDistanceWithDiagonal(e.Location, bestTarget)
-
-	if err || len(path) == 0 {
+	directions := [8][2]int{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}, {-1, 0}, {0, 1}, {1, 0}, {0, -1}}
+	distance, err := BFSDistance(gs.lastMap, e.Location, gs.player.Location)
+	if err {
+		e.isAngry = false
+		e.behavior(e)
 		return
 	}
 
-	nextStep := path[0]
-	cellValue := gs.lastMap[nextStep.Y][nextStep.X]
-	cellType := cellValue / data.ObjectTypeMask
-
-	if cellType == data.FreeSpace {
-		e.Location = nextStep
+	if distance == 0 {
+		//Attack(e, gs.player) //TODO Если дистанция 0, то можно бить
+		return
 	}
+
+	nextCoord := e.Location
+	for _, dir := range directions {
+		newCoords, ok := commonMoveSpecificPlace(e.Location.X+dir[0], e.Location.Y+dir[1])
+		gm := gs.lastMap
+		if !ok || gm[e.Location.Y+dir[1]][e.Location.X]/data.InteractionMask == data.Construction || gm[e.Location.Y][e.Location.X+dir[0]]/data.InteractionMask == data.Construction {
+			continue
+		}
+		dist, err := BFSDistance(gs.lastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.player.Location)
+		if !err && dist < distance {
+			nextCoord = newCoords
+		}
+	}
+
+	e.Location = nextCoord
 }
 
 func stepZigZag(e *Enemy) {
@@ -103,7 +92,7 @@ func stepOgre(e *Enemy) {
 	randDirection := rand.Intn(3)
 	newX := e.Location.X
 	newY := e.Location.Y
-	cell := gs.originalMap[newY][newX]
+	cell := gs.lastMap[newY][newX]
 	randX := step[rand.Intn(2)]
 	randY := step[rand.Intn(2)]
 
@@ -254,7 +243,7 @@ func getCoord(room Room) Coord {
 	return pos
 }
 
-func generateEnemy(room Room, enemyArr []interface{}) []interface{} {
+func generateEnemy(room Room, enemyArr []iEnemy) []iEnemy {
 	var numberEnemys int
 	if room.getSize() <= 6 {
 		numberEnemys = 0
