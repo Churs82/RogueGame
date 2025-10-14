@@ -53,7 +53,6 @@ func (gs *GameSession) GetRoom(index int) *Room {
 
 func (gs *GameSession) GenerateLevel() {
 	gs.Level.initField()
-	gs.originalMap = gs.makeMap()
 }
 
 func (gs *GameSession) makeMap() GameMap {

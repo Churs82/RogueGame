@@ -117,7 +117,7 @@ func stepOgre(e *Enemy) {
 	randDirection := rand.Intn(3)
 	newX := e.Location.X
 	newY := e.Location.Y
-	cell := gs.originalMap[newY][newX]
+	cell := gs.lastMap[newY][newX]
 	randX := step[rand.Intn(2)]
 	randY := step[rand.Intn(2)]
 

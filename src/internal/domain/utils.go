@@ -182,7 +182,7 @@ func isCorridorCell(pos Coord) bool {
 		return false
 	}
 
-	cellValue := gs.originalMap[y][x]
+	cellValue := gs.lastMap[y][x]
 	return cellValue/data.ObjectSubTypeMask == data.Corridor || cellValue/data.ObjectSubTypeMask == data.Door
 }
 
