@@ -92,8 +92,7 @@ func (e *Enemy) chasing() {
 func stepZigZag(e *Enemy) {
 	newX := e.Location.X + randInt(-1, 1)
 	newY := e.Location.Y + randInt(-1, 1)
-	temp := gs.lastMap[22][99]
-	temp++
+
 	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
 		e.Location = coor
 	}
