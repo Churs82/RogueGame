@@ -16,7 +16,8 @@ type Item struct {
 	Value          uint // стоимтость золота и сокровища
 }
 
-func NewGold(amount uint) *Item { // создаёт предмет золото
+// NewGold создаёт предмет золото
+func NewGold(amount uint) *Item {
 	return &Item{
 		Entity:  Entity{eType: data.Gold},
 		Type:    data.Item,
@@ -25,7 +26,8 @@ func NewGold(amount uint) *Item { // создаёт предмет золото
 	}
 }
 
-func NewFood(health uint) *Item { //создаёт предмет еда
+// NewFood создаёт предмет еда
+func NewFood(health uint) *Item {
 	return &Item{
 		Entity:      Entity{eType: data.Food},
 		Type:        data.Item,
@@ -34,7 +36,8 @@ func NewFood(health uint) *Item { //создаёт предмет еда
 	}
 }
 
-func NewHealthPotion(maxHealthBonus uint) *Item { //создаёт зелье здоровья
+// NewHealthPotion создаёт зелье здоровья
+func NewHealthPotion(maxHealthBonus uint) *Item {
 	return &Item{
 		Entity:         Entity{eType: data.HealthPotion},
 		Type:           data.Item,
@@ -43,7 +46,8 @@ func NewHealthPotion(maxHealthBonus uint) *Item { //создаёт зелье з
 	}
 }
 
-func NewStrengthPotion(strengthBonus uint) *Item { // создаёт зелье силы
+// NewStrengthPotion создаёт зелье силы
+func NewStrengthPotion(strengthBonus uint) *Item {
 	return &Item{
 		Entity:        Entity{eType: data.StrengthPotion},
 		Type:          data.Item,
@@ -52,7 +56,8 @@ func NewStrengthPotion(strengthBonus uint) *Item { // создаёт зелье 
 	}
 }
 
-func NewDexterityPotion(dexterityBonus uint) *Item { // создает зелье ловкости
+// NewDexterityPotion создает зелье ловкости
+func NewDexterityPotion(dexterityBonus uint) *Item {
 	return &Item{
 		Entity:         Entity{eType: data.DexterityPotion},
 		Type:           data.Item,
@@ -61,7 +66,8 @@ func NewDexterityPotion(dexterityBonus uint) *Item { // создает зель�
 	}
 }
 
-func NewHealthScript(maxHealthBonus uint) *Item { //создаёт свиток здоровья
+// NewHealthScript создаёт свиток здоровья
+func NewHealthScript(maxHealthBonus uint) *Item {
 	return &Item{
 		Entity:         Entity{eType: data.HealthScript},
 		Type:           data.Item,
@@ -70,7 +76,8 @@ func NewHealthScript(maxHealthBonus uint) *Item { //создаёт свиток 
 	}
 }
 
-func NewStrengthScript(strengthBonus uint) *Item { // создаёт свиток силы
+// NewStrengthScript создаёт свиток силы
+func NewStrengthScript(strengthBonus uint) *Item {
 	return &Item{
 		Entity:        Entity{eType: data.StrengthScript},
 		Type:          data.Item,
@@ -79,7 +86,8 @@ func NewStrengthScript(strengthBonus uint) *Item { // создаёт свито�
 	}
 }
 
-func NewDexterityScript(dexterityBonus uint) *Item { // создаёт свиток ловкости
+// NewDexterityScript создаёт свиток ловкости
+func NewDexterityScript(dexterityBonus uint) *Item { //
 	return &Item{
 		Entity:         Entity{eType: data.DexterityScript},
 		Type:           data.Item,
@@ -88,7 +96,8 @@ func NewDexterityScript(dexterityBonus uint) *Item { // создаёт свит�
 	}
 }
 
-func NewWeapon(strengthBonus uint, value uint) *Item { // создаёт оружие
+// NewWeapon создаёт оружие
+func NewWeapon(strengthBonus uint, value uint) *Item {
 	return &Item{
 		Entity:        Entity{eType: data.Weapon},
 		Type:          data.Item,
@@ -98,7 +107,8 @@ func NewWeapon(strengthBonus uint, value uint) *Item { // создаёт ору�
 	}
 }
 
-func NewExit() *Item { //создаёт выход с уровня
+// NewExit создаёт выход с уровня
+func NewExit() *Item {
 	return &Item{
 		Entity:  Entity{eType: data.Exit},
 		Type:    data.Item,
