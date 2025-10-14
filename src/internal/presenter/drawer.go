@@ -28,10 +28,20 @@ func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage 
 
 func (d *Drawer) Close() {
 	close(d.exitChannel)
-	close(d.mapChannnel)
-	close(d.statsChannnel)
-	close(d.messageChannnel)
-	close(d.keysChannel)
+	for {
+		select {
+		case <-d.keysChannel:
+		case <-d.mapChannnel:
+		case <-d.statsChannnel:
+		case <-d.messageChannnel:
+		default:
+			close(d.mapChannnel)
+			close(d.statsChannnel)
+			close(d.messageChannnel)
+			close(d.keysChannel)
+			return
+		}
+	}
 }
 
 func (d *Drawer) GetKeysChannel() chan goncurses.Key {
@@ -60,7 +70,6 @@ func (d *Drawer) DrawStats(GS domain.GameStats) {
 func (d *Drawer) DrawMessage(msg string) {
 	select {
 	case <-d.exitChannel:
-		return
 	default:
 		d.messageChannnel <- msg + " Press Space to continue..."
 		for {
@@ -123,8 +132,13 @@ func (d *Drawer) keyListener(ctx context.Context, wg *sync.WaitGroup) {
 		}
 		select {
 		case <-d.keysChannel:
+			return
+		case <-ctx.Done():
+			return
+		case <-d.exitChannel:
+			return
 		default:
-			d.keysChannel <- key
+		case d.keysChannel <- key:
 		}
 
 	}
