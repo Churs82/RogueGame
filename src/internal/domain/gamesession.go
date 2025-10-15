@@ -6,12 +6,11 @@ import (
 )
 
 type GameSession struct {
-	Level       Level
-	player      Character
-	drawer      Drawer
-	lastMap     GameMap
-	originalMap GameMap
-	mu          sync.RWMutex
+	Level   Level
+	player  Character
+	drawer  Drawer
+	lastMap GameMap
+	mu      sync.RWMutex
 }
 
 var gs *GameSession

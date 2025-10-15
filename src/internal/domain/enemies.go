@@ -66,7 +66,8 @@ func (e *Enemy) chasing() {
 	for _, dir := range directions {
 		newCoords, ok := commonMoveSpecificPlace(e.Location.X+dir[0], e.Location.Y+dir[1])
 		gm := gs.lastMap
-		if !ok || gm[e.Location.Y+dir[1]][e.Location.X]/data.InteractionMask == data.Construction || gm[e.Location.Y][e.Location.X+dir[0]]/data.InteractionMask == data.Construction {
+		if !ok || gm[e.Location.Y+dir[1]][e.Location.X]/data.InteractionMask == data.Construction ||
+			gm[e.Location.Y][e.Location.X+dir[0]]/data.InteractionMask == data.Construction {
 			continue
 		}
 		dist, err := BFSDistance(gs.lastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.player.Location)
@@ -87,17 +88,29 @@ func stepZigZag(e *Enemy) {
 	}
 }
 
+func stepGhost(e *Enemy) {
+
+}
+
+func stepSnake(e *Enemy) {
+	step := []int{-1, 1}
+	newX := e.Location.X + step[rand.Intn(2)]
+	newY := e.Location.Y + step[rand.Intn(2)]
+
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+		e.Location = coor
+	}
+}
+
 func stepOgre(e *Enemy) {
 	step := []int{-1, 1}
 	randDirection := rand.Intn(3)
 	newX := e.Location.X
 	newY := e.Location.Y
-	cell := gs.lastMap[newY][newX]
 	randX := step[rand.Intn(2)]
 	randY := step[rand.Intn(2)]
 
-	if randDirection == 0 && (cell/data.ObjectSubTypeMask != data.Corridor) &&
-		(cell/data.ObjectSubTypeMask != data.Door) {
+	if randDirection == 0 {
 		newX += randX
 		newY += randY
 		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
@@ -228,7 +241,7 @@ func ContructSnake(location Coord) *Snake {
 			Dexterity: 100,
 			Strength:  50,
 			Hostility: 6,
-			behavior:  stepZigZag,
+			behavior:  stepSnake,
 		},
 	}
 }
