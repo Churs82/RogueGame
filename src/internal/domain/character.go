@@ -33,11 +33,12 @@ func (c *Character) Move(dx, dy int) bool {
 	if dx == 0 && dy == 0 {
 		return true
 	}
+
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
 	gm := gs.lastMap
 
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok && (gm[newY][c.Location.X]/data.InteractionMask != data.Construction && gm[c.Location.Y][newX]/data.InteractionMask != data.Construction) {
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
 		c.Location = coor
 		return true
 	} else {

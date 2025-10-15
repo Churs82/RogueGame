@@ -31,9 +31,10 @@ type IEnemy interface {
 }
 
 func (e *Enemy) NextStep() {
-	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
+	distansX := e.Location.X - gs.player.Location.X
+	distansY := e.Location.Y - gs.player.Location.Y
 
-	if !err && distance <= e.Hostility {
+	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.isAngry {
 		e.isAngry = true
 		e.chasing()
 	} else {

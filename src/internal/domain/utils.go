@@ -104,8 +104,8 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
 	var dY int = 0
 	if abs(pos1.X-pos2.X) == abs(pos1.Y-pos2.Y) { //вижу по диагонали, а чтобы пройти надо, чтобы оба угловых пути свободны
 		if needToMove && pos1.X-pos2.X != 0 { // если разность Х ноль, то и вторая ноль из условия выше. А если обе разницы 0, то это одна точка
-			dX = abs(pos1.X-pos2.X) / (pos1.X - pos2.X)
-			dY = abs(pos1.Y-pos2.Y) / (pos1.Y - pos2.Y)
+			dX = abs(pos1.X-pos2.X) / (pos2.X - pos1.X)
+			dY = abs(pos1.Y-pos2.Y) / (pos2.Y - pos1.Y)
 			//сближаемся по любой стороне(они равны) и проверяем 2 точки рекурсией, а другие 2 просто на свободность. На следующем ходе они все равно бы сошлись
 			newPos1 := Coord{pos1.X + dX, pos1.Y}
 			newPos2 := Coord{pos2.X - dX, pos2.Y}
@@ -130,9 +130,9 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
 	}
 
 	if abs(pos1.X-pos2.X) > abs(pos1.Y-pos2.Y) { //у прямоугольника диагональ ближе к длинной стороне
-		dX = abs(pos1.X-pos2.X) / (pos1.X - pos2.X) // нуля тут нет, т.к. он в абсолютном значении не может быть больше чего-либо
+		dX = abs(pos1.X-pos2.X) / (pos2.X - pos1.X) // нуля тут нет, т.к. он в абсолютном значении не может быть больше чего-либо
 	} else {
-		dY = abs(pos1.Y-pos2.Y) / (pos1.Y - pos2.Y)
+		dY = abs(pos1.Y-pos2.Y) / (pos2.Y - pos1.Y)
 	}
 
 	if newPos1, ok := commonMoveSpecificPlace(pos1.X+dX, pos1.Y+dY); ok { //сближаемся по длинной стороне и проверяем рекурсией
