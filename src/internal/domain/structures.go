@@ -35,6 +35,12 @@ type Character struct {
 	CurrentWeapon Weapon
 	Gold          uint
 	Armor         uint
+
+	TempDexterityBonus uint
+	TempStrengthBonus  uint
+	TempMaxHealthBonus uint
+
+	Backpack Backpack
 }
 
 type Level struct {
