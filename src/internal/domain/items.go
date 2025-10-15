@@ -119,3 +119,65 @@ func NewExit() *Item {
 type Weapon struct {
 	Item
 }
+
+// TryPickUpItem пытается подобрать предмет и положить в рюкзак.
+func TryPickUpItem(player *Character, item *Item) bool {
+	switch item.SubType {
+	case data.Gold:
+		player.Backpack.Gold += item.Value
+		return true // сокровища всегда подбираются
+
+	case data.Exit:
+		return false // выход не подбирается
+
+	case data.Food:
+		if len(player.Backpack.Food) < data.MaxItemsPerType {
+			player.Backpack.Food = append(player.Backpack.Food, *item)
+			return true
+		}
+
+	case data.HealthPotion:
+		if len(player.Backpack.HealthPotions) < data.MaxItemsPerType {
+			player.Backpack.HealthPotions = append(player.Backpack.HealthPotions, *item)
+			return true
+		}
+
+	case data.StrengthPotion:
+		if len(player.Backpack.StrengthPotions) < data.MaxItemsPerType {
+			player.Backpack.StrengthPotions = append(player.Backpack.StrengthPotions, *item)
+			return true
+		}
+
+	case data.DexterityPotion:
+		if len(player.Backpack.DexterityPotions) < data.MaxItemsPerType {
+			player.Backpack.DexterityPotions = append(player.Backpack.DexterityPotions, *item)
+			return true
+		}
+
+	case data.HealthScript:
+		if len(player.Backpack.HealthScrolls) < data.MaxItemsPerType {
+			player.Backpack.HealthScrolls = append(player.Backpack.HealthScrolls, *item)
+			return true
+		}
+
+	case data.StrengthScript:
+		if len(player.Backpack.StrengthScrolls) < data.MaxItemsPerType {
+			player.Backpack.StrengthScrolls = append(player.Backpack.StrengthScrolls, *item)
+			return true
+		}
+
+	case data.DexterityScript:
+		if len(player.Backpack.DexterityScrolls) < data.MaxItemsPerType {
+			player.Backpack.DexterityScrolls = append(player.Backpack.DexterityScrolls, *item)
+			return true
+		}
+
+	case data.Weapon:
+		if len(player.Backpack.Weapons) < data.MaxItemsPerType {
+			player.Backpack.Weapons = append(player.Backpack.Weapons, *item)
+			return true
+		}
+	}
+
+	return false // рюкзак полон или предмет не поддерживается
+}
