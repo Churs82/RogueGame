@@ -80,7 +80,20 @@ type Enemy struct {
 }
 
 type Backpack struct {
-	Items []Item
+	Gold uint
+
+	// Для каждого типа предмета (кроме Gold и Exit) храним стек до 9 шт.
+	Food           []Item 
+	HealthPotions  []Item 
+	StrengthPotions []Item
+	DexterityPotions []Item
+
+	HealthScrolls  []Item 
+	StrengthScrolls []Item
+	DexterityScrolls []Item
+
+	Weapons []Item // макс. 9 оружий (можно носить несколько, но активно — одно)
+
 }
 
 type GameMap [data.GameHeight][data.GameWidth]int
