@@ -45,7 +45,7 @@ func (e *Enemy) NextStep() {
 func areAdjacent(a, b Coord) bool {
 	dx := abs(a.X - b.X)
 	dy := abs(a.Y - b.Y)
-	return (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
+	return (dx+dy == 1)
 }
 
 func (e *Enemy) chasing() {
@@ -70,7 +70,8 @@ func (e *Enemy) chasing() {
 			continue
 		}
 		dist, err := BFSDistance(gs.lastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.player.Location)
-		if !err && dist < distance {
+		if !err && dist <= distance {
+			distance = dist
 			nextCoord = newCoords
 		}
 	}

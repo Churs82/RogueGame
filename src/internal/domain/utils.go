@@ -67,11 +67,11 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 			for _, dir := range directions {
 				newX, newY := current.X+dir[0], current.Y+dir[1]
 				if newY >= 0 && newY < rows && newX >= 0 && newX < cols {
-					if goal == (Coord{newX, newY}) && (gm[newY][current.X]/data.InteractionMask != data.Construction && gm[current.Y][newX]/data.InteractionMask != data.Construction) {
+					if goal == (Coord{newX, newY}) && CanMoveDirectly(gm, current, Coord{newX, newY}) {
 						return
 					}
 
-					if (gm[newY][newX]/data.ObjectTypeMask == data.FreeSpace || gm[newY][newX]/data.ObjectTypeMask == data.Item) && !visited[newY][newX] && (gm[newY][current.X]/data.InteractionMask != data.Construction && gm[current.Y][newX]/data.InteractionMask != data.Construction) {
+					if CanMoveDirectly(gm, current, Coord{newX, newY}) && !visited[newY][newX] {
 						visited[newY][newX] = true
 						queue = append(queue, Coord{newX, newY})
 
@@ -94,6 +94,62 @@ func getNeighbors(pos Coord) []Coord {
 	}
 
 	return neighbors
+}
+
+func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
+	if pos1 == pos2 { //вижу сам себя
+		return true
+	}
+	var dX int = 0
+	var dY int = 0
+	if abs(pos1.X-pos2.X) == abs(pos1.Y-pos2.Y) { //вижу по диагонали, а чтобы пройти надо, чтобы оба угловых пути свободны
+		if needToMove && pos1.X-pos2.X != 0 { // если разность Х ноль, то и вторая ноль из условия выше. А если обе разницы 0, то это одна точка
+			dX = abs(pos1.X-pos2.X) / (pos1.X - pos2.X)
+			dY = abs(pos1.Y-pos2.Y) / (pos1.Y - pos2.Y)
+			//сближаемся по любой стороне(они равны) и проверяем 2 точки рекурсией, а другие 2 просто на свободность. На следующем ходе они все равно бы сошлись
+			newPos1 := Coord{pos1.X + dX, pos1.Y}
+			newPos2 := Coord{pos2.X - dX, pos2.Y}
+			if gm[newPos1.Y][newPos1.X]/data.InteractionMask != data.Construction && gm[newPos2.Y][newPos2.X]/data.InteractionMask != data.Construction {
+				//если это соседние клетки по диагонали, и угловые клетки свободны, то рекурсия не нужна, можно всплывать
+				if abs(pos1.X-pos2.X) == 1 { //достаточно проверить одну разность, вторая ей равна
+					return true
+				}
+
+				if gm[pos1.Y+dY][pos1.X]/data.InteractionMask != data.Construction && gm[pos2.Y-dY][pos2.X]/data.InteractionMask != data.Construction {
+					return checkDirectly(gm, newPos1, newPos2, needToMove)
+				}
+			}
+			return false
+		} else {
+			return true
+		}
+	}
+
+	if abs(pos1.X-pos2.X)+abs(pos1.Y-pos2.Y) < 2 { //вижу рядом
+		return true
+	}
+
+	if abs(pos1.X-pos2.X) > abs(pos1.Y-pos2.Y) { //у прямоугольника диагональ ближе к длинной стороне
+		dX = abs(pos1.X-pos2.X) / (pos1.X - pos2.X) // нуля тут нет, т.к. он в абсолютном значении не может быть больше чего-либо
+	} else {
+		dY = abs(pos1.Y-pos2.Y) / (pos1.Y - pos2.Y)
+	}
+
+	if newPos1, ok := commonMoveSpecificPlace(pos1.X+dX, pos1.Y+dY); ok { //сближаемся по длинной стороне и проверяем рекурсией
+		if newPos2, ok := commonMoveSpecificPlace(pos2.X-dX, pos2.Y-dY); ok {
+			return checkDirectly(gm, newPos1, newPos2, needToMove)
+		}
+	}
+
+	return false
+}
+
+func CanSee(gm GameMap, pos1 Coord, pos2 Coord) bool { //видно ли
+	return checkDirectly(gm, pos1, pos2, false)
+}
+
+func CanMoveDirectly(gm GameMap, pos1 Coord, pos2 Coord) bool {
+	return checkDirectly(gm, pos1, pos2, true)
 }
 
 func canMoveToForPathfinding(pos Coord, target Coord) bool {
