@@ -105,4 +105,6 @@ const (
 	Weapon = 138
 
 	Exit = 139
+
+	MaxItemsPerType = 9
 )
