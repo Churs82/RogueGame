@@ -31,9 +31,10 @@ type IEnemy interface {
 }
 
 func (e *Enemy) NextStep() {
-	distance, err := BFSDistance(gs.lastMap, e.GetPosition(), gs.player.Location)
+	distansX := e.Location.X - gs.player.Location.X
+	distansY := e.Location.Y - gs.player.Location.Y
 
-	if !err && distance <= e.Hostility {
+	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.isAngry {
 		e.isAngry = true
 		e.chasing()
 	} else {
@@ -45,7 +46,7 @@ func (e *Enemy) NextStep() {
 func areAdjacent(a, b Coord) bool {
 	dx := abs(a.X - b.X)
 	dy := abs(a.Y - b.Y)
-	return (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
+	return (dx+dy == 1)
 }
 
 func (e *Enemy) chasing() {
@@ -71,7 +72,8 @@ func (e *Enemy) chasing() {
 			continue
 		}
 		dist, err := BFSDistance(gs.lastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.player.Location)
-		if !err && dist < distance {
+		if !err && dist <= distance {
+			distance = dist
 			nextCoord = newCoords
 		}
 	}
