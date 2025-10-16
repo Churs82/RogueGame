@@ -86,17 +86,6 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 	return // Путь не найден
 }
 
-func getNeighbors(pos Coord) []Coord {
-	neighbors := []Coord{
-		{pos.X - 1, pos.Y},
-		{pos.X + 1, pos.Y},
-		{pos.X, pos.Y - 1},
-		{pos.X, pos.Y + 1},
-	}
-
-	return neighbors
-}
-
 func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
 	if pos1 == pos2 { //вижу сам себя
 		return true
@@ -151,26 +140,4 @@ func CanSee(gm GameMap, pos1 Coord, pos2 Coord) bool { //видно ли
 
 func CanMoveDirectly(gm GameMap, pos1 Coord, pos2 Coord) bool {
 	return checkDirectly(gm, pos1, pos2, true)
-}
-
-func canMoveToForPathfinding(pos Coord, target Coord) bool {
-	x, y := pos.X, pos.Y
-	if x < 0 || x >= data.GameWidth || y < 0 || y >= data.GameHeight {
-		return false
-	}
-
-	cellValue := gs.lastMap[y][x]
-
-	if pos == target {
-		cellType := cellValue / data.ObjectTypeMask
-		return cellType == data.FreeSpace
-	}
-
-	cellType := cellValue / data.ObjectTypeMask
-	if cellType == data.Enemy || cellType == data.Hero {
-		return false
-	}
-
-	subType := cellValue / data.ObjectTypeMask
-	return subType == data.FreeSpace
 }
