@@ -89,7 +89,46 @@ func stepZigZag(e *Enemy) {
 }
 
 func stepGhost(e *Enemy) {
+	currentX := e.Location.X
+	currentY := e.Location.Y
+	up, down, left, right := 0, 0, 0, 0
 
+	for i := 1; currentX+i <= data.GameWidth; i++ {
+		if (gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask == data.Construction ||
+			gs.lastMap[currentY][currentX+i]/data.ObjectSubTypeMask == data.Door) ||
+			(gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask == data.Enemy) {
+			break
+		}
+		up++
+	}
+	for i := -1; gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask != data.Construction; i-- {
+		if (gs.lastMap[currentY][currentX+i]/data.ObjectSubTypeMask == data.Door) ||
+			(gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask == data.Enemy) {
+			break
+		}
+		down--
+	}
+	for i := 1; gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask != data.Construction; i++ {
+		if (gs.lastMap[currentY+i][currentX]/data.ObjectSubTypeMask == data.Door) ||
+			(gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask == data.Enemy) {
+			break
+		}
+		right++
+	}
+	for i := -1; gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask != data.Construction; i-- {
+		if (gs.lastMap[currentY+i][currentX]/data.ObjectSubTypeMask == data.Door) ||
+			(gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask == data.Enemy) {
+			break
+		}
+		left--
+	}
+
+	newX := e.Location.X + randInt(down, up)
+	newY := e.Location.Y + randInt(left, right)
+
+	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+		e.Location = coor
+	}
 }
 
 func stepSnake(e *Enemy) {
@@ -196,7 +235,7 @@ func ContructGhost(location Coord) *Ghost {
 			Dexterity: 75,
 			Strength:  50,
 			Hostility: 4,
-			behavior:  stepZigZag,
+			behavior:  stepGhost,
 		},
 		visibility: 1,
 	}
