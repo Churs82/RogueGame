@@ -8,8 +8,9 @@ type Coord struct {
 }
 
 type Entity struct {
-	Location Coord
-	eType    int
+	Location     Coord
+	priviousCoor Coord
+	eType        int
 }
 
 func (e *Entity) GetType() int {

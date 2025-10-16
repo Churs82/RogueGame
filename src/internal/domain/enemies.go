@@ -81,6 +81,16 @@ func (e *Enemy) chasing() {
 	e.Location = nextCoord
 }
 
+func checkRoomBorders(coor int) bool {
+	if (coor/data.ObjectTypeMask == data.Construction) ||
+		(coor/data.ObjectSubTypeMask == data.Door) ||
+		(coor/data.ObjectTypeMask == data.Enemy) {
+		return false
+	} else {
+		return true
+	}
+}
+
 func stepZigZag(e *Enemy) {
 	newX := e.Location.X + randInt(-1, 1)
 	newY := e.Location.Y + randInt(-1, 1)
@@ -91,35 +101,34 @@ func stepZigZag(e *Enemy) {
 }
 
 func stepGhost(e *Enemy) {
-	currentX := e.Location.X
-	currentY := e.Location.Y
 	up, down, left, right := 0, 0, 0, 0
 
-	for i := 1; currentX+i <= data.GameWidth; i++ {
-		if (gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask == data.Construction ||
-			gs.lastMap[currentY][currentX+i]/data.ObjectSubTypeMask == data.Door) ||
-			(gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask == data.Enemy) {
+	for i := 1; e.Location.X+i < data.GameWidth; i++ {
+		coor := gs.lastMap[e.Location.Y][e.Location.X+i]
+		if !checkRoomBorders(coor) {
 			break
 		}
 		up++
 	}
-	for i := -1; gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask != data.Construction; i-- {
-		if (gs.lastMap[currentY][currentX+i]/data.ObjectSubTypeMask == data.Door) ||
-			(gs.lastMap[currentY][currentX+i]/data.ObjectTypeMask == data.Enemy) {
+	current := e.Location.X
+	for i := -1; current-i >= 0; i-- {
+		coor := gs.lastMap[e.Location.Y][e.Location.X+i]
+		if !checkRoomBorders(coor) {
 			break
 		}
 		down--
 	}
-	for i := 1; gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask != data.Construction; i++ {
-		if (gs.lastMap[currentY+i][currentX]/data.ObjectSubTypeMask == data.Door) ||
-			(gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask == data.Enemy) {
+	for i := 1; e.Location.Y+i < data.GameHeight; i++ {
+		coor := gs.lastMap[e.Location.Y+i][e.Location.X]
+		if !checkRoomBorders(coor) {
 			break
 		}
 		right++
 	}
-	for i := -1; gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask != data.Construction; i-- {
-		if (gs.lastMap[currentY+i][currentX]/data.ObjectSubTypeMask == data.Door) ||
-			(gs.lastMap[currentY+i][currentX]/data.ObjectTypeMask == data.Enemy) {
+	current = e.Location.Y
+	for i := -1; current-i >= 0; i-- {
+		coor := gs.lastMap[e.Location.Y+i][e.Location.X]
+		if !checkRoomBorders(coor) {
 			break
 		}
 		left--
@@ -134,12 +143,22 @@ func stepGhost(e *Enemy) {
 }
 
 func stepSnake(e *Enemy) {
-	step := []int{-1, 1}
-	newX := e.Location.X + step[rand.Intn(2)]
-	newY := e.Location.Y + step[rand.Intn(2)]
+	var newX, newY int
 
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-		e.Location = coor
+	for {
+		step := []int{-1, 1}
+		newX = e.Location.X + step[rand.Intn(2)]
+		newY = e.Location.Y + step[rand.Intn(2)]
+
+		if e.priviousCoor.X == newX && e.priviousCoor.Y == newX {
+			continue
+		} else {
+			if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+				e.priviousCoor = e.Location
+				e.Location = coor
+			}
+			break
+		}
 	}
 }
 
