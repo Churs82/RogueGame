@@ -37,15 +37,6 @@ type Corridor struct {
 	Area []Coord
 }
 
-// type Enemy struct {
-// 	Entity
-// 	Health    uint
-// 	Dexterity uint
-// 	Strength  uint
-// 	Hostility uint
-// 	Behavior  EnemyBehavior
-// }
-
 type Item struct {
 	Entity
 	Value uint

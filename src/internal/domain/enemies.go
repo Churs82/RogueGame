@@ -2,6 +2,7 @@ package domain
 
 import (
 	"math/rand"
+	"os"
 	"rogue/internal/data"
 )
 
@@ -49,17 +50,38 @@ func areAdjacent(a, b Coord) bool {
 	return (dx+dy == 1)
 }
 
+func debugLog(msg string) { //ToDo пока не удалять, для отладки
+	f, err := os.OpenFile("debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+
+	f.WriteString(msg + "\n")
+}
+
+func (e *Enemy) attack() {
+	gs.player.Health -= 20
+
+	if gs.player.Health <= 0 {
+		//GameOver
+	}
+	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
+}
+
 func (e *Enemy) chasing() {
 	directions := [8][2]int{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}, {-1, 0}, {0, 1}, {1, 0}, {0, -1}}
 	distance, err := BFSDistance(gs.lastMap, e.Location, gs.player.Location)
 	if err {
 		e.isAngry = false
 		e.behavior(e)
+
 		return
 	}
 
 	if distance == 0 {
-		//Attack(e, gs.player) //TODO Если дистанция 0, то можно бить
+		e.attack()
+
 		return
 	}
 
