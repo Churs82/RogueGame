@@ -8,13 +8,14 @@ import (
 
 type Enemy struct {
 	Entity
-	Name      string
-	Health    uint
-	Dexterity uint
-	Strength  uint
-	Hostility uint
-	isAngry   bool
-	behavior  TEnemyMove
+	Name         string
+	Health       uint
+	Dexterity    uint
+	Strength     uint
+	Hostility    uint
+	isAngry      bool
+	behavior     TEnemyMove
+	invisibility bool
 }
 
 func (e *Enemy) GetName() string {
@@ -161,6 +162,15 @@ func stepZigZag(e *Enemy) {
 }
 
 func stepGhost(e *Enemy) {
+	if !e.invisibility {
+		visibility := randInt(0, 1)
+		if visibility == 1 {
+			e.invisibility = true
+		}
+	} else {
+		e.invisibility = false
+	}
+
 	up, down, left, right := 0, 0, 0, 0
 
 	for i := 1; e.Location.X+i < data.GameWidth; i++ {
@@ -301,7 +311,6 @@ func ContructVampire(location Coord) *Vampire {
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
-	visibility bool
 }
 
 func ContructGhost(location Coord) *Ghost {
@@ -311,14 +320,14 @@ func ContructGhost(location Coord) *Ghost {
 				eType:    122,
 				Location: location,
 			},
-			Name:      "Ghost",
-			Health:    50,
-			Dexterity: 75,
-			Strength:  6,
-			Hostility: 4,
-			behavior:  stepGhost,
+			Name:         "Ghost",
+			Health:       50,
+			Dexterity:    75,
+			Strength:     6,
+			Hostility:    4,
+			behavior:     stepGhost,
+			invisibility: false,
 		},
-		visibility: true,
 	}
 }
 
