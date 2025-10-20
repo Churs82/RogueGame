@@ -13,6 +13,7 @@ type Character struct {
 	CurrentWeapon Weapon
 	Gold          uint
 	Armor         uint
+	Sleep         bool
 }
 
 func newCharacter() *Character {
@@ -23,6 +24,7 @@ func newCharacter() *Character {
 		Dexterity:     data.StartDexterity,
 		Strength:      data.StartStrength,
 		CurrentWeapon: Weapon{},
+		Sleep:         false,
 	}
 }
 func (c *Character) GetLevel() uint {

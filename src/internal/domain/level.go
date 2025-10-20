@@ -16,7 +16,7 @@ type iEnemy interface {
 	GetPosition() Coord
 	GetType() int
 	GetName() string
-	NextStep()
+	NextStep(enemy IEnemy)
 }
 
 func newLevel() *Level {

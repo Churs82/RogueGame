@@ -144,17 +144,19 @@ func RefreshStats() {
 }
 
 func PlayerMove(dx, dy int) {
-	if gs.player.Move(dx, dy) {
+	if !gs.player.Sleep && gs.player.Move(dx, dy) {
 		RefreshMap()
 		RefreshStats()
 		EnemiesMove()
+	} else {
+		gs.player.Sleep = false
 	}
 }
 
 func EnemiesMove() {
 	for _, n := range gs.Level.Enemies {
 		if enemy, ok := n.(IEnemy); ok {
-			enemy.NextStep()
+			enemy.NextStep(enemy)
 		}
 		RefreshMap()
 		RefreshStats()

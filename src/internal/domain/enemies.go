@@ -26,18 +26,18 @@ type TEnemyMove func(*Enemy)
 type IEnemy interface {
 	GetType() int
 	GetPosition() Coord
-	NextStep()
-	chasing()
+	NextStep(enemy IEnemy)
+	chasing(enemy IEnemy)
 	GetName() string
 }
 
-func (e *Enemy) NextStep() {
+func (e *Enemy) NextStep(enemy IEnemy) {
 	distansX := e.Location.X - gs.player.Location.X
 	distansY := e.Location.Y - gs.player.Location.Y
 
 	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.isAngry {
 		e.isAngry = true
-		e.chasing()
+		e.chasing(enemy)
 	} else {
 		e.behavior(e)
 	}
@@ -60,16 +60,49 @@ func debugLog(msg string) { //ToDo пока не удалять, для отла
 	f.WriteString(msg + "\n")
 }
 
-func (e *Enemy) attack() {
-	gs.player.Health -= 20
+func prepareForHit(e *Enemy) {
+
+}
+
+func (e *Enemy) attack(enemy IEnemy) {
+	chanceHit := rand.Intn(100)
+
+	if uint(chanceHit) > gs.player.Dexterity {
+		return
+	}
+
+	if e.Name == "Vampire" {
+		gs.player.MaxHealth -= e.Strength
+		gs.player.Health -= e.Strength
+	} else if e.Name == "Ogre" {
+		if ogre, ok := enemy.(*Ogre); ok {
+			if !ogre.isHit {
+				ogre.isHit = true
+				gs.player.Health -= e.Strength
+			} else {
+				ogre.isHit = false
+			}
+		}
+	} else if e.Name == "Snake" {
+		if !gs.player.Sleep {
+			sleep := rand.Intn(100)
+			if sleep < 33 {
+				gs.player.Sleep = true
+			}
+		}
+		gs.player.Health -= e.Strength
+	} else {
+		gs.player.Health -= e.Strength
+	}
 
 	if gs.player.Health <= 0 {
-		//GameOver
+		//ToDo GameOver
 	}
+
 	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
 }
 
-func (e *Enemy) chasing() {
+func (e *Enemy) chasing(enemy IEnemy) {
 	directions := [8][2]int{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}, {-1, 0}, {0, 1}, {1, 0}, {0, -1}}
 	distance, err := BFSDistance(gs.lastMap, e.Location, gs.player.Location)
 	if err {
@@ -80,8 +113,13 @@ func (e *Enemy) chasing() {
 	}
 
 	if distance == 0 {
-		e.attack()
+		e.attack(enemy)
 
+		return
+	}
+
+	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit == true {
+		ogre.isHit = false
 		return
 	}
 
@@ -231,7 +269,7 @@ func ContructZombie(location Coord) *Zombie {
 			Name:      "Zombie",
 			Health:    75,
 			Dexterity: 50,
-			Strength:  75,
+			Strength:  8,
 			Hostility: 5,
 			behavior:  stepZigZag,
 		},
@@ -253,7 +291,7 @@ func ContructVampire(location Coord) *Vampire {
 			Name:      "Vampire",
 			Health:    75,
 			Dexterity: 75,
-			Strength:  75,
+			Strength:  8,
 			Hostility: 6,
 			behavior:  stepZigZag,
 		},
@@ -263,7 +301,7 @@ func ContructVampire(location Coord) *Vampire {
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
-	visibility int
+	visibility bool
 }
 
 func ContructGhost(location Coord) *Ghost {
@@ -276,17 +314,18 @@ func ContructGhost(location Coord) *Ghost {
 			Name:      "Ghost",
 			Health:    50,
 			Dexterity: 75,
-			Strength:  50,
+			Strength:  6,
 			Hostility: 4,
 			behavior:  stepGhost,
 		},
-		visibility: 1,
+		visibility: true,
 	}
 }
 
 // ==================  Ogre  ==================
 type Ogre struct {
 	Enemy
+	isHit bool
 }
 
 func ContructOgre(location Coord) *Ogre {
@@ -299,10 +338,11 @@ func ContructOgre(location Coord) *Ogre {
 			Name:      "Ogre",
 			Health:    100,
 			Dexterity: 50,
-			Strength:  100,
+			Strength:  10,
 			Hostility: 5,
 			behavior:  stepOgre,
 		},
+		isHit: false,
 	}
 }
 
@@ -321,7 +361,7 @@ func ContructSnake(location Coord) *Snake {
 			Name:      "Snake",
 			Health:    50,
 			Dexterity: 100,
-			Strength:  50,
+			Strength:  6,
 			Hostility: 6,
 			behavior:  stepSnake,
 		},
