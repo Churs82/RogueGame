@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"rogue/internal/data"
 )
 
@@ -65,11 +66,13 @@ func (c *Character) Move(dx, dy int) bool {
 }
 
 func (c *Character) attack(e *Enemy) {
-	if e.Health <= gs.player.Strength+gs.player.CurrentWeapon.Value {
+	damage := gs.player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
+	if e.Health <= damage {
 		e.Health = 0
 	} else {
-		e.Health -= gs.player.Strength + gs.player.CurrentWeapon.Value
+		e.Health -= damage
 	}
+	gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.Name, damage, e.GetHealth()))
 }
 
 func (c *Character) GetLocation() Coord {
