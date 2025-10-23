@@ -7,6 +7,11 @@ type Coord struct {
 	Y int
 }
 
+func (c *Coord) Add(a Coord) {
+	c.X += a.X
+	c.Y += a.Y
+}
+
 type Entity struct {
 	Location     Coord
 	priviousCoor Coord

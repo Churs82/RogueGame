@@ -7,23 +7,16 @@ import (
 type Level struct {
 	Rooms       []Room
 	Connections []Corridor
-	Enemies     []iEnemy
+	Enemies     []IEnemy
 	Items       []Item
 	index       uint
-}
-
-type iEnemy interface {
-	GetPosition() Coord
-	GetType() int
-	GetName() string
-	NextStep(enemy IEnemy)
 }
 
 func newLevel() *Level {
 	return &Level{
 		Rooms:       make([]Room, 0),
 		Connections: make([]Corridor, 0),
-		Enemies:     make([]iEnemy, 0),
+		Enemies:     make([]IEnemy, 0),
 		Items:       make([]Item, 0),
 	}
 }

@@ -13,8 +13,7 @@ type Enemy struct {
 	Dexterity    uint
 	Strength     uint
 	Hostility    uint
-	isAngry      bool
-	behavior     TEnemyMove
+	Angry        bool
 	invisibility bool
 	virginity    bool
 }
@@ -23,14 +22,50 @@ func (e *Enemy) GetName() string {
 	return e.Name
 }
 
-type TEnemyMove func(*Enemy)
+func (e *Enemy) isAngry() bool {
+	distansX := e.GetPosition().X - gs.player.Location.X
+	distansY := e.GetPosition().Y - gs.player.Location.Y
+	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.Angry {
+		e.Angry = true
+	}
+	return e.Angry
+}
+
+func (e *Enemy) commonMove() {
+	directions := [8]Coord{{1, 0}, {1, 1}, {1, -1}, {0, 1}, {0, -1}, {-1, 0}, {-1, 1}, {-1, -1}}
+	var possibilities []Coord
+	for _, dir := range directions {
+		target := e.Location
+		target.Add(dir)
+		if _, ok := commonMoveSpecificPlace(target.X, target.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, target) {
+			possibilities = append(possibilities, target)
+		}
+	}
+	if len(possibilities) > 0 {
+		e.Location = possibilities[randInt(0, len(possibilities)-1)]
+	}
+}
+
+func (e *Enemy) commonAttack() {
+
+	gs.player.Health -= e.Strength - gs.player.Armor
+
+	if gs.player.Health <= 0 {
+		//ToDo GameOver
+	}
+
+	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
+
+}
 
 type IEnemy interface {
 	GetType() int
 	GetPosition() Coord
-	NextStep(enemy IEnemy)
-	chasing(enemy IEnemy)
+	chasing(IEnemy)
+	move()
+	attack()
 	GetName() string
+	isAngry() bool
 }
 
 func (e *Enemy) NextStep(enemy IEnemy) {
@@ -42,7 +77,7 @@ func (e *Enemy) NextStep(enemy IEnemy) {
 		e.invisibility = false
 		e.chasing(enemy)
 	} else {
-		e.behavior(e)
+		e.move()
 	}
 }
 
@@ -113,21 +148,23 @@ func (e *Enemy) attack(enemy IEnemy) {
 	}
 
 	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
+func (e *Enemy) hit() bool {
+	return randInt(0, 100)+int(e.Dexterity-gs.player.Dexterity) > 50
 }
 
 func (e *Enemy) chasing(enemy IEnemy) {
 	directions := [8][2]int{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}, {-1, 0}, {0, 1}, {1, 0}, {0, -1}}
 	distance, err := BFSDistance(gs.lastMap, e.Location, gs.player.Location)
 	if err {
-		e.isAngry = false
-		e.behavior(e)
-
+		e.Angry = false
+		NextStep(enemy)
 		return
 	}
 
 	if distance == 0 {
-		e.attack(enemy)
-
+		if e.hit() {
+			enemy.attack()
+		}
 		return
 	}
 
@@ -155,124 +192,11 @@ func (e *Enemy) chasing(enemy IEnemy) {
 }
 
 func checkRoomBorders(coor int) bool {
-	if (coor/data.ObjectTypeMask == data.Construction) ||
-		(coor/data.ObjectSubTypeMask == data.Door) ||
-		(coor/data.ObjectTypeMask == data.Enemy) {
+	if (coor/data.InteractionMask == data.Construction) ||
+		(coor/data.ObjectSubTypeMask == data.Door) {
 		return false
 	} else {
 		return true
-	}
-}
-
-func stepZigZag(e *Enemy) {
-	newX := e.Location.X + randInt(-1, 1)
-	newY := e.Location.Y + randInt(-1, 1)
-
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-		e.Location = coor
-	}
-}
-
-func stepGhost(e *Enemy) {
-	if !e.invisibility {
-		visibility := randInt(0, 1)
-		if visibility == 1 {
-			e.invisibility = true
-		}
-	} else {
-		e.invisibility = false
-	}
-
-	up, down, left, right := 0, 0, 0, 0
-
-	for i := 1; e.Location.X+i < data.GameWidth; i++ {
-		coor := gs.lastMap[e.Location.Y][e.Location.X+i]
-		if !checkRoomBorders(coor) {
-			break
-		}
-		up++
-	}
-	current := e.Location.X
-	for i := -1; current-i >= 0; i-- {
-		coor := gs.lastMap[e.Location.Y][e.Location.X+i]
-		if !checkRoomBorders(coor) {
-			break
-		}
-		down--
-	}
-	for i := 1; e.Location.Y+i < data.GameHeight; i++ {
-		coor := gs.lastMap[e.Location.Y+i][e.Location.X]
-		if !checkRoomBorders(coor) {
-			break
-		}
-		right++
-	}
-	current = e.Location.Y
-	for i := -1; current-i >= 0; i-- {
-		coor := gs.lastMap[e.Location.Y+i][e.Location.X]
-		if !checkRoomBorders(coor) {
-			break
-		}
-		left--
-	}
-
-	newX := e.Location.X + randInt(down, up)
-	newY := e.Location.Y + randInt(left, right)
-
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-		e.Location = coor
-	}
-}
-
-func stepSnake(e *Enemy) {
-	var newX, newY int
-
-	for {
-		step := []int{-1, 1}
-		newX = e.Location.X + step[rand.Intn(2)]
-		newY = e.Location.Y + step[rand.Intn(2)]
-
-		if e.priviousCoor.X == newX && e.priviousCoor.Y == newX {
-			continue
-		} else {
-			if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-				e.priviousCoor = e.Location
-				e.Location = coor
-			}
-			break
-		}
-	}
-}
-
-func stepOgre(e *Enemy) {
-	step := []int{-1, 1}
-	randDirection := rand.Intn(3)
-	newX := e.Location.X
-	newY := e.Location.Y
-	randX := step[rand.Intn(2)]
-	randY := step[rand.Intn(2)]
-
-	if randDirection == 0 {
-		newX += randX
-		newY += randY
-		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
-			newX += randX
-			newY += randY
-		}
-	} else if randDirection == 1 {
-		newX += randX
-		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
-			newX += randX
-		}
-	} else if randDirection == 2 {
-		newY += randY
-		if _, ok := commonMoveSpecificPlace(newX, newY); ok {
-			newY += randY
-		}
-	}
-
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
-		e.Location = coor
 	}
 }
 
@@ -281,11 +205,11 @@ type Zombie struct {
 	Enemy
 }
 
-func ContructZombie(location Coord) *Zombie {
+func ConstructZombie(location Coord) *Zombie {
 	return &Zombie{
 		Enemy: Enemy{
 			Entity: Entity{
-				eType:    120,
+				eType:    data.Zombie,
 				Location: location,
 			},
 			Name:      "Zombie",
@@ -293,9 +217,16 @@ func ContructZombie(location Coord) *Zombie {
 			Dexterity: 50,
 			Strength:  8,
 			Hostility: 5,
-			behavior:  stepZigZag,
 		},
 	}
+}
+
+func (z *Zombie) move() {
+	z.commonMove()
+}
+
+func (z *Zombie) attack() {
+	z.commonAttack()
 }
 
 // ==================  Vampire  ==================
@@ -303,11 +234,11 @@ type Vampire struct {
 	Enemy
 }
 
-func ContructVampire(location Coord) *Vampire {
+func ConstructVampire(location Coord) *Vampire {
 	return &Vampire{
 		Enemy: Enemy{
 			Entity: Entity{
-				eType:    121,
+				eType:    data.Vampire,
 				Location: location,
 			},
 			Name:      "Vampire",
@@ -321,16 +252,36 @@ func ContructVampire(location Coord) *Vampire {
 	}
 }
 
+func (v *Vampire) move() {
+	v.commonMove()
+}
+
+func (v *Vampire) attack() {
+	gs.player.MaxHealth -= v.Strength - gs.player.Armor
+	v.commonAttack()
+
+}
+
+func (v *Vampire) move() {
+	v.commonMove()
+}
+
+func (v *Vampire) attack() {
+	gs.player.MaxHealth -= v.Strength - gs.player.Armor
+	v.commonAttack()
+
+}
+
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
 }
 
-func ContructGhost(location Coord) *Ghost {
+func ConstructGhost(location Coord) *Ghost {
 	return &Ghost{
 		Enemy: Enemy{
 			Entity: Entity{
-				eType:    122,
+				eType:    data.Ghost,
 				Location: location,
 			},
 			Name:         "Ghost",
@@ -338,10 +289,42 @@ func ContructGhost(location Coord) *Ghost {
 			Dexterity:    75,
 			Strength:     6,
 			Hostility:    4,
-			behavior:     stepGhost,
 			invisibility: false,
 		},
 	}
+}
+
+func (g *Ghost) move() {
+	var bounds [2]Coord
+	bounds[0] = g.Location
+	bounds[1] = g.Location
+
+	visibility := randInt(0, 1)
+	if visibility == 0 {
+		g.eType = data.Ghost
+	} else {
+		g.eType = data.InvisibleGhost
+	}
+
+	for bounds[0].X = g.Location.X; bounds[0].X > 0 && checkRoomBorders(gs.lastMap[g.Location.Y][bounds[0].X]); bounds[0].X-- {
+	}
+	for bounds[1].X = g.Location.X; bounds[1].X < data.GameWidth && checkRoomBorders(gs.lastMap[g.Location.Y][bounds[1].X]); bounds[1].X++ {
+	}
+	for bounds[0].Y = g.Location.Y; bounds[0].Y > 0 && checkRoomBorders(gs.lastMap[bounds[0].Y][g.Location.X]); bounds[0].Y-- {
+	}
+	for bounds[1].Y = g.Location.Y; bounds[1].Y < data.GameHeight && checkRoomBorders(gs.lastMap[bounds[1].Y][g.Location.X]); bounds[1].Y++ {
+	}
+
+	ok := false
+	for limit := 5; limit >= 0 && !ok; limit-- {
+		if coor, ok := commonMoveSpecificPlace(randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
+			g.Location = coor
+		}
+	}
+}
+
+func (g *Ghost) attack() {
+	g.commonAttack()
 }
 
 // ==================  Ogre  ==================
@@ -350,11 +333,11 @@ type Ogre struct {
 	isHit bool
 }
 
-func ContructOgre(location Coord) *Ogre {
+func ConstructOgre(location Coord) *Ogre {
 	return &Ogre{
 		Enemy: Enemy{
 			Entity: Entity{
-				eType:    123,
+				eType:    data.Ogre,
 				Location: location,
 			},
 			Name:      "Ogre",
@@ -362,22 +345,46 @@ func ContructOgre(location Coord) *Ogre {
 			Dexterity: 50,
 			Strength:  10,
 			Hostility: 5,
-			behavior:  stepOgre,
 		},
 		isHit: false,
+	}
+}
+
+func (e *Ogre) move() {
+	directions := [8]Coord{{2, 0}, {2, 2}, {2, -2}, {0, 2}, {0, -2}, {-2, 0}, {-2, 2}, {-2, -2}}
+	var possibilities []Coord
+	for _, dir := range directions {
+		newpos := e.Location
+		newpos.Add(dir)
+		if coor, ok := commonMoveSpecificPlace(newpos.X, newpos.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, newpos) {
+			possibilities = append(possibilities, coor)
+		}
+	}
+	if len(possibilities) > 0 {
+		e.Location = possibilities[randInt(0, len(possibilities)-1)]
+	}
+}
+
+func (o *Ogre) attack() {
+	if !o.isHit {
+		o.isHit = true
+		o.commonAttack()
+	} else {
+		o.isHit = false
 	}
 }
 
 // ==================  Snake  ==================
 type Snake struct {
 	Enemy
+	lastDir Coord
 }
 
-func ContructSnake(location Coord) *Snake {
+func ConstructSnake(location Coord) *Snake {
 	return &Snake{
 		Enemy: Enemy{
 			Entity: Entity{
-				eType:    124,
+				eType:    data.Snake,
 				Location: location,
 			},
 			Name:      "Snake",
@@ -385,9 +392,34 @@ func ContructSnake(location Coord) *Snake {
 			Dexterity: 100,
 			Strength:  6,
 			Hostility: 6,
-			behavior:  stepSnake,
 		},
+		lastDir: Coord{0, 0},
 	}
+}
+
+func (s *Snake) move() {
+	directions := [4]Coord{{1, 1}, {-1, 1}, {-1, -1}, {1, -1}}
+	var possibilities []Coord
+	for _, dir := range directions {
+		if dir != s.lastDir {
+			if coor, ok := commonMoveSpecificPlace(s.Location.X+dir.X, s.Location.Y+dir.Y); ok {
+				possibilities = append(possibilities, coor)
+			}
+		}
+	}
+	if len(possibilities) > 0 {
+		s.Location = possibilities[randInt(0, len(possibilities)-1)]
+	}
+}
+
+func (s *Snake) attack() {
+	if !gs.player.Sleep {
+		sleep := rand.Intn(100)
+		if sleep < 33 {
+			gs.player.Sleep = true
+		}
+	}
+	s.commonAttack()
 }
 
 func getCoord(room Room) Coord {
@@ -400,7 +432,7 @@ func getCoord(room Room) Coord {
 	return pos
 }
 
-func generateEnemy(room Room, enemyArr []iEnemy) []iEnemy {
+func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	var numberEnemys int
 	if room.getSize() <= 6 {
 		numberEnemys = 0
@@ -422,16 +454,16 @@ func generateEnemy(room Room, enemyArr []iEnemy) []iEnemy {
 func newEnemy(kindEnemy int, location Coord) IEnemy {
 	switch kindEnemy {
 	case data.Zombie:
-		return ContructZombie(location)
+		return ConstructZombie(location)
 	case data.Vampire:
-		return ContructVampire(location)
+		return ConstructVampire(location)
 	case data.Ghost:
-		return ContructGhost(location)
+		return ConstructGhost(location)
 	case data.Ogre:
-		return ContructOgre(location)
+		return ConstructOgre(location)
 	case data.Snake:
-		return ContructSnake(location)
+		return ConstructSnake(location)
 	default:
-		return ContructZombie(location)
+		return ConstructZombie(location)
 	}
 }
