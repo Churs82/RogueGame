@@ -16,6 +16,7 @@ type Enemy struct {
 	isAngry      bool
 	behavior     TEnemyMove
 	invisibility bool
+	virginity    bool
 }
 
 func (e *Enemy) GetName() string {
@@ -38,6 +39,7 @@ func (e *Enemy) NextStep(enemy IEnemy) {
 
 	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.isAngry {
 		e.isAngry = true
+		e.invisibility = false
 		e.chasing(enemy)
 	} else {
 		e.behavior(e)
@@ -65,6 +67,16 @@ func prepareForHit(e *Enemy) {
 
 }
 
+func reduceHP(hp uint, e *Enemy) uint {
+	if hp < e.Strength {
+		hp = 0
+	} else {
+		hp -= e.Strength
+	}
+
+	return hp
+}
+
 func (e *Enemy) attack(enemy IEnemy) {
 	chanceHit := rand.Intn(100)
 
@@ -73,13 +85,13 @@ func (e *Enemy) attack(enemy IEnemy) {
 	}
 
 	if e.Name == "Vampire" {
-		gs.player.MaxHealth -= e.Strength
-		gs.player.Health -= e.Strength
+		gs.player.MaxHealth = reduceHP(gs.player.MaxHealth, e)
+		gs.player.Health = reduceHP(gs.player.Health, e)
 	} else if e.Name == "Ogre" {
 		if ogre, ok := enemy.(*Ogre); ok {
 			if !ogre.isHit {
 				ogre.isHit = true
-				gs.player.Health -= e.Strength
+				gs.player.Health = reduceHP(gs.player.Health, e)
 			} else {
 				ogre.isHit = false
 			}
@@ -91,12 +103,12 @@ func (e *Enemy) attack(enemy IEnemy) {
 				gs.player.Sleep = true
 			}
 		}
-		gs.player.Health -= e.Strength
+		gs.player.Health = reduceHP(gs.player.Health, e)
 	} else {
-		gs.player.Health -= e.Strength
+		gs.player.Health = reduceHP(gs.player.Health, e)
 	}
 
-	if gs.player.Health <= 0 {
+	if gs.player.Health == 0 {
 		//ToDo GameOver
 	}
 
@@ -119,7 +131,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 		return
 	}
 
-	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit == true {
+	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit {
 		ogre.isHit = false
 		return
 	}
@@ -304,6 +316,7 @@ func ContructVampire(location Coord) *Vampire {
 			Strength:  8,
 			Hostility: 6,
 			behavior:  stepZigZag,
+			virginity: true,
 		},
 	}
 }
