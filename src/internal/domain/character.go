@@ -16,15 +16,8 @@ type Character struct {
 	Sleep         bool
 }
 
-func findEnemy(x, y int) *Enemy {
-	for _, enemy := range gs.Level.Enemies {
-		if enemy.GetPosition().X == x && enemy.GetPosition().Y == y {
-			if e, ok := enemy.(*Enemy); ok {
-				return e
-			}
-		}
-	}
-	return nil
+func findEnemy(x, y int) IEnemy {
+	return gs.Level.Enemies[gs.lastMap[y][x]%data.ObjectSubTypeMask]
 }
 
 func newCharacter() *Character {
@@ -56,7 +49,10 @@ func (c *Character) Move(dx, dy int) bool {
 	if cellValue/data.ObjectTypeMask == data.Enemy {
 		enemy := findEnemy(newX, newY)
 		if enemy != nil {
-			c.attack(enemy)
+			c.attack(enemy.Me())
+			if enemy.GetHealth() == 0 {
+				gs.GetLevel().DeleteEnemy(gs.lastMap[newY][newX] % data.ObjectSubTypeMask)
+			}
 		}
 		return true
 	} else if coor, ok := commonMoveSpecificPlace(newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
@@ -73,22 +69,6 @@ func (c *Character) attack(e *Enemy) {
 	} else {
 		e.Health -= gs.player.Strength + gs.player.CurrentWeapon.Value
 	}
-
-	if e.Health == 0 {
-		c.deleteEnemy(e)
-	}
-}
-
-func (c *Character) deleteEnemy(dead *Enemy) {
-	newEnemies := make([]iEnemy, 0, len(gs.Level.Enemies))
-	for _, enemy := range gs.Level.Enemies {
-		if e, ok := enemy.(*Enemy); ok {
-			if e != dead {
-				newEnemies = append(newEnemies, enemy)
-			}
-		}
-	}
-	gs.Level.Enemies = newEnemies
 }
 
 func (c *Character) GetLocation() Coord {

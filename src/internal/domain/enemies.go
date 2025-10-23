@@ -8,18 +8,25 @@ import (
 
 type Enemy struct {
 	Entity
-	Name         string
-	Health       uint
-	Dexterity    uint
-	Strength     uint
-	Hostility    uint
-	Angry        bool
-	invisibility bool
-	virginity    bool
+	Name      string
+	Health    uint
+	Dexterity uint
+	Strength  uint
+	Hostility uint
+	Angry     bool
+	virginity bool
 }
 
 func (e *Enemy) GetName() string {
 	return e.Name
+}
+
+func (e *Enemy) Me() *Enemy {
+	return e
+}
+
+func (e *Enemy) GetHealth() uint {
+	return e.Health
 }
 
 func (e *Enemy) isAngry() bool {
@@ -37,7 +44,7 @@ func (e *Enemy) commonMove() {
 	for _, dir := range directions {
 		target := e.Location
 		target.Add(dir)
-		if _, ok := commonMoveSpecificPlace(target.X, target.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, target) {
+		if _, ok := commonMoveSpecificPlace(target.X, target.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, target) && checkRoomBorders(gs.lastMap[target.Y][target.X]) {
 			possibilities = append(possibilities, target)
 		}
 	}
@@ -61,21 +68,18 @@ func (e *Enemy) commonAttack() {
 type IEnemy interface {
 	GetType() int
 	GetPosition() Coord
+	GetHealth() uint
 	chasing(IEnemy)
 	move()
 	attack()
 	GetName() string
 	isAngry() bool
+	Me() *Enemy
 }
 
-func (e *Enemy) NextStep(enemy IEnemy) {
-	distansX := e.Location.X - gs.player.Location.X
-	distansY := e.Location.Y - gs.player.Location.Y
-
-	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.isAngry {
-		e.isAngry = true
-		e.invisibility = false
-		e.chasing(enemy)
+func NextStep(e IEnemy) {
+	if e.isAngry() {
+		e.chasing(e)
 	} else {
 		e.move()
 	}
@@ -102,52 +106,6 @@ func prepareForHit(e *Enemy) {
 
 }
 
-func reduceHP(hp uint, e *Enemy) uint {
-	if hp < e.Strength {
-		hp = 0
-	} else {
-		hp -= e.Strength
-	}
-
-	return hp
-}
-
-func (e *Enemy) attack(enemy IEnemy) {
-	chanceHit := rand.Intn(100)
-
-	if uint(chanceHit) > gs.player.Dexterity {
-		return
-	}
-
-	if e.Name == "Vampire" {
-		gs.player.MaxHealth = reduceHP(gs.player.MaxHealth, e)
-		gs.player.Health = reduceHP(gs.player.Health, e)
-	} else if e.Name == "Ogre" {
-		if ogre, ok := enemy.(*Ogre); ok {
-			if !ogre.isHit {
-				ogre.isHit = true
-				gs.player.Health = reduceHP(gs.player.Health, e)
-			} else {
-				ogre.isHit = false
-			}
-		}
-	} else if e.Name == "Snake" {
-		if !gs.player.Sleep {
-			sleep := rand.Intn(100)
-			if sleep < 33 {
-				gs.player.Sleep = true
-			}
-		}
-		gs.player.Health = reduceHP(gs.player.Health, e)
-	} else {
-		gs.player.Health = reduceHP(gs.player.Health, e)
-	}
-
-	if gs.player.Health == 0 {
-		//ToDo GameOver
-	}
-
-	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
 func (e *Enemy) hit() bool {
 	return randInt(0, 100)+int(e.Dexterity-gs.player.Dexterity) > 50
 }
@@ -168,7 +126,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 		return
 	}
 
-	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit {
+	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit == true {
 		ogre.isHit = false
 		return
 	}
@@ -246,20 +204,8 @@ func ConstructVampire(location Coord) *Vampire {
 			Dexterity: 75,
 			Strength:  8,
 			Hostility: 6,
-			behavior:  stepZigZag,
-			virginity: true,
 		},
 	}
-}
-
-func (v *Vampire) move() {
-	v.commonMove()
-}
-
-func (v *Vampire) attack() {
-	gs.player.MaxHealth -= v.Strength - gs.player.Armor
-	v.commonAttack()
-
 }
 
 func (v *Vampire) move() {
@@ -284,12 +230,12 @@ func ConstructGhost(location Coord) *Ghost {
 				eType:    data.Ghost,
 				Location: location,
 			},
-			Name:         "Ghost",
-			Health:       50,
-			Dexterity:    75,
-			Strength:     6,
-			Hostility:    4,
-			invisibility: false,
+			Name:      "Ghost",
+			Health:    50,
+			Dexterity: 75,
+			Strength:  6,
+			Hostility: 4,
+			virginity: true,
 		},
 	}
 }
