@@ -59,6 +59,7 @@ func (c *Character) Move(dx, dy int) bool {
 		c.Location = coor
 		return true
 	} else {
+		//TODO тут еще надо принять решение об атаке
 		return false
 	}
 }
