@@ -1,12 +1,10 @@
 package presenter
 
 import (
-	"context"
-
 	gc "github.com/rthornton128/goncurses"
 )
 
-func messageStrokes(key gc.Key, cancel context.CancelFunc) bool {
+func messageStrokes(key gc.Key, cancel func()) bool {
 	switch key {
 	case ' ':
 		return true
@@ -17,7 +15,7 @@ func messageStrokes(key gc.Key, cancel context.CancelFunc) bool {
 
 }
 
-func moveStrokes(key gc.Key, cancel context.CancelFunc, drawer *Drawer) bool {
+func moveStrokes(key gc.Key, cancel func(), drawer *Drawer) bool {
 
 	switch key {
 	case gc.KEY_LEFT, 'h':

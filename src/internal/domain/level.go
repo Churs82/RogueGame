@@ -34,8 +34,7 @@ func (l *Level) initField() {
 }
 
 func (l *Level) DeleteEnemy(index int) {
-	if index > 0 && index < len(l.Enemies) {
-		// Handle out-of-bounds index, e.g., return the original slice or an error
+	if index >= 0 && index < len(l.Enemies) {
 		l.Enemies = append(l.Enemies[:index], l.Enemies[index+1:]...)
 	}
 }

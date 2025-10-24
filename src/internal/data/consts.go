@@ -29,7 +29,7 @@ const (
 
 // отображения
 var Pixels = map[int]gc.Char{
-	Nothing:  ' ',
+	Nothing:  0,
 	UlCorner: gc.ACS_ULCORNER, // верхний левый угол
 	UrCorner: gc.ACS_URCORNER, // верхний правый угол
 	BlCorner: gc.ACS_LLCORNER, // нижний левый угол
@@ -48,7 +48,7 @@ var Pixels = map[int]gc.Char{
 	Ghost:          'G', // призрак
 	Ogre:           'O', // огр
 	Snake:          'S', // змей
-	InvisibleGhost: '.', // невидимый призрак
+	InvisibleGhost: 0,   // невидимый призрак
 }
 
 const (

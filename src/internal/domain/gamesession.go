@@ -36,6 +36,7 @@ type Drawer interface {
 	DrawMap(GameMap)
 	DrawStats(GameStats)
 	DrawMessage(string)
+	Close()
 }
 
 func GetPlayer() *Character {
@@ -111,9 +112,10 @@ func (gs *GameSession) makeMap() GameMap {
 	}
 
 	for i, enemy := range gs.Level.Enemies {
-		pos := enemy.GetPosition()
-		gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
-
+		if enemy.isVisible() {
+			pos := enemy.GetPosition()
+			gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
+		}
 	}
 
 	for i, n := range gs.Level.Items {
