@@ -10,19 +10,16 @@ import (
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {
 	stdscr := goncursesinit.Init()
-	ctx2, cancel := context.WithCancel(ctx)
 
 	winMain, MainWindowInitErr := goncursesinit.MainWindowInit(stdscr)
 	if MainWindowInitErr != nil {
 		End()
-		cancel()
 		fmt.Println(MainWindowInitErr)
 		return
 	}
 	winMsg, MessageWindowInitErr := goncursesinit.MessageWindowInit(stdscr)
 	if MessageWindowInitErr != nil {
 		End()
-		cancel()
 		fmt.Println(MessageWindowInitErr)
 		return
 	}
@@ -30,16 +27,15 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	winStats, StatsWindowInitErr := goncursesinit.StatsWindowInit(stdscr)
 	if StatsWindowInitErr != nil {
 		End()
-		cancel()
 		fmt.Println(StatsWindowInitErr)
 		return
 	}
 
 	drawer := NewDrawer(winMain, winStats, winMsg)
 	domain.Init(drawer)
-	drawer.Run(ctx2, wg)
+	drawer.Run(wg)
 
-	gameLoop(ctx2, drawer, cancel)
+	gameLoop(ctx, drawer)
 
 	wg.Wait()
 	winMain.Delete()
@@ -52,7 +48,7 @@ func End() {
 	goncursesinit.End()
 }
 
-func gameLoop(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
+func gameLoop(ctx context.Context, drawer *Drawer) {
 	domain.RefreshMap()
 	domain.RefreshStats()
 	drawer.DrawMessage("Welcome to Rogue!")
@@ -60,9 +56,12 @@ func gameLoop(ctx context.Context, drawer *Drawer, cancel context.CancelFunc) {
 	for {
 		select {
 		case <-ctx.Done():
+			drawer.Close()
+			return
+		case <-drawer.exitChannel:
 			return
 		case key := <-drawer.GetKeysChannel():
-			moveStrokes(key, cancel, drawer)
+			moveStrokes(key, drawer.Close, drawer)
 		}
 	}
 }

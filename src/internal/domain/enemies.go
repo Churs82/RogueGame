@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"math/rand"
 	"os"
 	"rogue/internal/data"
@@ -14,7 +15,6 @@ type Enemy struct {
 	Strength  uint
 	Hostility uint
 	Angry     bool
-	virginity bool
 }
 
 func (e *Enemy) GetName() string {
@@ -27,6 +27,10 @@ func (e *Enemy) Me() *Enemy {
 
 func (e *Enemy) GetHealth() uint {
 	return e.Health
+}
+
+func (e *Enemy) GetDexterity() uint {
+	return e.Dexterity
 }
 
 func (e *Enemy) isAngry() bool {
@@ -55,10 +59,13 @@ func (e *Enemy) commonMove() {
 
 func (e *Enemy) commonAttack() {
 
-	gs.player.Health -= e.Strength - gs.player.Armor
-
-	if gs.player.Health <= 0 {
+	if gs.player.Health <= e.Strength-gs.player.Armor {
 		//ToDo GameOver
+		gs.drawer.DrawMessage("You are dead")
+		gs.drawer.Close()
+	} else {
+		gs.player.Health -= e.Strength - gs.player.Armor
+		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength-gs.player.Armor))
 	}
 	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
 }
@@ -73,6 +80,7 @@ type IEnemy interface {
 	GetName() string
 	isAngry() bool
 	Me() *Enemy
+	isVisible() bool
 }
 
 func NextStep(e IEnemy) {
@@ -101,7 +109,16 @@ func DebugLog(msg string) { //ToDo пока не удалять, для отла
 }
 
 func (e *Enemy) hit() bool {
-	return randInt(0, 100)+int(e.Dexterity-gs.player.Dexterity) > 50
+	diffdex := int(e.GetDexterity() - gs.player.GetDexterity())
+
+	baseChance := 75
+
+	if diffdex > 0 {
+		return randInt(0, 100)+((100-baseChance)*diffdex/100) >= 100-baseChance
+	} else {
+		return randInt(0, 100)+(baseChance*diffdex/100) >= 100-baseChance
+	}
+
 }
 
 func (e *Enemy) chasing(enemy IEnemy) {
@@ -120,12 +137,9 @@ func (e *Enemy) chasing(enemy IEnemy) {
 	if distance == 0 {
 		if e.hit() {
 			enemy.attack()
+		} else {
+			gs.drawer.DrawMessage(fmt.Sprintf("%s attacked you but missed", e.GetName()))
 		}
-		return
-	}
-
-	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit {
-		ogre.isHit = false
 		return
 	}
 
@@ -185,9 +199,14 @@ func (z *Zombie) attack() {
 	z.commonAttack()
 }
 
+func (z *Zombie) isVisible() bool {
+	return true
+}
+
 // ==================  Vampire  ==================
 type Vampire struct {
 	Enemy
+	virginity bool
 }
 
 func ConstructVampire(location Coord) *Vampire {
@@ -202,8 +221,8 @@ func ConstructVampire(location Coord) *Vampire {
 			Dexterity: 75,
 			Strength:  8,
 			Hostility: 6,
-			virginity: true,
 		},
+		virginity: true,
 	}
 }
 
@@ -216,10 +235,14 @@ func (v *Vampire) attack() {
 	v.commonAttack()
 
 }
+func (v *Vampire) isVisible() bool {
+	return true
+}
 
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
+	virginity bool
 }
 
 func ConstructGhost(location Coord) *Ghost {
@@ -235,6 +258,7 @@ func ConstructGhost(location Coord) *Ghost {
 			Strength:  6,
 			Hostility: 4,
 		},
+		virginity: true,
 	}
 }
 
@@ -243,11 +267,12 @@ func (g *Ghost) move() {
 	bounds[0] = g.Location
 	bounds[1] = g.Location
 
-	visibility := randInt(0, 1)
-	if visibility == 0 {
-		g.eType = data.Ghost
-	} else {
-		g.eType = data.InvisibleGhost
+	if g.virginity && randInt(0, 10) > 7 {
+		if g.eType == data.InvisibleGhost {
+			g.eType = data.Ghost
+		} else {
+			g.eType = data.InvisibleGhost
+		}
 	}
 
 	for bounds[0].X = g.Location.X; bounds[0].X > 0 && checkRoomBorders(gs.lastMap[g.Location.Y][bounds[0].X]); bounds[0].X-- {
@@ -269,6 +294,14 @@ func (g *Ghost) move() {
 
 func (g *Ghost) attack() {
 	g.commonAttack()
+	g.virginity = false
+}
+
+func (g *Ghost) isVisible() bool {
+	if !g.virginity {
+		g.eType = data.Ghost
+	}
+	return g.eType != data.InvisibleGhost
 }
 
 // ==================  Ogre  ==================
@@ -310,12 +343,17 @@ func (e *Ogre) move() {
 }
 
 func (o *Ogre) attack() {
+
 	if !o.isHit {
 		o.isHit = true
 		o.commonAttack()
 	} else {
 		o.isHit = false
 	}
+}
+
+func (o *Ogre) isVisible() bool {
+	return true
 }
 
 // ==================  Snake  ==================
@@ -366,6 +404,11 @@ func (s *Snake) attack() {
 	s.commonAttack()
 }
 
+func (s *Snake) isVisible() bool {
+	return true
+}
+
+// ==================  Utils  ==================
 func getCoord(room Room) Coord {
 
 	// ToDo добавить проверки на занятость клетки

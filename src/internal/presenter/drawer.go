@@ -1,7 +1,6 @@
 package presenter
 
 import (
-	"context"
 	"rogue/internal/data"
 	"rogue/internal/domain"
 	"sync"
@@ -87,17 +86,17 @@ func (d *Drawer) DrawMessage(msg string) {
 	}
 }
 
-func (d *Drawer) Run(ctx context.Context, wg *sync.WaitGroup) {
-	go d.refreshLoop(ctx, wg)
-	go d.keyListener(ctx, wg)
+func (d *Drawer) Run(wg *sync.WaitGroup) {
+	go d.refreshLoop(wg)
+	go d.keyListener(wg)
 }
 
-func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
+func (d *Drawer) refreshLoop(wg *sync.WaitGroup) {
 	wg.Add(1)
 	defer wg.Done()
 	for {
 		select {
-		case <-ctx.Done():
+		case <-d.exitChannel:
 			return
 		case GM := <-d.mapChannnel:
 			d.locker.Lock()
@@ -115,7 +114,7 @@ func (d *Drawer) refreshLoop(ctx context.Context, wg *sync.WaitGroup) {
 	}
 }
 
-func (d *Drawer) keyListener(ctx context.Context, wg *sync.WaitGroup) {
+func (d *Drawer) keyListener(wg *sync.WaitGroup) {
 	wg.Add(1)
 	defer wg.Done()
 
@@ -123,8 +122,7 @@ func (d *Drawer) keyListener(ctx context.Context, wg *sync.WaitGroup) {
 		var key goncurses.Key = 0
 		for key == 0 {
 			select {
-			case <-ctx.Done():
-				d.Close()
+			case <-d.exitChannel:
 				return
 			default:
 				key = d.getKey()
@@ -133,7 +131,7 @@ func (d *Drawer) keyListener(ctx context.Context, wg *sync.WaitGroup) {
 		select {
 		case <-d.keysChannel:
 			return
-		case <-ctx.Done():
+		case <-d.exitChannel:
 			return
 		case <-d.exitChannel:
 			return
@@ -158,7 +156,9 @@ func (d *Drawer) printMap(GM domain.GameMap) {
 	d.winMap.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
 	for y, a := range GM {
 		for x, v := range a {
-			d.winMap.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
+			if data.Pixels[v/data.ObjectSubTypeMask] != 0 {
+				d.winMap.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
+			}
 		}
 	}
 	d.winMap.Refresh()
