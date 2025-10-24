@@ -67,10 +67,10 @@ func (c *Character) Move(dx, dy int) bool {
 }
 
 func (c *Character) attack(e *Enemy) {
-	if e.Me().eType == data.Vampire && e.Me().virginity {
-		e.Me().virginity = false
-		return
-	}
+	// if e.Me().eType == data.Vampire && e.Me().virginity {
+	// 	e.Me().virginity = false
+	// 	return
+	// }
 
 	damage := gs.player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
 	if e.Health <= damage {
