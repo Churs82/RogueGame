@@ -60,9 +60,7 @@ func (e *Enemy) commonAttack() {
 	if gs.player.Health <= 0 {
 		//ToDo GameOver
 	}
-
 	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
-
 }
 
 type IEnemy interface {
@@ -85,7 +83,7 @@ func NextStep(e IEnemy) {
 	}
 }
 
-// Проверяет, находятся ли две точки рядом (4 направления)
+// Проверяет, находятся ли две точки рядом (4 направления) Это нужно?
 // func areAdjacent(a, b Coord) bool {
 // 	dx := abs(a.X - b.X)
 // 	dy := abs(a.Y - b.Y)
@@ -115,6 +113,10 @@ func (e *Enemy) chasing(enemy IEnemy) {
 		return
 	}
 
+	if enemy.Me().eType == data.InvisibleGhost {
+		enemy.Me().eType = data.Ghost
+	}
+
 	if distance == 0 {
 		if e.hit() {
 			enemy.attack()
@@ -122,7 +124,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 		return
 	}
 
-	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit == true {
+	if ogre, ok := enemy.(*Ogre); ok && ogre.isHit {
 		ogre.isHit = false
 		return
 	}

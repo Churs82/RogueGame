@@ -52,7 +52,8 @@ func (c *Character) Move(dx, dy int) bool {
 		if enemy != nil {
 			c.attack(enemy.Me())
 			if enemy.GetHealth() == 0 {
-				gs.GetLevel().DeleteEnemy(gs.lastMap[newY][newX] % data.ObjectSubTypeMask)
+				// gs.GetLevel().DeleteEnemy(gs.lastMap[newY][newX] % data.ObjectSubTypeMask)
+				gs.GetLevel().DeleteEnemies(enemy)
 			}
 		}
 		return true
@@ -66,6 +67,11 @@ func (c *Character) Move(dx, dy int) bool {
 }
 
 func (c *Character) attack(e *Enemy) {
+	if e.Me().eType == data.Vampire && e.Me().virginity {
+		e.Me().virginity = false
+		return
+	}
+
 	damage := gs.player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
 	if e.Health <= damage {
 		e.Health = 0

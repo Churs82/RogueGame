@@ -33,11 +33,22 @@ func (l *Level) initField() {
 	generateCorridors(l)
 }
 
-func (l *Level) DeleteEnemy(index int) {
-	if index > 0 && index < len(l.Enemies) {
-		// Handle out-of-bounds index, e.g., return the original slice or an error
-		l.Enemies = append(l.Enemies[:index], l.Enemies[index+1:]...)
+// func (l *Level) DeleteEnemy(index int) {
+// 	if index > 0 && index < len(l.Enemies) {
+// 		// Handle out-of-bounds index, e.g., return the original slice or an error
+// 		l.Enemies = append(l.Enemies[:index], l.Enemies[index+1:]...)
+// 	}
+// }
+
+func (l *Level) DeleteEnemies(dead IEnemy) {
+	newEnemies := make([]IEnemy, 0, len(gs.Level.Enemies))
+	for _, enemy := range gs.Level.Enemies {
+		if enemy != dead {
+			newEnemies = append(newEnemies, enemy)
+		}
 	}
+	gs.Level.Enemies = newEnemies
+	gs.lastMap[dead.GetPosition().Y][dead.GetPosition().X] = data.FreeSpace * data.ObjectTypeMask
 }
 
 func generateRooms(level *Level) {
