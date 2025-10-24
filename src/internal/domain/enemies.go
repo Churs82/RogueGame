@@ -86,13 +86,13 @@ func NextStep(e IEnemy) {
 }
 
 // Проверяет, находятся ли две точки рядом (4 направления)
-func areAdjacent(a, b Coord) bool {
-	dx := abs(a.X - b.X)
-	dy := abs(a.Y - b.Y)
-	return (dx+dy == 1)
-}
+// func areAdjacent(a, b Coord) bool {
+// 	dx := abs(a.X - b.X)
+// 	dy := abs(a.Y - b.Y)
+// 	return (dx+dy == 1)
+// }
 
-func debugLog(msg string) { //ToDo пока не удалять, для отладки
+func DebugLog(msg string) { //ToDo пока не удалять, для отладки
 	f, err := os.OpenFile("debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		return
@@ -100,10 +100,6 @@ func debugLog(msg string) { //ToDo пока не удалять, для отла
 	defer f.Close()
 
 	f.WriteString(msg + "\n")
-}
-
-func prepareForHit(e *Enemy) {
-
 }
 
 func (e *Enemy) hit() bool {
@@ -204,6 +200,7 @@ func ConstructVampire(location Coord) *Vampire {
 			Dexterity: 75,
 			Strength:  8,
 			Hostility: 6,
+			virginity: true,
 		},
 	}
 }
@@ -235,7 +232,6 @@ func ConstructGhost(location Coord) *Ghost {
 			Dexterity: 75,
 			Strength:  6,
 			Hostility: 4,
-			virginity: true,
 		},
 	}
 }
