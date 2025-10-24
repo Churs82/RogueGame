@@ -32,6 +32,56 @@ func NewGameSession(drawer Drawer) *GameSession {
 	}
 }
 
+// GetPlayer returns a copy of the player
+func (gs *GameSession) GetPlayer() Character {
+	return gs.player
+}
+
+// SetPlayer sets the player
+func (gs *GameSession) SetPlayer(player Character) {
+	gs.player = player
+}
+
+// GetLevel returns a copy of the level
+func (gs *GameSession) GetLevel() Level {
+	return gs.Level
+}
+
+// SetLevel sets the level
+func (gs *GameSession) SetLevel(level Level) {
+	gs.Level = level
+}
+
+// GetDrawer returns the drawer
+func (gs *GameSession) GetDrawer() Drawer {
+	return gs.drawer
+}
+
+// GetLastMap returns the last map
+func (gs *GameSession) GetLastMap() GameMap {
+	return gs.lastMap
+}
+
+// GetPlayer returns a copy of the player
+func (gs *GameSession) GetPlayer() Character {
+	return gs.player
+}
+
+// SetPlayer sets the player
+func (gs *GameSession) SetPlayer(player Character) {
+	gs.player = player
+}
+
+// GetLevel returns a copy of the level
+func (gs *GameSession) GetLevel() Level {
+	return gs.Level
+}
+
+// SetLevel sets the level
+func (gs *GameSession) SetLevel(level Level) {
+	gs.Level = level
+}
+
 type Drawer interface {
 	DrawMap(GameMap)
 	DrawStats(GameStats)
