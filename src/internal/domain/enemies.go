@@ -126,7 +126,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 	distance, err := BFSDistance(gs.lastMap, e.Location, gs.player.Location)
 	if err {
 		e.Angry = false
-		NextStep(enemy)
+		enemy.move()
 		return
 	}
 
@@ -286,7 +286,8 @@ func (g *Ghost) move() {
 
 	ok := false
 	for limit := 5; limit >= 0 && !ok; limit-- {
-		if coor, ok := commonMoveSpecificPlace(randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
+		var coor Coord
+		if coor, ok = commonMoveSpecificPlace(randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
 			g.Location = coor
 		}
 	}
@@ -384,7 +385,7 @@ func (s *Snake) move() {
 	var possibilities []Coord
 	for _, dir := range directions {
 		if dir != s.lastDir {
-			if coor, ok := commonMoveSpecificPlace(s.Location.X+dir.X, s.Location.Y+dir.Y); ok {
+			if coor, ok := commonMoveSpecificPlace(s.Location.X+dir.X, s.Location.Y+dir.Y); ok && CanMoveDirectly(gs.lastMap, s.Location, coor) {
 				possibilities = append(possibilities, coor)
 			}
 		}

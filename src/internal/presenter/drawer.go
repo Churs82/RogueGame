@@ -168,11 +168,12 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Erase()
 	d.statsPrintTitle()
 	d.winStats.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
-	d.winStats.MovePrintf(1, 15, "%d", GS.Level)
-	d.winStats.MovePrintf(1, 27, "%d(%d)", GS.Hits, GS.HitsMax)
-	d.winStats.MovePrintf(1, 42, "%d", GS.Str)
-	d.winStats.MovePrintf(1, 58, "%d", GS.Gold)
-	d.winStats.MovePrintf(1, 75, "%d", GS.Armor)
+	d.winStats.MovePrintf(1, 8, "%d", GS.Level)
+	d.winStats.MovePrintf(1, 18, "%d(%d)", GS.Hits, GS.HitsMax)
+	d.winStats.MovePrintf(1, 32, "%d", GS.Str)
+	d.winStats.MovePrintf(1, 41, "%d", GS.Dex)
+	d.winStats.MovePrintf(1, 52, "%d", GS.Armor)
+	d.winStats.MovePrintf(1, 61, "%d", GS.Gold)
 	d.winStats.Refresh()
 }
 
@@ -184,15 +185,18 @@ func (d *Drawer) printMessage(msg string) {
 }
 
 func (d *Drawer) statsPrintTitle() {
-	d.winStats.MovePrint(1, 8, "Level:")
-	d.winStats.MovePrint(1, 21, "Hits:")
-	d.winStats.MovePrint(1, 37, "Str:")
-	d.winStats.MovePrint(1, 52, "Gold:")
-	d.winStats.MovePrint(1, 68, "Armor:")
+	d.winStats.MovePrint(1, 1, "Level:")
+	d.winStats.MovePrint(1, 11, "Hits:")
+	d.winStats.MovePrint(1, 26, "Str:")
+	d.winStats.MovePrint(1, 35, "Dex:")
+	d.winStats.MovePrint(1, 44, "Armor:")
+	d.winStats.MovePrint(1, 54, "Gold:")
+
 }
 
 func (d *Drawer) printInventory(store []ItemS, selected int) {
 	d.locker.Lock()
+	defer d.locker.Unlock()
 	win := d.winMap
 	win.Clear()
 	for id, item := range store {
@@ -208,5 +212,5 @@ func (d *Drawer) printInventory(store []ItemS, selected int) {
 		}
 	}
 	win.Refresh()
-	d.locker.Unlock()
+
 }

@@ -171,5 +171,6 @@ func (gs *GameSession) getStats() GameStats {
 		Str:     player.GetStrength(),
 		Gold:    player.Gold,
 		Armor:   player.Armor,
+		Dex:     player.Dexterity,
 	}
 }

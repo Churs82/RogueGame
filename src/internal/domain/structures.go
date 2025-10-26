@@ -60,4 +60,5 @@ type GameStats struct {
 	Str     uint
 	Gold    uint
 	Armor   uint
+	Dex     uint
 }

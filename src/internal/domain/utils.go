@@ -64,14 +64,15 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 			for _, dir := range directions {
 				newX, newY := current.X+dir[0], current.Y+dir[1]
 				if newY >= 0 && newY < rows && newX >= 0 && newX < cols {
-					if goal == (Coord{newX, newY}) && CanMoveDirectly(gm, current, Coord{newX, newY}) {
+					if (goal == Coord{newX, newY}) && CanMoveDirectly(gm, current, goal) {
 						return
 					}
 
 					if CanMoveDirectly(gm, current, Coord{newX, newY}) && !visited[newY][newX] {
-						visited[newY][newX] = true
-						queue = append(queue, Coord{newX, newY})
-
+						if newCoord, ok := commonMoveSpecificPlace(newX, newY); ok {
+							visited[newY][newX] = true
+							queue = append(queue, newCoord)
+						}
 					}
 				}
 			}
@@ -82,16 +83,25 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 	return // Путь не найден
 }
 
-func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
+func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool, d uint) bool {
+	d++
+	if d > 100 {
+		return false
+	}
 	if pos1 == pos2 { //вижу сам себя
 		return true
 	}
+
+	if abs(pos1.X-pos2.X)+abs(pos1.Y-pos2.Y) == 1 { //вижу рядом по прямой
+		return true
+	}
+
 	var dX int = 0
 	var dY int = 0
-	if abs(pos1.X-pos2.X) == abs(pos1.Y-pos2.Y) { //вижу по диагонали, а чтобы пройти надо, чтобы оба угловых пути свободны
+	if abs(pos1.X-pos2.X) == abs(pos1.Y-pos2.Y) { //вижу по диагонали, а чтобы пройти надо, чтобы оба угловых пути были свободны, при этом мимо монстров и плеера ходить можно
 		if needToMove && pos1.X-pos2.X != 0 { // если разность Х ноль, то и вторая ноль из условия выше. А если обе разницы 0, то это одна точка
-			dX = abs(pos1.X-pos2.X) / (pos2.X - pos1.X)
-			dY = abs(pos1.Y-pos2.Y) / (pos2.Y - pos1.Y)
+			dX = abs(pos2.X-pos1.X) / (pos2.X - pos1.X) // будет единица с нужным знаком
+			dY = abs(pos2.Y-pos1.Y) / (pos2.Y - pos1.Y)
 			//сближаемся по любой стороне(они равны) и проверяем 2 точки рекурсией, а другие 2 просто на свободность. На следующем ходе они все равно бы сошлись
 			newPos1 := Coord{pos1.X + dX, pos1.Y}
 			newPos2 := Coord{pos2.X - dX, pos2.Y}
@@ -100,30 +110,27 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
 				if abs(pos1.X-pos2.X) == 1 { //достаточно проверить одну разность, вторая ей равна
 					return true
 				}
-
+				//проверяем вторую пару  прилежащих клеток и рекурсией проверяем их взаимодоступность
 				if gm[pos1.Y+dY][pos1.X]/data.InteractionMask != data.Construction && gm[pos2.Y-dY][pos2.X]/data.InteractionMask != data.Construction {
-					return checkDirectly(gm, newPos1, newPos2, needToMove)
+					return checkDirectly(gm, newPos1, newPos2, needToMove, d)
 				}
+			} else {
+				return false
 			}
-			return false
 		} else {
 			return true
 		}
 	}
 
-	if abs(pos1.X-pos2.X)+abs(pos1.Y-pos2.Y) < 2 { //вижу рядом
-		return true
-	}
-
-	if abs(pos1.X-pos2.X) > abs(pos1.Y-pos2.Y) { //у прямоугольника диагональ ближе к длинной стороне
-		dX = abs(pos1.X-pos2.X) / (pos2.X - pos1.X) // нуля тут нет, т.к. он в абсолютном значении не может быть больше чего-либо
+	if abs(pos2.X-pos1.X) > abs(pos2.Y-pos1.Y) { //у прямоугольника диагональ ближе к длинной стороне
+		dX = abs(pos2.X-pos1.X) / (pos2.X - pos1.X) // нуля тут нет, т.к. он в абсолютном значении не может быть больше чего-либо
 	} else {
-		dY = abs(pos1.Y-pos2.Y) / (pos2.Y - pos1.Y)
+		dY = abs(pos2.Y-pos1.Y) / (pos2.Y - pos1.Y)
 	}
 
 	if newPos1, ok := commonMoveSpecificPlace(pos1.X+dX, pos1.Y+dY); ok { //сближаемся по длинной стороне и проверяем рекурсией
 		if newPos2, ok := commonMoveSpecificPlace(pos2.X-dX, pos2.Y-dY); ok {
-			return checkDirectly(gm, newPos1, newPos2, needToMove)
+			return checkDirectly(gm, newPos1, newPos2, needToMove, d)
 		}
 	}
 
@@ -131,9 +138,9 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool) bool {
 }
 
 func CanSee(gm GameMap, pos1 Coord, pos2 Coord) bool { //видно ли
-	return checkDirectly(gm, pos1, pos2, false)
+	return checkDirectly(gm, pos1, pos2, false, 0)
 }
 
 func CanMoveDirectly(gm GameMap, pos1 Coord, pos2 Coord) bool {
-	return checkDirectly(gm, pos1, pos2, true)
+	return checkDirectly(gm, pos1, pos2, true, 0)
 }
