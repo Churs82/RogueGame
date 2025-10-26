@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"math/rand"
 	"rogue/internal/data"
 )
@@ -41,6 +42,10 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 	rows := len(gm)
 	cols := len(gm[0])
 	err = false
+	if goal == start {
+		return
+	}
+
 	if goal.Y < 0 || goal.Y >= rows || goal.X < 0 || goal.X >= cols || start.Y < 0 || start.Y >= rows ||
 		start.X < 0 || start.X >= cols { // нет пути за пределы экрана и наоборот
 		return 0, true
@@ -54,7 +59,7 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 
 	queue := []Coord{start}
 	visited[start.Y][start.X] = true
-	distance = 0
+	distance = 1
 
 	for len(queue) > 0 {
 		levelSize := len(queue)
@@ -85,7 +90,8 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 
 func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool, d uint) bool {
 	d++
-	if d > 100 {
+	if d > 1000 {
+		gs.drawer.DrawMessage(fmt.Sprintf("Path too long for you pos1 :%d/%d pos2:%d/%d", pos1.X, pos1.Y, pos2.X, pos2.Y))
 		return false
 	}
 	if pos1 == pos2 { //вижу сам себя
@@ -112,7 +118,7 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool, d uint) 
 				}
 				//проверяем вторую пару  прилежащих клеток и рекурсией проверяем их взаимодоступность
 				if gm[pos1.Y+dY][pos1.X]/data.InteractionMask != data.Construction && gm[pos2.Y-dY][pos2.X]/data.InteractionMask != data.Construction {
-					return checkDirectly(gm, newPos1, newPos2, needToMove, d)
+					return checkDirectly(gm, newPos1, newPos2, needToMove, 0)
 				}
 			} else {
 				return false

@@ -134,7 +134,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 		enemy.Me().eType = data.Ghost
 	}
 
-	if distance == 0 {
+	if distance < 2 {
 		if e.hit() {
 			enemy.attack()
 		} else {
