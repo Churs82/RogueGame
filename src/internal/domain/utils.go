@@ -17,12 +17,12 @@ func randInt(min, max int) int {
 	return rand.Intn(max-min+1) + min
 }
 
-func commonMoveSpecificPlace(x, y int) (Coord, bool) {
+func commonMoveSpecificPlace(gm GameMap, x, y int) (Coord, bool) {
 	if x < 0 || x >= data.GameWidth || y < 0 || y >= data.GameHeight {
 		return Coord{}, false
 	}
 
-	cellValue := gs.lastMap[y][x]
+	cellValue := gm[y][x]
 
 	switch {
 	case cellValue/data.ObjectTypeMask == data.FreeSpace:
@@ -74,7 +74,7 @@ func BFSDistance(gm GameMap, start, goal Coord) (distance uint, err bool) {
 					}
 
 					if CanMoveDirectly(gm, current, Coord{newX, newY}) && !visited[newY][newX] {
-						if newCoord, ok := commonMoveSpecificPlace(newX, newY); ok {
+						if newCoord, ok := commonMoveSpecificPlace(gm, newX, newY); ok {
 							visited[newY][newX] = true
 							queue = append(queue, newCoord)
 						}
@@ -134,8 +134,8 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool, d uint) 
 		dY = abs(pos2.Y-pos1.Y) / (pos2.Y - pos1.Y)
 	}
 
-	if newPos1, ok := commonMoveSpecificPlace(pos1.X+dX, pos1.Y+dY); ok { //сближаемся по длинной стороне и проверяем рекурсией
-		if newPos2, ok := commonMoveSpecificPlace(pos2.X-dX, pos2.Y-dY); ok {
+	if newPos1, ok := commonMoveSpecificPlace(gm, pos1.X+dX, pos1.Y+dY); ok { //сближаемся по длинной стороне и проверяем рекурсией
+		if newPos2, ok := commonMoveSpecificPlace(gm, pos2.X-dX, pos2.Y-dY); ok {
 			return checkDirectly(gm, newPos1, newPos2, needToMove, d)
 		}
 	}

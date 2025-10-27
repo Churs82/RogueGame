@@ -57,7 +57,7 @@ func (c *Character) Move(dx, dy int) bool {
 			}
 		}
 		return true
-	} else if coor, ok := commonMoveSpecificPlace(newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
+	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
 		c.Location = coor
 		return true
 	} else {

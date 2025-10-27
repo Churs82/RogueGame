@@ -48,7 +48,7 @@ func (e *Enemy) commonMove() {
 	for _, dir := range directions {
 		target := e.Location
 		target.Add(dir)
-		if _, ok := commonMoveSpecificPlace(target.X, target.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, target) && checkRoomBorders(gs.lastMap[target.Y][target.X]) {
+		if _, ok := commonMoveSpecificPlace(gs.lastMap, target.X, target.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, target) && checkRoomBorders(gs.lastMap[target.Y][target.X]) {
 			possibilities = append(possibilities, target)
 		}
 	}
@@ -145,7 +145,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 
 	nextCoord := e.Location
 	for _, dir := range directions {
-		newCoords, ok := commonMoveSpecificPlace(e.Location.X+dir[0], e.Location.Y+dir[1])
+		newCoords, ok := commonMoveSpecificPlace(gs.lastMap, e.Location.X+dir[0], e.Location.Y+dir[1])
 		gm := gs.lastMap
 		if !ok || gm[e.Location.Y+dir[1]][e.Location.X]/data.InteractionMask == data.Construction ||
 			gm[e.Location.Y][e.Location.X+dir[0]]/data.InteractionMask == data.Construction {
@@ -287,7 +287,7 @@ func (g *Ghost) move() {
 	ok := false
 	for limit := 5; limit >= 0 && !ok; limit-- {
 		var coor Coord
-		if coor, ok = commonMoveSpecificPlace(randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
+		if coor, ok = commonMoveSpecificPlace(gs.lastMap, randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
 			g.Location = coor
 		}
 	}
@@ -334,7 +334,7 @@ func (e *Ogre) move() {
 	for _, dir := range directions {
 		newpos := e.Location
 		newpos.Add(dir)
-		if coor, ok := commonMoveSpecificPlace(newpos.X, newpos.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, newpos) {
+		if coor, ok := commonMoveSpecificPlace(gs.lastMap, newpos.X, newpos.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, newpos) {
 			possibilities = append(possibilities, coor)
 		}
 	}
@@ -385,7 +385,7 @@ func (s *Snake) move() {
 	var possibilities []Coord
 	for _, dir := range directions {
 		if dir != s.lastDir {
-			if coor, ok := commonMoveSpecificPlace(s.Location.X+dir.X, s.Location.Y+dir.Y); ok && CanMoveDirectly(gs.lastMap, s.Location, coor) {
+			if coor, ok := commonMoveSpecificPlace(gs.lastMap, s.Location.X+dir.X, s.Location.Y+dir.Y); ok && CanMoveDirectly(gs.lastMap, s.Location, coor) {
 				possibilities = append(possibilities, coor)
 			}
 		}

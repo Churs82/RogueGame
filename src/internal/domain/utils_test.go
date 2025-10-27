@@ -70,7 +70,7 @@ func TestCommonMoveSpecificPlace(t *testing.T) {
 	}
 
 	// Test valid coordinates within bounds and free space
-	coord, ok := commonMoveSpecificPlace(5, 5)
+	coord, ok := commonMoveSpecificPlace(testMap, 5, 5)
 	if !ok {
 		t.Errorf("commonMoveSpecificPlace(5, 5) returned false; expected true")
 	}
@@ -79,38 +79,38 @@ func TestCommonMoveSpecificPlace(t *testing.T) {
 	}
 
 	// Test coordinates out of bounds (negative)
-	_, ok = commonMoveSpecificPlace(-1, 5)
+	_, ok = commonMoveSpecificPlace(testMap, -1, 5)
 	if ok {
 		t.Errorf("commonMoveSpecificPlace(-1, 5) returned true; expected false")
 	}
 
 	// Test coordinates out of bounds (exceeding dimensions)
-	_, ok = commonMoveSpecificPlace(data.GameWidth, 5)
+	_, ok = commonMoveSpecificPlace(testMap, data.GameWidth, 5)
 	if ok {
 		t.Errorf("commonMoveSpecificPlace(%d, 5) returned true; expected false", data.GameWidth)
 	}
 
-	_, ok = commonMoveSpecificPlace(5, data.GameHeight)
+	_, ok = commonMoveSpecificPlace(testMap, 5, data.GameHeight)
 	if ok {
 		t.Errorf("commonMoveSpecificPlace(5, %d) returned true; expected false", data.GameHeight)
 	}
 
 	// Test coordinates on border walls (Construction)
-	_, ok = commonMoveSpecificPlace(0, 5)
+	_, ok = commonMoveSpecificPlace(testMap, 0, 5)
 	if ok {
 		t.Errorf("commonMoveSpecificPlace(0, 5) returned true; expected false (construction)")
 	}
 
 	// Test coordinates with enemy (should return false)
 	gs.lastMap[5][6] = data.Enemy * data.ObjectTypeMask
-	_, ok = commonMoveSpecificPlace(6, 5) // Note: x,y coordinates are swapped in array access
+	_, ok = commonMoveSpecificPlace(testMap, 6, 5) // Note: x,y coordinates are swapped in array access
 	if ok {
 		t.Errorf("commonMoveSpecificPlace(6, 5) returned true; expected false (enemy)")
 	}
 
 	// Test coordinates with item (should return true)
 	gs.lastMap[7][5] = data.Item * data.ObjectTypeMask
-	coord, ok = commonMoveSpecificPlace(5, 7) // Note: x,y coordinates are swapped in array access
+	coord, ok = commonMoveSpecificPlace(testMap, 5, 7) // Note: x,y coordinates are swapped in array access
 	if !ok {
 		t.Errorf("commonMoveSpecificPlace(5, 7) returned false; expected true (item)")
 	}
