@@ -14,10 +14,26 @@ type GameSession struct {
 }
 
 var gs *GameSession
+var numberLvl = conterLvl()
 
 func Init(drawer Drawer) {
 	gs = NewGameSession(drawer)
 	gs.GenerateLevel()
+	gs.Level.index = numberLvl()
+}
+
+func conterLvl() func() uint {
+	var lvl uint = 0
+	return func() uint {
+		lvl++
+		return lvl
+	}
+}
+
+func GenerateNextLvl() {
+	gs.Level = *newLevel()
+	gs.GenerateLevel()
+	gs.Level.index = numberLvl()
 }
 
 func End() {
@@ -146,8 +162,8 @@ func RefreshStats() {
 
 func PlayerMove(dx, dy int) {
 	if !gs.player.Sleep && gs.player.Move(dx, dy) {
-		RefreshMap()
-		RefreshStats()
+		//RefreshMap()
+		//RefreshStats()
 		EnemiesMove()
 	} else {
 		gs.player.Sleep = false

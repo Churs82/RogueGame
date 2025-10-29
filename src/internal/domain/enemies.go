@@ -427,7 +427,7 @@ func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	} else if room.getSize() <= 10 {
 		numberEnemys = 1
 	} else {
-		numberEnemys = randInt(1, 3) //ToDo + numberLevel * level.getSizeRoom(i) / 200
+		numberEnemys = randInt(0, 3) //ToDo + gs.Level.index * gs.Level.getSizeRoom(i) / 200
 	}
 
 	for j := 0; j < numberEnemys; j++ {

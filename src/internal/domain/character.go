@@ -58,6 +58,9 @@ func (c *Character) Move(dx, dy int) bool {
 			}
 		}
 		return true
+	} else if cellValue/data.ObjectSubTypeMask == data.Exit {
+		GenerateNextLvl()
+		return true
 	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
 		c.Location = coor
 		return true
