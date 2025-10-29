@@ -9,6 +9,7 @@ type Level struct {
 	Connections []Corridor
 	Enemies     []IEnemy
 	Items       []Item
+	exit        Entity
 	index       uint
 }
 
@@ -54,16 +55,19 @@ func generateRooms(level *Level) {
 	const (
 		padding = 2
 	)
-
 	//initRand() // is deprecated . From Go 1.20 random seeded on startup
 
 	playerRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-1)
+	exitRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-2)
+	if exitRoom >= playerRoom {
+		exitRoom++
+	}
 	areaWidth := data.GameWidth / data.NumRoomsX
 	areaHeight := data.GameHeight / data.NumRoomsY
 	curRoom := 0
+
 	for row := range data.NumRoomsY {
 		for col := range data.NumRoomsX {
-
 			topLeftX := col*areaWidth + padding
 			topLeftY := row*areaHeight + padding
 			bottomRightX := (col+1)*areaWidth - padding
@@ -73,7 +77,6 @@ func generateRooms(level *Level) {
 
 			room.TopLeft.X = randInt(topLeftX, bottomRightX-data.RoomMinWidth)
 			room.TopLeft.Y = randInt(topLeftY, bottomRightY-data.RoomMinHeight)
-
 			room.BottomRight.X = randInt(room.TopLeft.X+data.RoomMinWidth, bottomRightX)
 			room.BottomRight.Y = randInt(room.TopLeft.Y+data.RoomMinHeight, bottomRightY)
 
@@ -81,9 +84,12 @@ func generateRooms(level *Level) {
 				gs.player.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
 				gs.player.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
 			} else {
+				if curRoom == exitRoom {
+					gs.Level.exit.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
+					gs.Level.exit.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
+				}
 				level.Enemies = generateEnemy(*room, level.Enemies)
 			}
-
 			level.Rooms = append(level.Rooms, *room)
 			curRoom++
 		}

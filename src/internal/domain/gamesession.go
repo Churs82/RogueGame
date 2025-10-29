@@ -123,9 +123,9 @@ func (gs *GameSession) makeMap() GameMap {
 	}
 
 	gamemap[gs.player.Location.Y][gs.player.Location.X] = data.Player * data.ObjectSubTypeMask
+	gamemap[gs.Level.exit.Location.Y][gs.Level.exit.Location.X] = data.Exit * data.ObjectSubTypeMask
 
 	return gamemap
-
 }
 
 func GetGameSession() *GameSession {

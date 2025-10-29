@@ -32,6 +32,7 @@ func newCharacter() *Character {
 		Sleep:         false,
 	}
 }
+
 func (c *Character) GetLevel() uint {
 	return gs.Level.index
 }

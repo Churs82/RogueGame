@@ -29,6 +29,8 @@ func commonMoveSpecificPlace(gm GameMap, x, y int) (Coord, bool) {
 		return Coord{x, y}, true
 	case cellValue/data.ObjectTypeMask == data.Item:
 		return Coord{x, y}, true
+	case cellValue/data.ObjectSubTypeMask == data.Exit:
+		return Coord{x, y}, true
 	case cellValue/data.ObjectTypeMask == data.Enemy:
 		return Coord{}, false
 	case cellValue/data.ObjectTypeMask == data.Construction:

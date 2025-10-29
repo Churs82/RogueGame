@@ -42,6 +42,7 @@ var Pixels = map[int]gc.Char{
 
 	Corridor: gc.ACS_CKBOARD, // коридор
 	Player:   '@',            // игрок
+	Exit:     'E',
 
 	Zombie:         'Z', // зомби
 	Vampire:        'V', // вампир
