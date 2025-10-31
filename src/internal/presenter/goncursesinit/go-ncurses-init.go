@@ -32,5 +32,11 @@ func End() {
 func InitColor() {
 	gc.StartColor()
 	gc.UseDefaultColors()
+
+	gc.InitColor(100, 0, 1000, 1000)
+
 	gc.InitPair(1, gc.C_WHITE, gc.C_YELLOW)
+	gc.InitPair(2, gc.C_RED, -1)
+	gc.InitPair(3, gc.C_GREEN, -1)
+	gc.InitPair(4, gc.C_CYAN, -1)
 }

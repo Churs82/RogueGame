@@ -154,13 +154,23 @@ func (d *Drawer) getKey() goncurses.Key {
 func (d *Drawer) printMap(GM domain.GameMap) {
 	d.winMap.Erase()
 	d.winMap.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+	var indexChar int
+	d.winMap.AttrOn(goncurses.A_BOLD)
 	for y, a := range GM {
 		for x, v := range a {
-			if data.Pixels[v/data.ObjectSubTypeMask] != 0 {
-				d.winMap.MoveAddChar(y+2, x+1, data.Pixels[v/data.ObjectSubTypeMask])
+			indexChar = v/data.ObjectSubTypeMask
+			if data.Pixels[indexChar] != 0 {
+				if c, ok :=data.PixelsColors[indexChar]; ok {
+					d.winMap.AttrOn(goncurses.ColorPair(c))
+				}
+				d.winMap.MoveAddChar(y+2, x+1, data.Pixels[indexChar])
+				if c, ok :=data.PixelsColors[indexChar]; ok {
+					d.winMap.AttrOff(goncurses.ColorPair(c))
+				}
 			}
 		}
 	}
+	d.winMap.AttrOff(goncurses.A_BOLD)
 	d.winMap.Refresh()
 }
 

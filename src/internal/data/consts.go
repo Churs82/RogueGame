@@ -52,6 +52,30 @@ var Pixels = map[int]gc.Char{
 	InvisibleGhost: 0,   // невидимый призрак
 }
 
+var PixelsColors = map[int]int16{
+	// Nothing:  0,
+	// UlCorner: -1, // верхний левый угол
+	// UrCorner: -1, // верхний правый угол
+	// BlCorner: -1, // нижний левый угол
+	// BrCorner: -1, // нижний правый угол
+	// Vline:    -1,    // вертикальная стенка
+	// Hline:    -1,    // горизонтальная стенка
+	// Door:     -1,     // проход
+
+	// EmptyRoom: -1, // комната
+
+	// Corridor: -1, // коридор
+	Player:   4,            // игрок
+	Exit:     3,
+
+	Zombie:         2, // зомби
+	Vampire:        2, // вампир
+	Ghost:          2, // призрак
+	Ogre:           2, // огр
+	Snake:          2, // змей
+	// InvisibleGhost: -1,   // невидимый призрак
+}
+
 const (
 	InteractionMask   = 10000
 	ObjectTypeMask    = 1000
