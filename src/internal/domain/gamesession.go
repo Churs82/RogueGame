@@ -34,6 +34,7 @@ func GenerateNextLvl() {
 	gs.Level = *newLevel()
 	gs.GenerateLevel()
 	gs.Level.index = numberLvl()
+	RefreshMap()
 }
 
 func End() {
@@ -164,7 +165,7 @@ func RefreshStats() {
 
 func PlayerMove(dx, dy int) {
 	if !gs.player.Sleep && gs.player.Move(dx, dy) {
-		//RefreshMap()
+		RefreshMap()
 		//RefreshStats()
 		EnemiesMove()
 	} else {
