@@ -18,7 +18,7 @@ type Character struct {
 }
 
 func findEnemy(x, y int) IEnemy {
-	return gs.Level.Enemies[gs.lastMap[y][x]%data.ObjectSubTypeMask]
+	return gs.Level.Enemies[gs.LastMap[y][x]%data.ObjectSubTypeMask]
 }
 
 func newCharacter() *Character {
@@ -44,16 +44,16 @@ func (c *Character) Move(dx, dy int) bool {
 
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
-	gm := gs.lastMap
+	gm := gs.LastMap
 
-	cellValue := gs.lastMap[newY][newX]
+	cellValue := gs.LastMap[newY][newX]
 
 	if cellValue/data.ObjectTypeMask == data.Enemy {
 		enemy := findEnemy(newX, newY)
 		if enemy != nil {
 			c.attack(enemy.Me())
 			if enemy.GetHealth() == 0 {
-				// gs.GetLevel().DeleteEnemy(gs.lastMap[newY][newX] % data.ObjectSubTypeMask)
+				// gs.GetLevel().DeleteEnemy(gs.LastMap[newY][newX] % data.ObjectSubTypeMask)
 				gs.GetLevel().DeleteEnemies(enemy)
 			}
 		}
@@ -76,7 +76,7 @@ func (c *Character) attack(e *Enemy) {
 	// 	return
 	// }
 
-	damage := gs.player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
+	damage := gs.Player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
 	if e.Health <= damage {
 		e.Health = 0
 	} else {

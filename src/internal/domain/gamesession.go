@@ -7,10 +7,14 @@ import (
 
 type GameSession struct {
 	Level   Level
-	player  Character
+	Player  Character
 	drawer  Drawer
-	lastMap GameMap
+	LastMap GameMap
 	mu      sync.RWMutex
+}
+
+func (gs *GameSession) GetGameSession() *GameSession {
+	return &GameSession{}
 }
 
 var gs *GameSession
@@ -41,7 +45,7 @@ func End() {
 
 func NewGameSession(drawer Drawer) *GameSession {
 	return &GameSession{
-		player: *newCharacter(),
+		Player: *newCharacter(),
 		Level:  *newLevel(),
 		drawer: drawer,
 		mu:     sync.RWMutex{},
@@ -56,7 +60,7 @@ type Drawer interface {
 }
 
 func GetPlayer() *Character {
-	return &gs.player
+	return &gs.Player
 }
 
 func (gs *GameSession) GetLevel() *Level {
@@ -138,7 +142,7 @@ func (gs *GameSession) makeMap() GameMap {
 		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
 	}
 
-	gamemap[gs.player.Location.Y][gs.player.Location.X] = data.Player * data.ObjectSubTypeMask
+	gamemap[gs.Player.Location.Y][gs.Player.Location.X] = data.Player * data.ObjectSubTypeMask
 	gamemap[gs.Level.exit.Location.Y][gs.Level.exit.Location.X] = data.Exit * data.ObjectSubTypeMask
 
 	return gamemap
@@ -151,7 +155,7 @@ func GetGameSession() *GameSession {
 func RefreshMap() {
 	lastMap := gs.makeMap()
 	gs.mu.Lock()
-	gs.lastMap = lastMap
+	gs.LastMap = lastMap
 	gs.mu.Unlock()
 	gs.drawer.DrawMap(lastMap)
 }
@@ -161,12 +165,12 @@ func RefreshStats() {
 }
 
 func PlayerMove(dx, dy int) {
-	if !gs.player.Sleep && gs.player.Move(dx, dy) {
+	if !gs.Player.Sleep && gs.Player.Move(dx, dy) {
 		//RefreshMap()
 		//RefreshStats()
 		EnemiesMove()
 	} else {
-		gs.player.Sleep = false
+		gs.Player.Sleep = false
 	}
 }
 

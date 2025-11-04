@@ -54,17 +54,17 @@ func TestCommonMoveSpecificPlace(t *testing.T) {
 	testMap := GameMap{}
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 	// Set up a simple map with some free spaces and walls
 	for i := 0; i < data.GameHeight; i++ {
 		for j := 0; j < data.GameWidth; j++ {
 			if i == 0 || i == data.GameHeight-1 || j == 0 || j == data.GameWidth-1 {
 				// Border walls
-				gs.lastMap[i][j] = data.Hline * data.ObjectSubTypeMask
+				gs.LastMap[i][j] = data.Hline * data.ObjectSubTypeMask
 			} else {
 				// Interior is free space
-				gs.lastMap[i][j] = data.EmptyRoom * data.ObjectSubTypeMask
+				gs.LastMap[i][j] = data.EmptyRoom * data.ObjectSubTypeMask
 			}
 		}
 	}
@@ -102,14 +102,14 @@ func TestCommonMoveSpecificPlace(t *testing.T) {
 	}
 
 	// Test coordinates with enemy (should return false)
-	gs.lastMap[5][6] = data.Enemy * data.ObjectTypeMask
+	gs.LastMap[5][6] = data.Enemy * data.ObjectTypeMask
 	_, ok = commonMoveSpecificPlace(testMap, 6, 5) // Note: x,y coordinates are swapped in array access
 	if ok {
 		t.Errorf("commonMoveSpecificPlace(6, 5) returned true; expected false (enemy)")
 	}
 
 	// Test coordinates with item (should return true)
-	gs.lastMap[7][5] = data.Item * data.ObjectTypeMask
+	gs.LastMap[7][5] = data.Item * data.ObjectTypeMask
 	coord, ok = commonMoveSpecificPlace(testMap, 5, 7) // Note: x,y coordinates are swapped in array access
 	if !ok {
 		t.Errorf("commonMoveSpecificPlace(5, 7) returned false; expected true (item)")
@@ -132,7 +132,7 @@ func TestCheckDirectlyBasicCases(t *testing.T) {
 
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 
 	// Test same coordinates (should return true)
@@ -182,7 +182,7 @@ func TestCanSeeAndCanMoveDirectly(t *testing.T) {
 
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 
 	// Test CanSee with same coordinates
@@ -227,7 +227,7 @@ func TestCheckDirectlyWithWalls(t *testing.T) {
 
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 
 	// Test that direct path is blocked by wall
@@ -255,7 +255,7 @@ func TestBFSDistance(t *testing.T) {
 
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 
 	// Test distance from a point to itself
@@ -306,7 +306,7 @@ func TestBFSDistanceWithObstacles(t *testing.T) {
 
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 
 	// Test pathfinding around the wall
@@ -336,7 +336,7 @@ func TestCheckDirectlyDepthLimit(t *testing.T) {
 
 	// Temporarily set global game state for testing
 	originalGs := gs
-	gs = &GameSession{lastMap: testMap}
+	gs = &GameSession{LastMap: testMap}
 	defer func() { gs = originalGs }()
 
 	// Test that the depth limit prevents infinite recursion

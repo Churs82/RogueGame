@@ -34,9 +34,9 @@ func (e *Enemy) GetDexterity() uint {
 }
 
 func (e *Enemy) isAngry() bool {
-	distansX := e.GetPosition().X - gs.player.Location.X
-	distansY := e.GetPosition().Y - gs.player.Location.Y
-	if (CanSee(gs.lastMap, e.GetPosition(), gs.player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.Angry {
+	distansX := e.GetPosition().X - gs.Player.Location.X
+	distansY := e.GetPosition().Y - gs.Player.Location.Y
+	if (CanSee(gs.LastMap, e.GetPosition(), gs.Player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.Angry {
 		e.Angry = true
 	}
 	return e.Angry
@@ -48,7 +48,7 @@ func (e *Enemy) commonMove() {
 	for _, dir := range directions {
 		target := e.Location
 		target.Add(dir)
-		if _, ok := commonMoveSpecificPlace(gs.lastMap, target.X, target.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, target) && checkRoomBorders(gs.lastMap[target.Y][target.X]) {
+		if _, ok := commonMoveSpecificPlace(gs.LastMap, target.X, target.Y); ok && CanMoveDirectly(gs.LastMap, e.Location, target) && checkRoomBorders(gs.LastMap[target.Y][target.X]) {
 			possibilities = append(possibilities, target)
 		}
 	}
@@ -59,15 +59,15 @@ func (e *Enemy) commonMove() {
 
 func (e *Enemy) commonAttack() {
 
-	if gs.player.Health <= e.Strength-gs.player.Armor {
+	if gs.Player.Health <= e.Strength-gs.Player.Armor {
 		//ToDo GameOver
 		gs.drawer.DrawMessage("You are dead")
 		gs.drawer.Close()
 	} else {
-		gs.player.Health -= e.Strength - gs.player.Armor
-		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength-gs.player.Armor))
+		gs.Player.Health -= e.Strength - gs.Player.Armor
+		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength-gs.Player.Armor))
 	}
-	// debugLog(strconv.FormatUint(uint64(gs.player.GetHealth()), 10))
+	// debugLog(strconv.FormatUint(uint64(gs.Player.GetHealth()), 10))
 }
 
 type IEnemy interface {
@@ -109,7 +109,7 @@ func DebugLog(msg string) { //ToDo пока не удалять, для отла
 }
 
 func (e *Enemy) hit() bool {
-	diffdex := int(e.GetDexterity() - gs.player.GetDexterity())
+	diffdex := int(e.GetDexterity() - gs.Player.GetDexterity())
 
 	baseChance := 75
 
@@ -123,7 +123,7 @@ func (e *Enemy) hit() bool {
 
 func (e *Enemy) chasing(enemy IEnemy) {
 	directions := [8][2]int{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}, {-1, 0}, {0, 1}, {1, 0}, {0, -1}}
-	distance, err := BFSDistance(gs.lastMap, e.Location, gs.player.Location)
+	distance, err := BFSDistance(gs.LastMap, e.Location, gs.Player.Location)
 	if err {
 		e.Angry = false
 		enemy.move()
@@ -145,13 +145,13 @@ func (e *Enemy) chasing(enemy IEnemy) {
 
 	nextCoord := e.Location
 	for _, dir := range directions {
-		newCoords, ok := commonMoveSpecificPlace(gs.lastMap, e.Location.X+dir[0], e.Location.Y+dir[1])
-		gm := gs.lastMap
+		newCoords, ok := commonMoveSpecificPlace(gs.LastMap, e.Location.X+dir[0], e.Location.Y+dir[1])
+		gm := gs.LastMap
 		if !ok || gm[e.Location.Y+dir[1]][e.Location.X]/data.InteractionMask == data.Construction ||
 			gm[e.Location.Y][e.Location.X+dir[0]]/data.InteractionMask == data.Construction {
 			continue
 		}
-		dist, err := BFSDistance(gs.lastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.player.Location)
+		dist, err := BFSDistance(gs.LastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.Player.Location)
 		if !err && dist <= distance {
 			distance = dist
 			nextCoord = newCoords
@@ -231,7 +231,7 @@ func (v *Vampire) move() {
 }
 
 func (v *Vampire) attack() {
-	gs.player.MaxHealth -= v.Strength - gs.player.Armor
+	gs.Player.MaxHealth -= v.Strength - gs.Player.Armor
 	v.commonAttack()
 
 }
@@ -275,19 +275,19 @@ func (g *Ghost) move() {
 		}
 	}
 
-	for bounds[0].X = g.Location.X; bounds[0].X > 0 && checkRoomBorders(gs.lastMap[g.Location.Y][bounds[0].X]); bounds[0].X-- {
+	for bounds[0].X = g.Location.X; bounds[0].X > 0 && checkRoomBorders(gs.LastMap[g.Location.Y][bounds[0].X]); bounds[0].X-- {
 	}
-	for bounds[1].X = g.Location.X; bounds[1].X < data.GameWidth && checkRoomBorders(gs.lastMap[g.Location.Y][bounds[1].X]); bounds[1].X++ {
+	for bounds[1].X = g.Location.X; bounds[1].X < data.GameWidth && checkRoomBorders(gs.LastMap[g.Location.Y][bounds[1].X]); bounds[1].X++ {
 	}
-	for bounds[0].Y = g.Location.Y; bounds[0].Y > 0 && checkRoomBorders(gs.lastMap[bounds[0].Y][g.Location.X]); bounds[0].Y-- {
+	for bounds[0].Y = g.Location.Y; bounds[0].Y > 0 && checkRoomBorders(gs.LastMap[bounds[0].Y][g.Location.X]); bounds[0].Y-- {
 	}
-	for bounds[1].Y = g.Location.Y; bounds[1].Y < data.GameHeight && checkRoomBorders(gs.lastMap[bounds[1].Y][g.Location.X]); bounds[1].Y++ {
+	for bounds[1].Y = g.Location.Y; bounds[1].Y < data.GameHeight && checkRoomBorders(gs.LastMap[bounds[1].Y][g.Location.X]); bounds[1].Y++ {
 	}
 
 	ok := false
 	for limit := 5; limit >= 0 && !ok; limit-- {
 		var coor Coord
-		if coor, ok = commonMoveSpecificPlace(gs.lastMap, randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
+		if coor, ok = commonMoveSpecificPlace(gs.LastMap, randInt(bounds[0].X+1, bounds[1].X-1), randInt(bounds[0].Y+1, bounds[1].Y-1)); ok {
 			g.Location = coor
 		}
 	}
@@ -334,7 +334,7 @@ func (e *Ogre) move() {
 	for _, dir := range directions {
 		newpos := e.Location
 		newpos.Add(dir)
-		if coor, ok := commonMoveSpecificPlace(gs.lastMap, newpos.X, newpos.Y); ok && CanMoveDirectly(gs.lastMap, e.Location, newpos) {
+		if coor, ok := commonMoveSpecificPlace(gs.LastMap, newpos.X, newpos.Y); ok && CanMoveDirectly(gs.LastMap, e.Location, newpos) {
 			possibilities = append(possibilities, coor)
 		}
 	}
@@ -385,7 +385,7 @@ func (s *Snake) move() {
 	var possibilities []Coord
 	for _, dir := range directions {
 		if dir != s.lastDir {
-			if coor, ok := commonMoveSpecificPlace(gs.lastMap, s.Location.X+dir.X, s.Location.Y+dir.Y); ok && CanMoveDirectly(gs.lastMap, s.Location, coor) {
+			if coor, ok := commonMoveSpecificPlace(gs.LastMap, s.Location.X+dir.X, s.Location.Y+dir.Y); ok && CanMoveDirectly(gs.LastMap, s.Location, coor) {
 				possibilities = append(possibilities, coor)
 			}
 		}
@@ -396,10 +396,10 @@ func (s *Snake) move() {
 }
 
 func (s *Snake) attack() {
-	if !gs.player.Sleep {
+	if !gs.Player.Sleep {
 		sleep := rand.Intn(100)
 		if sleep < 33 {
-			gs.player.Sleep = true
+			gs.Player.Sleep = true
 		}
 	}
 	s.commonAttack()
@@ -427,7 +427,7 @@ func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	} else if room.getSize() <= 10 {
 		numberEnemys = 1
 	} else {
-		numberEnemys = randInt(0, 3) //ToDo + gs.Level.index * gs.Level.getSizeRoom(i) / 200
+		numberEnemys = randInt(0, 2) + int(gs.Level.index)*room.getSize()/200
 	}
 
 	for j := 0; j < numberEnemys; j++ {
