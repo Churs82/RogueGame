@@ -52,7 +52,9 @@ type Drawer interface {
 	DrawMap(GameMap)
 	DrawStats(GameStats)
 	DrawMessage(string)
+	WaitForSpace()
 	Close()
+	NavigateInventory(store []IItem)
 }
 
 func GetPlayer() *Character {
@@ -186,7 +188,6 @@ func (gs *GameSession) getStats() GameStats {
 		HitsMax: player.MaxHealth,
 		Str:     player.GetStrength(),
 		Gold:    player.Gold,
-		Armor:   player.Armor,
 		Dex:     player.Dexterity,
 	}
 }

@@ -4,6 +4,10 @@ import (
 	"rogue/internal/data"
 )
 
+func (i *Item) GetName() string {
+	return i.Name
+}
+
 type Gold struct {
 	Item
 }

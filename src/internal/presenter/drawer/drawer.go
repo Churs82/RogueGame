@@ -1,8 +1,9 @@
-package presenter
+package drawer
 
 import (
 	"rogue/internal/data"
 	"rogue/internal/domain"
+	"rogue/internal/presenter/keystrokes"
 	"sync"
 
 	"github.com/rthornton128/goncurses"
@@ -18,6 +19,10 @@ type Drawer struct {
 	winStats        *goncurses.Window
 	winMessage      *goncurses.Window
 	locker          sync.Mutex
+}
+
+type IItem interface {
+	GetName() string
 }
 
 func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage *goncurses.Window) *Drawer {
@@ -41,6 +46,10 @@ func (d *Drawer) Close() {
 			return
 		}
 	}
+}
+
+func (d *Drawer) GetExitChannel() chan struct{} {
+	return d.exitChannel
 }
 
 func (d *Drawer) GetKeysChannel() chan goncurses.Key {
@@ -70,17 +79,21 @@ func (d *Drawer) DrawMessage(msg string) {
 	select {
 	case <-d.exitChannel:
 	default:
-		d.messageChannnel <- msg + " Press Space to continue..."
-		for {
-			select {
-			case <-d.exitChannel:
+		d.messageChannnel <- msg
+	}
+}
+
+func (d *Drawer) WaitForSpace() {
+	d.winMessage.Print(" Press Space to continue...")
+	for {
+		select {
+		case <-d.GetExitChannel():
+			return
+		default:
+			key := <-d.GetKeysChannel()
+			if keystrokes.MessageStrokes(key, d.Close) {
+				d.DrawMessage("")
 				return
-			default:
-				key := <-d.keysChannel
-				if messageStrokes(key, func() {}) {
-					d.messageChannnel <- msg
-					return
-				}
 			}
 		}
 	}
@@ -204,7 +217,7 @@ func (d *Drawer) statsPrintTitle() {
 
 }
 
-func (d *Drawer) printInventory(store []ItemS, selected int) {
+func (d *Drawer) PrintInventory(store []domain.IItem, selected int) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 	win := d.winMap
@@ -222,5 +235,34 @@ func (d *Drawer) printInventory(store []ItemS, selected int) {
 		}
 	}
 	win.Refresh()
+}
 
+func (d *Drawer) NavigateInventory(store []domain.IItem) {
+	index := 0
+	exit := false
+
+	for !exit {
+		d.PrintInventory(store, index)
+		select {
+		case <-d.GetExitChannel():
+			return
+		default:
+			switch <-d.GetKeysChannel() {
+			case goncurses.KEY_DOWN:
+				index++
+				if index >= len(store) {
+					index = 0
+				}
+			case goncurses.KEY_UP:
+				index--
+				if index < 0 {
+					index = len(store) - 1
+				}
+
+			case ' ':
+				exit = true
+			}
+		}
+	}
+	d.DrawMessage("")
 }

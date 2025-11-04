@@ -13,8 +13,8 @@ type Character struct {
 	Strength      uint
 	CurrentWeapon Weapon
 	Gold          uint
-	Armor         uint
 	Sleep         bool
+	Backpack      Backpack
 }
 
 func findEnemy(x, y int) IEnemy {
@@ -83,6 +83,7 @@ func (c *Character) attack(e *Enemy) {
 		e.Health -= damage
 	}
 	gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.Name, damage, e.GetHealth()))
+	gs.drawer.WaitForSpace()
 }
 
 func (c *Character) GetLocation() Coord {
