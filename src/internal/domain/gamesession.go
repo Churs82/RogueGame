@@ -2,15 +2,39 @@ package domain
 
 import (
 	"rogue/internal/data"
+	"sync"
 )
 
+type GameSession struct {
+	Level   Level
+	player  Character
+	drawer  Drawer
+	lastMap GameMap
+	mu      sync.RWMutex
+}
+
 var gs *GameSession
+var numberLvl = conterLvl()
 
 func Init(drawer Drawer) {
 	gs = NewGameSession(drawer)
 	gs.GenerateLevel()
-	go RefreshMap()
-	go RefreshStats()
+	gs.Level.index = numberLvl()
+}
+
+func conterLvl() func() uint {
+	var lvl uint = 0
+	return func() uint {
+		lvl++
+		return lvl
+	}
+}
+
+func GenerateNextLvl() {
+	gs.Level = *newLevel()
+	gs.GenerateLevel()
+	gs.Level.index = numberLvl()
+	RefreshMap()
 }
 
 func End() {
@@ -21,6 +45,7 @@ func NewGameSession(drawer Drawer) *GameSession {
 		player: *newCharacter(),
 		Level:  *newLevel(),
 		drawer: drawer,
+		mu:     sync.RWMutex{},
 	}
 }
 
@@ -28,6 +53,9 @@ type Drawer interface {
 	DrawMap(GameMap)
 	DrawStats(GameStats)
 	DrawMessage(string)
+	WaitForSpace()
+	Close()
+	NavigateInventory(store []IItem)
 }
 
 func GetPlayer() *Character {
@@ -48,7 +76,8 @@ func (gs *GameSession) GenerateLevel() {
 
 func (gs *GameSession) makeMap() GameMap {
 	var gamemap GameMap
-
+	gs.mu.RLock()
+	defer gs.mu.RUnlock()
 	for n, r := range gs.Level.Rooms {
 
 		for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
@@ -101,11 +130,11 @@ func (gs *GameSession) makeMap() GameMap {
 		}
 	}
 
-	for i, n := range gs.Level.Enemies {
-		if enemy, ok := n.(IEnemy); ok {
-        pos := enemy.GetPosition()
-        gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
-    }
+	for i, enemy := range gs.Level.Enemies {
+		if enemy.isVisible() {
+			pos := enemy.GetPosition()
+			gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
+		}
 	}
 
 	for i, n := range gs.Level.Items {
@@ -113,9 +142,9 @@ func (gs *GameSession) makeMap() GameMap {
 	}
 
 	gamemap[gs.player.Location.Y][gs.player.Location.X] = data.Player * data.ObjectSubTypeMask
+	gamemap[gs.Level.exit.Location.Y][gs.Level.exit.Location.X] = data.Exit * data.ObjectSubTypeMask
 
 	return gamemap
-
 }
 
 func GetGameSession() *GameSession {
@@ -123,7 +152,11 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
-	gs.drawer.DrawMap(gs.makeMap())
+	lastMap := gs.makeMap()
+	gs.mu.Lock()
+	gs.lastMap = lastMap
+	gs.mu.Unlock()
+	gs.drawer.DrawMap(lastMap)
 }
 
 func RefreshStats() {
@@ -131,31 +164,31 @@ func RefreshStats() {
 }
 
 func PlayerMove(dx, dy int) {
-	gs.player.Move(dx, dy)
-	RefreshMap()
-	//gs.drawer.DrawMessage("You Moved!!!")
-	RefreshStats()
-	EnemiesMove()
+	if !gs.player.Sleep && gs.player.Move(dx, dy) {
+		RefreshMap()
+		//RefreshStats()
+		EnemiesMove()
+	} else {
+		gs.player.Sleep = false
+	}
 }
 
 func EnemiesMove() {
-	for _, n := range gs.Level.Enemies {
-		if enemy, ok := n.(IEnemy); ok {
-      enemy.NextStep()
-    }
+	for _, enemy := range gs.Level.Enemies {
+		NextStep(enemy)
 		RefreshMap()
 		RefreshStats()
 	}
-
 }
 
 func (gs *GameSession) getStats() GameStats {
+	player := GetPlayer()
 	return GameStats{
-		Level:   gs.Level.index,
-		Hits:    gs.player.Health,
-		HitsMax: gs.player.MaxHealth,
-		Str:     gs.player.GetStrength(),
-		Gold:    gs.player.Gold,
-		Armor:   gs.player.Armor,
+		Level:   player.GetLevel(),
+		Hits:    player.Health,
+		HitsMax: player.MaxHealth,
+		Str:     player.GetStrength(),
+		Gold:    player.Gold,
+		Dex:     player.Dexterity,
 	}
 }

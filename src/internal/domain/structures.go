@@ -7,15 +7,16 @@ type Coord struct {
 	Y int
 }
 
-type GameSession struct {
-	Level  Level
-	player Character
-	drawer Drawer
+func (c *Coord) Add(a Coord) {
+	c.X += a.X
+	c.Y += a.Y
 }
 
 type Entity struct {
-	Location Coord
-	eType    int
+	Location     Coord
+	priviousCoor Coord
+	eType        int
+	Name         string
 }
 
 func (e *Entity) GetType() int {
@@ -24,25 +25,6 @@ func (e *Entity) GetType() int {
 
 func (e *Entity) GetPosition() Coord {
 	return e.Location
-}
-
-type Character struct {
-	Entity
-	Health        uint
-	MaxHealth     uint
-	Dexterity     uint
-	Strength      uint
-	CurrentWeapon Weapon
-	Gold          uint
-	Armor         uint
-}
-
-type Level struct {
-	Rooms       []Room
-	Connections []Corridor
-	Enemies     []interface{}
-	Items       []Item
-	index       uint
 }
 
 func (r *Room) getSize() int {
@@ -61,26 +43,16 @@ type Corridor struct {
 	Area []Coord
 }
 
-// type Enemy struct {
+// type Item struct {
 // 	Entity
-// 	Health    uint
-// 	Dexterity uint
-// 	Strength  uint
-// 	Hostility uint
-// 	Behavior  EnemyBehavior
+// 	Value uint
 // }
 
-type Enemy struct {
-	Entity
-	Health    uint
-	Dexterity uint
-	Strength  uint
-	Hostility uint
-	behavior  TEnemyMove
-}
-
 type Backpack struct {
-	Items []Item
+	Foods []Item
+	Porions []Item
+	Scripts []Item
+	Weapons []Item
 }
 
 type GameMap [data.GameHeight][data.GameWidth]int
@@ -90,10 +62,7 @@ type GameStats struct {
 	Hits    uint
 	HitsMax uint
 	Str     uint
-	StrMax  uint
 	Gold    uint
 	Armor   uint
-	Exp     uint
-	ExpMax  uint
-	Message string
+	Dex     uint
 }

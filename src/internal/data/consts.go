@@ -22,14 +22,14 @@ const (
 
 // стартовые значения
 const (
-	StartHealth    = 10
-	StartDexterity = 10
-	StartStrength  = 10
+	StartHealth    = 100
+	StartDexterity = 100
+	StartStrength  = 100
 )
 
 // отображения
 var Pixels = map[int]gc.Char{
-	Nothing:  ' ',
+	Nothing:  0,
 	UlCorner: gc.ACS_ULCORNER, // верхний левый угол
 	UrCorner: gc.ACS_URCORNER, // верхний правый угол
 	BlCorner: gc.ACS_LLCORNER, // нижний левый угол
@@ -42,12 +42,39 @@ var Pixels = map[int]gc.Char{
 
 	Corridor: gc.ACS_CKBOARD, // коридор
 	Player:   '@',            // игрок
+	Exit:     'E',
 
-	Zombie:  'z', // зомби
-	Vampire: 'v', // вампир
-	Ghost:   'g', // призрак
-	Ogre:    'o', // огр
-	Snake:   's', // змей
+	Zombie:         'Z', // зомби
+	Vampire:        'V', // вампир
+	Ghost:          'G', // призрак
+	Ogre:           'O', // огр
+	Snake:          'S', // змей
+	InvisibleGhost: 0,   // невидимый призрак
+}
+
+var PixelsColors = map[int]int16{
+	// Nothing:  0,
+	UlCorner: 11, // верхний левый угол
+	UrCorner: 11, // верхний правый угол
+	BlCorner: 11, // нижний левый угол
+	BrCorner: 11, // нижний правый угол
+	Vline:    11,    // вертикальная стенка
+	Hline:    11,    // горизонтальная стенка
+	Door:     11,     // проход
+
+	// EmptyRoom: -1, // комната
+
+	// Corridor: 11, // коридор
+
+	Player:   6,            // игрок
+	Exit:     3,
+
+	Zombie:         3, // зомби
+	Vampire:        2, // вампир
+	Ghost:          1, // призрак
+	Ogre:           5, // огр
+	Snake:          1, // змей
+	// InvisibleGhost: -1,   // невидимый призрак
 }
 
 const (
@@ -57,19 +84,22 @@ const (
 )
 
 const (
+
 	//типы объектов с которыми невозможно взаимоействие
-	Nothing  = 0
-	UlCorner = 1
-	UrCorner = 2
-	BlCorner = 3
-	BrCorner = 4
-	Vline    = 5
-	Hline    = 6
+	Construction = 0
+
+	Nothing  = 00
+	UlCorner = 01
+	UrCorner = 02
+	BlCorner = 03
+	BrCorner = 04
+	Vline    = 05
+	Hline    = 06
 
 	//типы объектов с которыми возможно взаимоействие
 
 	//по которым ходят
-	FreSpace = 10 //000
+	FreeSpace = 10 //000
 	//подтипы
 	EmptyRoom = 100 //00
 	Corridor  = 101
@@ -82,11 +112,12 @@ const (
 	//подтипы
 	Player = 110
 
-	Zombie  = 120
-	Vampire = 121
-	Ghost   = 122
-	Ogre    = 123
-	Snake   = 124
+	Zombie         = 120
+	Vampire        = 121
+	Ghost          = 122
+	Ogre           = 123
+	Snake          = 124
+	InvisibleGhost = 125
 
 	//предметы, на них можно наступить и забрать
 	Item = 13
@@ -104,5 +135,5 @@ const (
 
 	Weapon = 138
 
-	Exit = 139
+	Exit = 140
 )

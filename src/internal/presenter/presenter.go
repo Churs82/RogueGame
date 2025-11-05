@@ -4,27 +4,38 @@ import (
 	"context"
 	"fmt"
 	"rogue/internal/domain"
+	"rogue/internal/presenter/drawer"
 	"rogue/internal/presenter/goncursesinit"
+	"rogue/internal/presenter/keystrokes"
 	"sync"
 
 	"github.com/rthornton128/goncurses"
 )
 
+type Drawer interface {
+	Run(wg *sync.WaitGroup)
+	GetKeysChannel() chan goncurses.Key
+	GetExitChannel() chan struct{}
+	DrawMap(GM domain.GameMap)
+	DrawStats(GS domain.GameStats)
+	DrawMessage(msg string)
+	NavigateInventory(store []domain.IItem)
+	WaitForSpace()
+	Close()
+}
+
 func Init(ctx context.Context, wg *sync.WaitGroup) {
 	stdscr := goncursesinit.Init()
-	ctx2, cancel := context.WithCancel(ctx)
 
 	winMain, MainWindowInitErr := goncursesinit.MainWindowInit(stdscr)
 	if MainWindowInitErr != nil {
 		End()
-		cancel()
 		fmt.Println(MainWindowInitErr)
 		return
 	}
 	winMsg, MessageWindowInitErr := goncursesinit.MessageWindowInit(stdscr)
 	if MessageWindowInitErr != nil {
 		End()
-		cancel()
 		fmt.Println(MessageWindowInitErr)
 		return
 	}
@@ -32,21 +43,20 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	winStats, StatsWindowInitErr := goncursesinit.StatsWindowInit(stdscr)
 	if StatsWindowInitErr != nil {
 		End()
-		cancel()
 		fmt.Println(StatsWindowInitErr)
 		return
 	}
 
-	drawer := NewDrawer(winMain, winStats, winMsg)
+	drawer := drawer.NewDrawer(winMain, winStats, winMsg)
 	domain.Init(drawer)
-	drawer.Run(ctx2, wg)
+	drawer.Run(wg)
 
-	gameLoop(ctx2, drawer, winMsg, cancel)
+	gameLoop(ctx, drawer)
 
+	wg.Wait()
 	winMain.Delete()
 	winMsg.Delete()
 	winStats.Delete()
-
 }
 
 func End() {
@@ -54,13 +64,20 @@ func End() {
 	goncursesinit.End()
 }
 
-func gameLoop(ctx context.Context, drawer *Drawer, win *goncurses.Window, cancel context.CancelFunc) {
+func gameLoop(ctx context.Context, drawer Drawer) {
+	domain.RefreshMap()
+	domain.RefreshStats()
+	drawer.DrawMessage("Welcome to Rogue! ")
+
 	for {
 		select {
 		case <-ctx.Done():
+			drawer.Close()
 			return
-		default:
-			moveStrokes(ctx, win, cancel)
+		case <-drawer.GetExitChannel():
+			return
+		case key := <-drawer.GetKeysChannel():
+			keystrokes.MoveStrokes(key, drawer.Close)
 		}
 	}
 }

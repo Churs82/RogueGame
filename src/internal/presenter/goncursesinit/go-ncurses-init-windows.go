@@ -16,6 +16,7 @@ func MessageWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	}
 
 	win.Keypad(true)
+	stdscr.Timeout(100)
 	return win, nil
 }
 
@@ -37,6 +38,8 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	if err != nil {
 		return nil, fmt.Errorf("ошибочка в mainWindow: %s", err)
 	}
+
+	win.Keypad(true)
 
 	return win, nil
 }

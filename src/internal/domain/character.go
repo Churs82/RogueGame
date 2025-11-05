@@ -1,8 +1,25 @@
 package domain
 
 import (
+	"fmt"
 	"rogue/internal/data"
 )
+
+type Character struct {
+	Entity
+	Health        uint
+	MaxHealth     uint
+	Dexterity     uint
+	Strength      uint
+	CurrentWeapon Weapon
+	Gold          uint
+	Sleep         bool
+	Backpack      Backpack
+}
+
+func findEnemy(x, y int) IEnemy {
+	return gs.Level.Enemies[gs.lastMap[y][x]%data.ObjectSubTypeMask]
+}
 
 func newCharacter() *Character {
 	return &Character{
@@ -12,16 +29,61 @@ func newCharacter() *Character {
 		Dexterity:     data.StartDexterity,
 		Strength:      data.StartStrength,
 		CurrentWeapon: Weapon{},
+		Sleep:         false,
 	}
 }
 
-func (c *Character) Move(dx, dy int) {
+func (c *Character) GetLevel() uint {
+	return gs.Level.index
+}
+
+func (c *Character) Move(dx, dy int) bool {
+	if dx == 0 && dy == 0 {
+		return true
+	}
+
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
+	gm := gs.lastMap
 
-	if coor, ok := commonMoveSpecificPlace(newX, newY); ok {
+	cellValue := gs.lastMap[newY][newX]
+
+	if cellValue/data.ObjectTypeMask == data.Enemy {
+		enemy := findEnemy(newX, newY)
+		if enemy != nil {
+			c.attack(enemy.Me())
+			if enemy.GetHealth() == 0 {
+				// gs.GetLevel().DeleteEnemy(gs.lastMap[newY][newX] % data.ObjectSubTypeMask)
+				gs.GetLevel().DeleteEnemies(enemy)
+			}
+		}
+		return true
+	} else if cellValue/data.ObjectSubTypeMask == data.Exit {
+		GenerateNextLvl()
+		return false
+	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
 		c.Location = coor
+		return true
+	} else {
+		//TODO тут еще надо принять решение об атаке
+		return false
 	}
+}
+
+func (c *Character) attack(e *Enemy) {
+	// if e.Me().eType == data.Vampire && e.Me().virginity {
+	// 	e.Me().virginity = false
+	// 	return
+	// }
+
+	damage := gs.player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
+	if e.Health <= damage {
+		e.Health = 0
+	} else {
+		e.Health -= damage
+	}
+	gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.Name, damage, e.GetHealth()))
+	gs.drawer.WaitForSpace()
 }
 
 func (c *Character) GetLocation() Coord {
