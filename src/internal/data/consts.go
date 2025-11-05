@@ -158,3 +158,11 @@ const (
 
 	Exit = 140
 )
+
+
+var NameTitleInventory = []string {
+	"Foods",
+	"Potions",
+	"Scripts",
+	"Weapons",
+}

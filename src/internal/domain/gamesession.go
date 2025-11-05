@@ -55,7 +55,7 @@ type Drawer interface {
 	DrawMessage(string)
 	WaitForSpace()
 	Close()
-	NavigateInventory(store []IItem)
+	NavigateInventory(store *Backpack)
 }
 
 func GetPlayer() *Character {

@@ -30,6 +30,12 @@ func newCharacter() *Character {
 		Strength:      data.StartStrength,
 		CurrentWeapon: Weapon{},
 		Sleep:         false,
+		Backpack: Backpack{
+			Foods: make([]Item, 9),
+			Potions: make([]Item, 9),
+			Scripts: make([]Item, 9),
+			Weapons: make([]Item, 9),
+		},
 	}
 }
 

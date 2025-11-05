@@ -50,7 +50,7 @@ type Corridor struct {
 
 type Backpack struct {
 	Foods []Item
-	Porions []Item
+	Potions []Item
 	Scripts []Item
 	Weapons []Item
 }

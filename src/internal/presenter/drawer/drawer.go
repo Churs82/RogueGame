@@ -217,11 +217,11 @@ func (d *Drawer) statsPrintTitle() {
 
 }
 
-func (d *Drawer) PrintInventory(store []domain.IItem, selected int) {
+func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 	win := d.winMap
-	win.Clear()
+	// win.Clear()
 	for id, item := range store {
 
 		if id == selected {
@@ -237,12 +237,53 @@ func (d *Drawer) PrintInventory(store []domain.IItem, selected int) {
 	win.Refresh()
 }
 
-func (d *Drawer) NavigateInventory(store []domain.IItem) {
+func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) ([]domain.Item) {
+	d.locker.Lock()
+	defer d.locker.Unlock()
+
+	var arr []domain.Item
+	
+	for i := 0; i < 4; i++ {
+		if i == indexGroup {
+			d.winMap.AttrOn(goncurses.ColorPair(3))
+		}
+
+		d.winMap.MovePrint(1, 30 + (i * 12), data.NameTitleInventory[i])
+
+		if i == indexGroup {
+			d.winMap.AttrOff(goncurses.ColorPair(3))
+		}
+	}
+
+	d.winMap.MovePrint(10, 10, "Hello world")
+
+	switch indexGroup {
+	case 0:
+			arr = store.Foods
+	case 1:
+			arr = store.Potions
+	case 2:
+			arr = store.Scripts
+	case 3:
+			arr = store.Weapons
+	}
+
+
+	return arr
+}
+
+func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 	index := 0
+	groupIndex := 0
 	exit := false
 
 	for !exit {
-		d.PrintInventory(store, index)
+		// d.locker.Lock()
+		d.winMap.Clear()
+
+		group := d.reflectTitleGroupInventory(store, groupIndex)
+		
+		d.PrintInventory(group, index)
 		select {
 		case <-d.GetExitChannel():
 			return
@@ -250,19 +291,32 @@ func (d *Drawer) NavigateInventory(store []domain.IItem) {
 			switch <-d.GetKeysChannel() {
 			case goncurses.KEY_DOWN:
 				index++
-				if index >= len(store) {
+				if index >= len(group) {
 					index = 0
 				}
 			case goncurses.KEY_UP:
 				index--
 				if index < 0 {
-					index = len(store) - 1
+					index = len(group) - 1
+				}
+
+			case goncurses.KEY_LEFT:
+				groupIndex--
+				if groupIndex < 0 {
+					groupIndex = 3
+				}
+			case goncurses.KEY_RIGHT:
+				groupIndex++
+				if groupIndex >= 4 {
+					groupIndex = 0
 				}
 
 			case ' ':
 				exit = true
 			}
 		}
+
+		// d.locker.Unlock()
 	}
 	d.DrawMessage("")
 }

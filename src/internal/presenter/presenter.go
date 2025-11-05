@@ -19,7 +19,7 @@ type Drawer interface {
 	DrawMap(GM domain.GameMap)
 	DrawStats(GS domain.GameStats)
 	DrawMessage(msg string)
-	NavigateInventory(store []domain.IItem)
+	NavigateInventory(store *domain.Backpack)
 	WaitForSpace()
 	Close()
 }
