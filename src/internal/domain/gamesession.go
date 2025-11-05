@@ -8,13 +8,9 @@ import (
 type GameSession struct {
 	Level   Level
 	Player  Character
-	drawer  Drawer
+	drawer  Drawer `json:"-"`
 	LastMap GameMap
-	mu      sync.RWMutex
-}
-
-func (gs *GameSession) GetGameSession() *GameSession {
-	return &GameSession{}
+	mu      sync.RWMutex `json:"-"`
 }
 
 var gs *GameSession

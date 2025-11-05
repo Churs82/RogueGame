@@ -20,11 +20,6 @@ func SaveGameSession(filename string) error {
 	}
 
 	return os.WriteFile(filename, data, 0644)
-	// In a real implementation:
-	// - Call domain.GetGameSession() to get current session
-	// - Extract necessary data using exported methods
-	// - Marshal to JSON
-	// - Write to file
 }
 
 // LoadGameSession loads a game session from a JSON file
@@ -35,11 +30,11 @@ func SaveGameSession(filename string) error {
 // 2. Unmarshal to GameSaveData structure
 // 3. Reconstruct game state using domain methods
 func LoadGameSession(filename string) error {
-	// In a real implementation:
-	// - Read file content
-	// - Unmarshal JSON to GameSaveData
-	// - Use the data to restore game state
-	// - Initialize new game session with restored data
+	data, err := os.ReadFile("saveGame.json")
+
+	if err != nil {
+		return err
+	}
 
 	return nil
 }

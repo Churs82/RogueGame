@@ -1,8 +1,9 @@
 package presenter
 
 import (
-	gc "github.com/rthornton128/goncurses"
 	"rogue/internal/datalayer"
+
+	gc "github.com/rthornton128/goncurses"
 )
 
 func messageStrokes(key gc.Key, cancel func()) bool {
@@ -48,11 +49,13 @@ func moveStrokes(key gc.Key, cancel func(), drawer *Drawer) bool {
 	case 'i', 'I':
 		openInventory(drawer)
 
-	case 'f':
+	case 'z':
 		err := datalayer.SaveGameSession("saveGame.json")
 		if err != nil {
 			return false
 		}
+
+	case 'x':
 
 	case 'q':
 		cancel()
