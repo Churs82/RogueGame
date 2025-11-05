@@ -228,7 +228,7 @@ func (d *Drawer) PrintInventory(store []domain.IItem, selected int) {
 			win.AttrOn(goncurses.ColorPair(1))
 		}
 
-		win.MovePrint((id*2)+3, 10, item.GetName())
+		win.MovePrint((id * 2) + 3, 10, item.GetName())
 
 		if id == selected {
 			win.AttrOff(goncurses.ColorPair(1))

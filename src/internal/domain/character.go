@@ -62,6 +62,14 @@ func (c *Character) Move(dx, dy int) bool {
 		GenerateNextLvl()
 		return false
 	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
+		if cellValue/data.ObjectTypeMask == data.Item{
+			item := findItem(newX, newY)
+			if item != nil {
+				fmt.Println(item)
+			}
+			c.Location = coor
+		}
+
 		c.Location = coor
 		return true
 	} else {

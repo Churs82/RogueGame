@@ -50,6 +50,17 @@ var Pixels = map[int]gc.Char{
 	Ogre:           'O', // огр
 	Snake:          'S', // змей
 	InvisibleGhost: 0,   // невидимый призрак
+
+
+	Gold: '$',
+	Food: '*',
+	HealthPotion: '%',
+	StrengthPotion: '%',
+	DexterityPotion: '%',
+	HealthScript: '^',
+	StrengthScript: '^',
+	DexterityScript: '^',
+	Weapon: '!',
 }
 
 var PixelsColors = map[int]int16{
@@ -75,6 +86,16 @@ var PixelsColors = map[int]int16{
 	Ogre:           5, // огр
 	Snake:          1, // змей
 	// InvisibleGhost: -1,   // невидимый призрак
+
+	Gold: 7,
+	Food: 7,
+	HealthPotion: 7,
+	StrengthPotion: 7,
+	DexterityPotion: 7,
+	HealthScript: 7,
+	StrengthScript: 7,
+	DexterityScript: 7,
+	Weapon: 7,
 }
 
 const (

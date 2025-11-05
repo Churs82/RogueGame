@@ -89,6 +89,7 @@ func generateRooms(level *Level) {
 					gs.Level.exit.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
 				}
 				level.Enemies = generateEnemy(*room, level.Enemies)
+				level.Items = generateItems(*room, level.Items)
 			}
 			level.Rooms = append(level.Rooms, *room)
 			curRoom++
