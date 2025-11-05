@@ -22,8 +22,8 @@ func MessageWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 
 func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	height, widht := stdscr.MaxYX()
-	if height < data.MainWindowHeight+6 || widht < data.MainWindowWidth {
-		gc.ResizeTerm(data.MainWindowHeight+6, data.MainWindowWidth)
+	if height < data.MainWindowHeight+4 || widht < data.MainWindowWidth {
+		gc.ResizeTerm(data.MainWindowHeight+4, data.MainWindowWidth)
 		height, widht = stdscr.MaxYX()
 		//return nil, fmt.Errorf("ошибка в размерах экрана. Увеличьте размер консоли c %dx%d на %dx%d", height, widht, data.MainWindowHeight, data.MainWindowWidth)
 	}
@@ -31,7 +31,7 @@ func MainWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	win, err := gc.NewWindow(
 		data.MainWindowHeight,
 		data.MainWindowWidth,
-		(height-data.MainWindowHeight)/2+3,
+		(height-data.MainWindowHeight)/2+2,
 		(widht-data.MainWindowWidth)/2,
 	)
 
@@ -50,7 +50,7 @@ func StatsWindowInit(stdscr *gc.Window) (*gc.Window, error) {
 	win, err := gc.NewWindow(
 		3,
 		data.MainWindowWidth,
-		(heightScr-data.MainWindowHeight)/2+data.MainWindowHeight+3,
+		(heightScr-data.MainWindowHeight)/2+data.MainWindowHeight+1,
 		(widhtScr-data.MainWindowWidth)/2,
 	)
 
