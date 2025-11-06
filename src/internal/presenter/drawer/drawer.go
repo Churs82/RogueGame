@@ -6,6 +6,8 @@ import (
 	"rogue/internal/presenter/keystrokes"
 	"sync"
 
+	"strings"
+
 	"github.com/rthornton128/goncurses"
 )
 
@@ -217,6 +219,33 @@ func (d *Drawer) statsPrintTitle() {
 
 }
 
+
+// ИНВЕНТАРЬ
+
+func (d *Drawer) printWrappedText(x, y int, text string, width int) {
+	words := strings.Fields(text)
+
+	var numLetter int
+	var strNum int
+	var numWord int
+	for _, word := range words {
+		d.winMap.MovePrint(y + strNum, x + numLetter, word)
+
+		numLetter += len([]rune(word)) + 1
+		numWord++
+
+		if numWord >= width - 1 {
+			numLetter = 0
+			numWord = 0
+			strNum++
+		}
+	}
+
+	for id := range 17 {
+		d.winMap.MovePrint(id + 3, 51, "|")
+	}
+}
+
 func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
@@ -225,13 +254,15 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	for id, item := range store {
 
 		if id == selected {
-			win.AttrOn(goncurses.ColorPair(1))
+			win.AttrOn(goncurses.ColorPair(6))
+			d.printWrappedText(53, 3, item.Description, 5)
+			// win.MovePrint(5, 50, item.Description)
 		}
 
 		win.MovePrint((id * 2) + 3, 10, item.GetName())
 
 		if id == selected {
-			win.AttrOff(goncurses.ColorPair(1))
+			win.AttrOff(goncurses.ColorPair(6))
 		}
 	}
 	win.Refresh()
@@ -255,8 +286,6 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 		}
 	}
 
-	d.winMap.MovePrint(10, 10, "Hello world")
-
 	switch indexGroup {
 	case 0:
 			arr = store.Foods
@@ -268,7 +297,6 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 			arr = store.Weapons
 	}
 
-
 	return arr
 }
 
@@ -278,10 +306,10 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 	exit := false
 
 	for !exit {
-		// d.locker.Lock()
 		d.winMap.Clear()
 
 		group := d.reflectTitleGroupInventory(store, groupIndex)
+		d.winMap.MovePrint(data.MainWindowHeight - 2, 49, len(group), " / 9")
 		
 		d.PrintInventory(group, index)
 		select {
@@ -305,18 +333,18 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 				if groupIndex < 0 {
 					groupIndex = 3
 				}
+				index = 0
 			case goncurses.KEY_RIGHT:
 				groupIndex++
 				if groupIndex >= 4 {
 					groupIndex = 0
 				}
-
+				index = 0
 			case ' ':
 				exit = true
 			}
 		}
 
-		// d.locker.Unlock()
 	}
 	d.DrawMessage("")
 }

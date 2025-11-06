@@ -8,6 +8,8 @@ type Item struct {
 	Entity
 	Type    int
 	SubType int
+	Name    string
+	Description string
 
 	HealthBonus    uint //+HP временно (еда)
 	MaxHealthBonus uint // увеличивает MaxHealth
@@ -24,8 +26,48 @@ func (i *Item) GetType() int {
 	return i.SubType
 }
 
-func (i *Item) CatPickUpItem() bool {
-	return false
+// проверка на вместимость в рюкзак
+func (i *Item) catPickUpItem(arr []Item) bool {
+	return len(arr) < 9
+}
+
+// находит тип предмета и проверяет, может ли он взять предмет
+func (i *Item) findTypeItem(c *Character) (*[]Item, bool) {
+	switch i.SubType{
+	case 130:
+		return nil, true
+	case 131:
+		return &c.Backpack.Foods, i.catPickUpItem(c.Backpack.Foods)
+	case 132, 133, 134:
+		return &c.Backpack.Potions, i.catPickUpItem(c.Backpack.Potions)
+	case 135, 136, 137:
+		return &c.Backpack.Scripts, i.catPickUpItem(c.Backpack.Scripts)
+	case 138:
+		return &c.Backpack.Weapons, i.catPickUpItem(c.Backpack.Weapons)
+	default:
+		return nil, false
+	}
+}
+
+func (i *Item) deleteItem(c *Character) {
+	newItems := make([]Item, 0, len(gs.Level.Items))
+	for _, item := range gs.Level.Items {
+		if item != *i {
+			newItems = append(newItems, item)
+		}
+	}
+	gs.Level.Items = newItems
+}
+
+func (i *Item) PickUpItem(c *Character) {
+	groupItems, okGroupItems := i.findTypeItem(c)
+	if !okGroupItems {
+		return
+	}
+
+
+	*groupItems = append(*groupItems, *i)
+	i.deleteItem(c)
 }
 
 
@@ -37,6 +79,7 @@ type Gold struct {
 func NewGold(amount uint, location Coord) *Item {
 	return &Item{
 		Entity:  Entity{eType: data.Gold, Location: location,},
+		Name:    "gold",
 		Type:    data.Item,
 		SubType: data.Gold,
 		Value:   amount,
@@ -47,6 +90,8 @@ func NewGold(amount uint, location Coord) *Item {
 func NewFood(health uint, location Coord) *Item {
 	return &Item{
 		Entity:      Entity{eType: data.Food, Location: location,},
+		Name:    "food",
+		Description: data.FoodText[randInt(0, len(data.FoodText) - 1)],
 		Type:        data.Item,
 		SubType:     data.Food,
 		HealthBonus: health,
@@ -57,6 +102,8 @@ func NewFood(health uint, location Coord) *Item {
 func NewHealthPotion(maxHealthBonus uint, location Coord) *Item {
 	return &Item{
 		Entity:         Entity{eType: data.HealthPotion, Location: location,},
+		Name:    "Health Potion",
+		Description: data.HealthPotionText[randInt(0, len(data.HealthPotionText) - 1)],
 		Type:           data.Item,
 		SubType:        data.HealthPotion,
 		MaxHealthBonus: maxHealthBonus,
@@ -67,6 +114,8 @@ func NewHealthPotion(maxHealthBonus uint, location Coord) *Item {
 func NewStrengthPotion(strengthBonus uint, location Coord) *Item {
 	return &Item{
 		Entity:        Entity{eType: data.StrengthPotion, Location: location,},
+		Name:    "Strength Potion",
+		Description: data.StrengthPotionText[randInt(0, len(data.StrengthPotionText) - 1)],
 		Type:          data.Item,
 		SubType:       data.StrengthPotion,
 		StrengthBonus: strengthBonus,
@@ -77,6 +126,8 @@ func NewStrengthPotion(strengthBonus uint, location Coord) *Item {
 func NewDexterityPotion(dexterityBonus uint, location Coord) *Item {
 	return &Item{
 		Entity:         Entity{eType: data.DexterityPotion, Location: location,},
+		Name:    "Dexterity Potion",
+		Description: data.DexterityPotionText[randInt(0, len(data.DexterityPotionText) - 1)],
 		Type:           data.Item,
 		SubType:        data.DexterityPotion,
 		DexterityBonus: dexterityBonus,
@@ -87,6 +138,8 @@ func NewDexterityPotion(dexterityBonus uint, location Coord) *Item {
 func NewHealthScript(maxHealthBonus uint, location Coord) *Item {
 	return &Item{
 		Entity:         Entity{eType: data.HealthScript, Location: location,},
+		Name:    "Health Script",
+		Description: data.HealthScriptText[randInt(0, len(data.HealthScriptText) - 1)],
 		Type:           data.Item,
 		SubType:        data.HealthScript,
 		MaxHealthBonus: maxHealthBonus,
@@ -97,6 +150,8 @@ func NewHealthScript(maxHealthBonus uint, location Coord) *Item {
 func NewStrengthScript(strengthBonus uint, location Coord) *Item {
 	return &Item{
 		Entity:        Entity{eType: data.StrengthScript, Location: location,},
+		Name:    "Strength Script",
+		Description: data.StrengthScriptText[randInt(0, len(data.StrengthScriptText) - 1)],
 		Type:          data.Item,
 		SubType:       data.StrengthScript,
 		StrengthBonus: strengthBonus,
@@ -107,6 +162,8 @@ func NewStrengthScript(strengthBonus uint, location Coord) *Item {
 func NewDexterityScript(dexterityBonus uint, location Coord) *Item { //
 	return &Item{
 		Entity:         Entity{eType: data.DexterityScript, Location: location,},
+		Name:    "Dexterity Script",
+		Description: data.DexterityScriptText[randInt(0, len(data.DexterityScriptText) - 1)],
 		Type:           data.Item,
 		SubType:        data.DexterityScript,
 		DexterityBonus: dexterityBonus,
@@ -117,6 +174,8 @@ func NewDexterityScript(dexterityBonus uint, location Coord) *Item { //
 func NewWeapon(strengthBonus uint, value uint, location Coord) *Item {
 	return &Item{
 		Entity:        Entity{eType: data.Weapon, Location: location,},
+		Name:    "Weapon",
+		Description: data.WeaponText[randInt(0, len(data.WeaponText) - 1)],
 		Type:          data.Item,
 		SubType:       data.Weapon,
 		StrengthBonus: strengthBonus,
