@@ -168,19 +168,20 @@ func (d *Drawer) getKey() goncurses.Key {
 
 func (d *Drawer) printMap(GM domain.GameMap) {
 	d.winMap.Erase()
-	d.winMap.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+	d.winMap.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+
 	var indexChar int
 	d.winMap.AttrOn(goncurses.A_BOLD)
 	for y, a := range GM {
 		for x, v := range a {
-			indexChar = v/data.ObjectSubTypeMask
+			indexChar = v / data.ObjectSubTypeMask
 			if data.Pixels[indexChar] != 0 {
-				if c, ok :=data.PixelsColors[indexChar]; ok {
-					d.winMap.AttrOn(goncurses.ColorPair(c))
+				if c, ok := data.PixelsColors[indexChar]; ok {
+					d.winMap.AttrOn(goncurses.ColorPair(c) + goncurses.A_BOLD)
 				}
 				d.winMap.MoveAddChar(y+2, x+1, data.Pixels[indexChar])
-				if c, ok :=data.PixelsColors[indexChar]; ok {
-					d.winMap.AttrOff(goncurses.ColorPair(c))
+				if c, ok := data.PixelsColors[indexChar]; ok {
+					d.winMap.AttrOff(goncurses.ColorPair(c) + goncurses.A_BOLD)
 				}
 			}
 		}
@@ -192,7 +193,7 @@ func (d *Drawer) printMap(GM domain.GameMap) {
 func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Erase()
 	d.statsPrintTitle()
-	d.winStats.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+	d.winStats.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LLCORNER, goncurses.ACS_LRCORNER)
 	d.winStats.MovePrintf(1, 8, "%d", GS.Level)
 	d.winStats.MovePrintf(1, 18, "%d(%d)", GS.Hits, GS.HitsMax)
 	d.winStats.MovePrintf(1, 32, "%d", GS.Str)
@@ -204,7 +205,7 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 
 func (d *Drawer) printMessage(msg string) {
 	d.winMessage.Erase()
-	d.winMessage.Box(goncurses.ACS_VLINE, goncurses.ACS_HLINE)
+	d.winMessage.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_ULCORNER, goncurses.ACS_URCORNER, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
 	d.winMessage.MovePrint(1, 1, msg)
 	d.winMessage.Refresh()
 }
