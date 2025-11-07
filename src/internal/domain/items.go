@@ -70,6 +70,68 @@ func (i *Item) PickUpItem(c *Character) {
 	i.deleteItem(c)
 }
 
+// func (l *Level) DropItem(groupItem *[]Item, i *Item) {
+// 	newItems := make([]Item, 0, len(*groupItem))
+
+// 	for _, item := range *groupItem {
+// 		if item != *i {
+// 			newItems = append(newItems, item)
+// 		}
+// 	}
+
+// 	groupItem = &newItems
+
+// 	l.Items = append(l.Items, *i)
+// }
+
+func DropItem(groupItem *[]Item, i *Item) {
+	newItems := make([]Item, 0, len(*groupItem))
+
+	for _, item := range *groupItem {
+		if item != *i {
+			newItems = append(newItems, item)
+		}
+	}
+
+	*groupItem = newItems
+
+	coorPlayer := gs.player.Entity.GetPosition()
+	y := coorPlayer.Y - 1
+	x := coorPlayer.X - 1
+
+	for id_y := y; id_y <= y + 2; id_y++ {
+		for id_x := x; id_x <= x + 2; id_x++ {
+			if gs.lastMap[id_y][id_x]/data.ObjectTypeMask == data.FreeSpace {
+				i.Entity.Location.X = id_x
+				i.Entity.Location.Y = id_y
+
+				gs.Level.Items = append(gs.Level.Items, *i)
+				return
+			}
+		}
+	}
+	// if gs.lastMap[coorPlayer.Y ][coorPlayer.X + 1]/data.ObjectTypeMask == data.FreeSpace {
+	// 	// fmt.Println(gs.lastMap[coorPlayer.Y ][coorPlayer.X + 1])
+	// 	i.Entity.Location.X = coorPlayer.X + 1
+	// 	i.Entity.Location.Y = coorPlayer.Y
+
+	// 	gs.Level.Items = append(gs.Level.Items, *i)
+	// }
+
+}
+
+
+// func (l *Level) DeleteEnemies_1(dead IEnemy) {
+// 	newEnemies := make([]IEnemy, 0, len(gs.Level.Enemies))
+// 	for _, enemy := range gs.Level.Enemies {
+// 		if enemy != dead {
+// 			newEnemies = append(newEnemies, enemy)
+// 		}
+// 	}
+// 	gs.Level.Enemies = newEnemies
+// 	gs.lastMap[dead.GetPosition().Y][dead.GetPosition().X] = data.FreeSpace * data.ObjectTypeMask
+// }
+
 
 type Gold struct {
 	Item

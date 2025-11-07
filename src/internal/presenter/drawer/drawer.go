@@ -266,14 +266,16 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 			win.AttrOff(goncurses.ColorPair(6))
 		}
 	}
+
+	d.winMap.MovePrint(data.MainWindowHeight - 2, 49, len(store), " / 9")
 	win.Refresh()
 }
 
-func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) ([]domain.Item) {
+func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) (*[]domain.Item) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 
-	var arr []domain.Item
+	var arr *[]domain.Item
 	
 	for i := 0; i < 4; i++ {
 		if i == indexGroup {
@@ -289,13 +291,13 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 
 	switch indexGroup {
 	case 0:
-			arr = store.Foods
+			arr = &store.Foods
 	case 1:
-			arr = store.Potions
+			arr = &store.Potions
 	case 2:
-			arr = store.Scripts
+			arr = &store.Scripts
 	case 3:
-			arr = store.Weapons
+			arr = &store.Weapons
 	}
 
 	return arr
@@ -310,9 +312,10 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 		d.winMap.Clear()
 
 		group := d.reflectTitleGroupInventory(store, groupIndex)
-		d.winMap.MovePrint(data.MainWindowHeight - 2, 49, len(group), " / 9")
 		
-		d.PrintInventory(group, index)
+		
+		d.PrintInventory(*group, index)
+
 		select {
 		case <-d.GetExitChannel():
 			return
@@ -320,13 +323,13 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 			switch <-d.GetKeysChannel() {
 			case goncurses.KEY_DOWN:
 				index++
-				if index >= len(group) {
+				if index >= len(*group) {
 					index = 0
 				}
 			case goncurses.KEY_UP:
 				index--
 				if index < 0 {
-					index = len(group) - 1
+					index = len(*group) - 1
 				}
 
 			case goncurses.KEY_LEFT:
@@ -341,6 +344,9 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 					groupIndex = 0
 				}
 				index = 0
+
+			case 'b':
+				domain.DropItem(group, &(*group)[index])
 			case ' ':
 				exit = true
 			}
