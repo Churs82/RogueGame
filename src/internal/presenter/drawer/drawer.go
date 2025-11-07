@@ -303,6 +303,17 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 	return arr
 }
 
+func (d *Drawer) printDropOk(ok bool) {
+	d.locker.Lock()
+	defer d.locker.Unlock()
+
+	if ok {
+		d.printMessage("Successfully threw the item")
+		} else {
+		d.printMessage("I can't throw away the item, there's not enough space")
+	}
+}
+
 func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 	index := 0
 	groupIndex := 0
@@ -346,7 +357,9 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 				index = 0
 
 			case 'b':
-				domain.DropItem(group, &(*group)[index])
+				if(len(*group) != 0) {
+					d.printDropOk(domain.DropItem(group, &(*group)[index]))
+				}
 			case ' ':
 				exit = true
 			}
