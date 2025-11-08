@@ -9,8 +9,8 @@ type Level struct {
 	Connections []Corridor
 	Enemies     []IEnemy `json:"-"`
 	Items       []Item
-	exit        Entity
-	index       uint
+	Exit        Entity
+	Index       uint
 }
 
 func newLevel() *Level {
@@ -85,8 +85,8 @@ func generateRooms(level *Level) {
 				gs.Player.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
 			} else {
 				if curRoom == exitRoom {
-					gs.Level.exit.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
-					gs.Level.exit.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
+					gs.Level.Exit.Location.X = randInt(room.TopLeft.X, room.BottomRight.X)
+					gs.Level.Exit.Location.Y = randInt(room.TopLeft.Y, room.BottomRight.Y)
 				}
 				level.Enemies = generateEnemy(*room, level.Enemies)
 			}

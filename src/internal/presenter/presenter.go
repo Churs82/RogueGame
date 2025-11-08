@@ -3,6 +3,7 @@ package presenter
 import (
 	"context"
 	"fmt"
+	"rogue/internal/datalayer"
 	"rogue/internal/domain"
 	"rogue/internal/presenter/goncursesinit"
 	"sync"
@@ -32,7 +33,8 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	}
 
 	drawer := NewDrawer(winMain, winStats, winMsg)
-	domain.Init(drawer)
+	saver := &datalayer.JSONSaver{}
+	domain.Init(drawer, saver)
 	drawer.Run(wg)
 
 	gameLoop(ctx, drawer)

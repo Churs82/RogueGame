@@ -34,7 +34,7 @@ func newCharacter() *Character {
 }
 
 func (c *Character) GetLevel() uint {
-	return gs.Level.index
+	return gs.Level.Index
 }
 
 func (c *Character) Move(dx, dy int) bool {

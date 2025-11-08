@@ -8,18 +8,23 @@ import (
 type GameSession struct {
 	Level   Level
 	Player  Character
-	drawer  Drawer `json:"-"`
+	drawer  Drawer
 	LastMap GameMap
-	mu      sync.RWMutex `json:"-"`
+	mu      sync.RWMutex
+	saver   Saver
 }
 
 var gs *GameSession
 var numberLvl = conterLvl()
 
-func Init(drawer Drawer) {
-	gs = NewGameSession(drawer)
+type Saver interface {
+	SaveGame() error
+}
+
+func Init(drawer Drawer, saver Saver) {
+	gs = NewGameSession(drawer, saver)
 	gs.GenerateLevel()
-	gs.Level.index = numberLvl()
+	gs.Level.Index = numberLvl()
 }
 
 func conterLvl() func() uint {
@@ -33,18 +38,19 @@ func conterLvl() func() uint {
 func GenerateNextLvl() {
 	gs.Level = *newLevel()
 	gs.GenerateLevel()
-	gs.Level.index = numberLvl()
+	gs.Level.Index = numberLvl()
 }
 
 func End() {
 }
 
-func NewGameSession(drawer Drawer) *GameSession {
+func NewGameSession(drawer Drawer, save Saver) *GameSession {
 	return &GameSession{
 		Player: *newCharacter(),
 		Level:  *newLevel(),
 		drawer: drawer,
 		mu:     sync.RWMutex{},
+		saver:  save,
 	}
 }
 
@@ -139,7 +145,7 @@ func (gs *GameSession) makeMap() GameMap {
 	}
 
 	gamemap[gs.Player.Location.Y][gs.Player.Location.X] = data.Player * data.ObjectSubTypeMask
-	gamemap[gs.Level.exit.Location.Y][gs.Level.exit.Location.X] = data.Exit * data.ObjectSubTypeMask
+	gamemap[gs.Level.Exit.Location.Y][gs.Level.Exit.Location.X] = data.Exit * data.ObjectSubTypeMask
 
 	return gamemap
 }
@@ -162,6 +168,7 @@ func RefreshStats() {
 
 func PlayerMove(dx, dy int) {
 	if !gs.Player.Sleep && gs.Player.Move(dx, dy) {
+		gs.saver.SaveGame()
 		//RefreshMap()
 		//RefreshStats()
 		EnemiesMove()
