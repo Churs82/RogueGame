@@ -44,12 +44,23 @@ var Pixels = map[int]gc.Char{
 	Player:   '@',            // игрок
 	Exit:     'E',
 
-	Zombie:         'Z', // зомби
-	Vampire:        'V', // вампир
-	Ghost:          'G', // призрак
+	Zombie:         'z', // зомби
+	Vampire:        'v', // вампир
+	Ghost:          'g', // призрак
 	Ogre:           'O', // огр
-	Snake:          'S', // змей
+	Snake:          's', // змей
 	InvisibleGhost: 0,   // невидимый призрак
+
+
+	Gold: '$',
+	Food: '*',
+	HealthPotion: '%',
+	StrengthPotion: '%',
+	DexterityPotion: '%',
+	HealthScript: '^',
+	StrengthScript: '^',
+	DexterityScript: '^',
+	Weapon: '!',
 }
 
 var PixelsColors = map[int]int16{
@@ -58,23 +69,33 @@ var PixelsColors = map[int]int16{
 	UrCorner: 11, // верхний правый угол
 	BlCorner: 11, // нижний левый угол
 	BrCorner: 11, // нижний правый угол
-	Vline:    11,    // вертикальная стенка
-	Hline:    11,    // горизонтальная стенка
-	Door:     11,     // проход
+	Vline:    11, // вертикальная стенка
+	Hline:    11, // горизонтальная стенка
+	Door:     11, // проход
 
 	// EmptyRoom: -1, // комната
 
 	// Corridor: 11, // коридор
 
-	Player:   6,            // игрок
-	Exit:     3,
+	Player: 6, // игрок
+	Exit:   3,
 
-	Zombie:         3, // зомби
-	Vampire:        2, // вампир
-	Ghost:          1, // призрак
-	Ogre:           5, // огр
-	Snake:          1, // змей
+	Zombie:  3, // зомби
+	Vampire: 2, // вампир
+	Ghost:   1, // призрак
+	Ogre:    5, // огр
+	Snake:   1, // змей
 	// InvisibleGhost: -1,   // невидимый призрак
+
+	Gold: 7,
+	Food: 7,
+	HealthPotion: 7,
+	StrengthPotion: 7,
+	DexterityPotion: 7,
+	HealthScript: 7,
+	StrengthScript: 7,
+	DexterityScript: 7,
+	Weapon: 7,
 }
 
 const (
@@ -137,3 +158,11 @@ const (
 
 	Exit = 140
 )
+
+
+var NameTitleInventory = []string {
+	"Foods",
+	"Potions",
+	"Scripts",
+	"Weapons",
+}

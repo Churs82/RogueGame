@@ -13,8 +13,8 @@ type Character struct {
 	Strength      uint
 	CurrentWeapon Weapon
 	Gold          uint
-	Armor         uint
 	Sleep         bool
+	Backpack      Backpack
 }
 
 func findEnemy(x, y int) IEnemy {
@@ -30,6 +30,12 @@ func newCharacter() *Character {
 		Strength:      data.StartStrength,
 		CurrentWeapon: Weapon{},
 		Sleep:         false,
+		Backpack: Backpack{
+			Foods: make([]Item, 0, 9),
+			Potions: make([]Item, 0, 9),
+			Scripts: make([]Item, 0, 9),
+			Weapons: make([]Item, 0, 9),
+		},
 	}
 }
 
@@ -60,8 +66,22 @@ func (c *Character) Move(dx, dy int) bool {
 		return true
 	} else if cellValue/data.ObjectSubTypeMask == data.Exit {
 		GenerateNextLvl()
-		return true
+		return false
 	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
+		if cellValue/data.ObjectTypeMask == data.Item{
+			item := findItem(newX, newY)
+
+			if item != nil {
+				item.PickUpItem(c)
+
+				// c.Backpack.Foods = append(c.Backpack.Foods, *item)
+				// c.Backpack.Potions = append(c.Backpack.Potions, *item)
+				fmt.Println(c.Backpack.Potions)
+			}
+
+			c.Location = coor
+		}
+
 		c.Location = coor
 		return true
 	} else {
@@ -83,6 +103,7 @@ func (c *Character) attack(e *Enemy) {
 		e.Health -= damage
 	}
 	gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.Name, damage, e.GetHealth()))
+	gs.drawer.WaitForSpace()
 }
 
 func (c *Character) GetLocation() Coord {

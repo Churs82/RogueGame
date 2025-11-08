@@ -1,0 +1,14 @@
+package domain
+
+// "rogue/internal/data"
+
+type IItem interface {
+	GetName() string
+}
+
+func OpenInventory() {
+	gs.drawer.DrawMessage("Player's backpack. Press Space to return.")
+
+	gs.drawer.NavigateInventory(&gs.player.Backpack)
+	RefreshMap()
+}

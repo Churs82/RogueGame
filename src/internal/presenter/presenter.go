@@ -3,11 +3,27 @@ package presenter
 import (
 	"context"
 	"fmt"
-	"rogue/internal/datalayer"
 	"rogue/internal/domain"
+	"rogue/internal/presenter/drawer"
 	"rogue/internal/presenter/goncursesinit"
+	"rogue/internal/presenter/keystrokes"
 	"sync"
+	"rogue/internal/datalayer"
+
+	"github.com/rthornton128/goncurses"
 )
+
+type Drawer interface {
+	Run(wg *sync.WaitGroup)
+	GetKeysChannel() chan goncurses.Key
+	GetExitChannel() chan struct{}
+	DrawMap(GM domain.GameMap)
+	DrawStats(GS domain.GameStats)
+	DrawMessage(msg string)
+	NavigateInventory(store *domain.Backpack)
+	WaitForSpace()
+	Close()
+}
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {
 	stdscr := goncursesinit.Init()
@@ -32,8 +48,8 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 		return
 	}
 
-	drawer := NewDrawer(winMain, winStats, winMsg)
-	saver := &datalayer.JSONSaver{}
+	drawer := drawer.NewDrawer(winMain, winStats, winMsg)
+		saver := &datalayer.JSONSaver{}
 	domain.Init(drawer, saver)
 	drawer.Run(wg)
 
@@ -50,7 +66,7 @@ func End() {
 	goncursesinit.End()
 }
 
-func gameLoop(ctx context.Context, drawer *Drawer) {
+func gameLoop(ctx context.Context, drawer Drawer) {
 	domain.RefreshMap()
 	domain.RefreshStats()
 	drawer.DrawMessage("Welcome to Rogue! ")
@@ -60,10 +76,10 @@ func gameLoop(ctx context.Context, drawer *Drawer) {
 		case <-ctx.Done():
 			drawer.Close()
 			return
-		case <-drawer.exitChannel:
+		case <-drawer.GetExitChannel():
 			return
 		case key := <-drawer.GetKeysChannel():
-			moveStrokes(key, drawer.Close, drawer)
+			keystrokes.MoveStrokes(key, drawer.Close)
 		}
 	}
 }

@@ -59,13 +59,15 @@ func (e *Enemy) commonMove() {
 
 func (e *Enemy) commonAttack() {
 
-	if gs.Player.Health <= e.Strength-gs.Player.Armor {
+	if gs.Player.Health <= e.Strength {
 		//ToDo GameOver
 		gs.drawer.DrawMessage("You are dead")
+		gs.drawer.WaitForSpace()
 		gs.drawer.Close()
 	} else {
-		gs.Player.Health -= e.Strength - gs.Player.Armor
-		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength-gs.Player.Armor))
+		gs.Player.Health -= e.Strength
+		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength))
+		gs.drawer.WaitForSpace()
 	}
 	// debugLog(strconv.FormatUint(uint64(gs.Player.GetHealth()), 10))
 }
@@ -139,6 +141,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 			enemy.attack()
 		} else {
 			gs.drawer.DrawMessage(fmt.Sprintf("%s attacked you but missed", e.GetName()))
+			gs.drawer.WaitForSpace()
 		}
 		return
 	}
@@ -231,7 +234,7 @@ func (v *Vampire) move() {
 }
 
 func (v *Vampire) attack() {
-	gs.Player.MaxHealth -= v.Strength - gs.Player.Armor
+	gs.Player.MaxHealth -= v.Strength
 	v.commonAttack()
 
 }

@@ -16,6 +16,7 @@ type Entity struct {
 	Location     Coord
 	priviousCoor Coord
 	eType        int
+	Name         string
 }
 
 func (e *Entity) GetType() int {
@@ -42,13 +43,16 @@ type Corridor struct {
 	Area []Coord
 }
 
-type Item struct {
-	Entity
-	Value uint
-}
+// type Item struct {
+// 	Entity
+// 	Value uint
+// }
 
 type Backpack struct {
-	Items []Item
+	Foods []Item
+	Potions []Item
+	Scripts []Item
+	Weapons []Item
 }
 
 type GameMap [data.GameHeight][data.GameWidth]int

@@ -94,6 +94,7 @@ func checkDirectly(gm GameMap, pos1 Coord, pos2 Coord, needToMove bool, d uint) 
 	d++
 	if d > 1000 {
 		gs.drawer.DrawMessage(fmt.Sprintf("Path too long for you pos1 :%d/%d pos2:%d/%d", pos1.X, pos1.Y, pos2.X, pos2.Y))
+		gs.drawer.WaitForSpace()
 		return false
 	}
 	if pos1 == pos2 { //вижу сам себя
