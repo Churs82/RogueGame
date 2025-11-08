@@ -9,6 +9,6 @@ type IItem interface {
 func OpenInventory() {
 	gs.drawer.DrawMessage("Player's backpack. Press Space to return.")
 
-	gs.drawer.NavigateInventory(&gs.player.Backpack)
+	gs.drawer.NavigateInventory(&gs.Player.Backpack)
 	RefreshMap()
 }
