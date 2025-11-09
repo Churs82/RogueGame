@@ -7,7 +7,7 @@ import (
 type Level struct {
 	Rooms       []Room
 	Connections []Corridor
-	Enemies     []IEnemy `json:"-"`
+	Enemies     []IEnemy
 	Items       []Item
 	Exit        Entity
 	Index       uint

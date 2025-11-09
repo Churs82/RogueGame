@@ -19,12 +19,20 @@ var numberLvl = conterLvl()
 
 type Saver interface {
 	SaveGame() error
+	LoadGame(gs *GameSession) error
 }
 
-func Init(drawer Drawer, saver Saver) {
-	gs = NewGameSession(drawer, saver)
+func Init(drawer Drawer, save Saver) {
+	gs = NewGameSession(drawer, save)
 	gs.GenerateLevel()
 	gs.Level.Index = numberLvl()
+}
+
+func InitFromJSON(drawer Drawer, save Saver) {
+	gs.saver = save
+	gs.drawer = drawer
+	gs.mu = sync.RWMutex{}
+	gs.saver.LoadGame(gs)
 }
 
 func conterLvl() func() uint {

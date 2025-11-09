@@ -48,7 +48,8 @@ func (e *Enemy) commonMove() {
 	for _, dir := range directions {
 		target := e.Location
 		target.Add(dir)
-		if _, ok := commonMoveSpecificPlace(gs.LastMap, target.X, target.Y); ok && CanMoveDirectly(gs.LastMap, e.Location, target) && checkRoomBorders(gs.LastMap[target.Y][target.X]) {
+		if _, ok := commonMoveSpecificPlace(gs.LastMap, target.X, target.Y); ok && CanMoveDirectly(gs.LastMap, e.Location, target) &&
+			checkRoomBorders(gs.LastMap[target.Y][target.X]) {
 			possibilities = append(possibilities, target)
 		}
 	}
@@ -58,7 +59,6 @@ func (e *Enemy) commonMove() {
 }
 
 func (e *Enemy) commonAttack() {
-
 	if gs.Player.Health <= e.Strength {
 		//ToDo GameOver
 		gs.drawer.DrawMessage("You are dead")

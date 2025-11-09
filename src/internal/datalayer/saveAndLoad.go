@@ -52,19 +52,47 @@ func (js *JSONSaver) SaveGame() error {
 	return os.WriteFile("saveGame.json", data, 0644)
 }
 
-// LoadGameSession loads a game session from a JSON file
-// This is a conceptual implementation showing what would be needed
-//
-// Implementation approach:
-// 1. Read JSON from file
-// 2. Unmarshal to GameSaveData structure
-// 3. Reconstruct game state using domain methods
-func LoadGameSession(filename string) error {
-	//data, err := os.ReadFile("saveGame.json")
-	//
-	//if err != nil {
-	//	return err
-	//}
+func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {
+	data, err := os.ReadFile("saveGame.json")
+	if err != nil {
+		return err
+	}
 
-	return nil
+	load := exportData{}
+	if err := json.Unmarshal(data, &load); err != nil {
+		return err
+	}
+
+	enemies := make([]domain.IEnemy, len(load.Level.Enemies))
+	for i, e := range load.Level.Enemies {
+		enemies[i] = createEnemyByType(e)
+	}
+
+	gs.LastMap = load.LastMap
+	gs.Player = load.Player
+	gs.Level.Enemies = enemies
+	gs.Level.Items = load.Level.Items
+	gs.Level.Exit = load.Level.Exit
+	gs.Level.Index = load.Level.Index
+	gs.Level.Rooms = load.Level.Rooms
+	gs.Level.Connections = load.Level.Connections
+
+	return err
+}
+
+func createEnemyByType(e *domain.Enemy) domain.IEnemy {
+	switch e.GetName() {
+	case "Snake":
+		return &domain.Snake{Enemy: *e}
+	case "Ogre":
+		return &domain.Ogre{Enemy: *e}
+	case "Ghost":
+		return &domain.Ghost{Enemy: *e}
+	case "Vampire":
+		return &domain.Vampire{Enemy: *e}
+	case "Zombie":
+		return &domain.Zombie{Enemy: *e}
+	default:
+		return nil
+	}
 }

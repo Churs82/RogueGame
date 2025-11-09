@@ -3,12 +3,12 @@ package presenter
 import (
 	"context"
 	"fmt"
+	"rogue/internal/datalayer"
 	"rogue/internal/domain"
 	"rogue/internal/presenter/drawer"
 	"rogue/internal/presenter/goncursesinit"
 	"rogue/internal/presenter/keystrokes"
 	"sync"
-	"rogue/internal/datalayer"
 
 	"github.com/rthornton128/goncurses"
 )
@@ -49,7 +49,10 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	}
 
 	drawer := drawer.NewDrawer(winMain, winStats, winMsg)
-		saver := &datalayer.JSONSaver{}
+	saver := &datalayer.JSONSaver{}
+	//ToDo, если загрузка сохранения, то эту версию:
+	//domain.InitFromJSON(drawer, saver)
+
 	domain.Init(drawer, saver)
 	drawer.Run(wg)
 
