@@ -144,15 +144,15 @@ func (gs *GameSession) makeMap() GameMap {
 		}
 	}
 
+	for i, n := range gs.Level.Items {
+		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
+	}
+
 	for i, enemy := range gs.Level.Enemies {
 		if enemy.isVisible() {
 			pos := enemy.GetPosition()
 			gamemap[pos.Y][pos.X] = enemy.GetType()*data.ObjectSubTypeMask + i
 		}
-	}
-
-	for i, n := range gs.Level.Items {
-		gamemap[n.Location.Y][n.Location.X] = n.GetType()*data.ObjectSubTypeMask + i
 	}
 
 	gamemap[gs.Player.Location.Y][gs.Player.Location.X] = data.Player * data.ObjectSubTypeMask
