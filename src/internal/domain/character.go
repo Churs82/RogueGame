@@ -15,6 +15,7 @@ type Character struct {
 	Gold          uint
 	Sleep         bool
 	Backpack      Backpack
+	Buffs         []Item
 }
 
 func findEnemy(x, y int) IEnemy {
@@ -36,6 +37,7 @@ func newCharacter() *Character {
 			Scripts: make([]Item, 0, 9),
 			Weapons: make([]Item, 0, 9),
 		},
+		Buffs: make([]Item, 0, 10),
 	}
 }
 
@@ -73,10 +75,7 @@ func (c *Character) Move(dx, dy int) bool {
 
 			if item != nil {
 				item.PickUpItem(c)
-
-				// c.Backpack.Foods = append(c.Backpack.Foods, *item)
-				// c.Backpack.Potions = append(c.Backpack.Potions, *item)
-				fmt.Println(c.Backpack.Potions)
+				fmt.Println(gs.Player.Buffs)
 			}
 
 			c.Location = coor
@@ -124,4 +123,41 @@ func (c *Character) GetDexterity() uint {
 
 func (c *Character) GetStrength() uint {
 	return c.Strength + c.CurrentWeapon.Value
+}
+
+func (c *Character) Buff(Health, MaxHealth, Dexterity, Strength uint) {
+	c.Health += Health
+	c.MaxHealth += MaxHealth
+	c.Dexterity += Dexterity
+	c.Strength  += Strength
+}
+
+func (c *Character) Debuff(Health, MaxHealth, Dexterity, Strength uint) {
+	if c.Health <= Health {
+		c.Health = 1
+	} else {
+		c.Health -= Health
+	}
+
+	if c.MaxHealth <= MaxHealth {
+		c.MaxHealth = 1
+		c.Health = 1
+	} else {
+		c.MaxHealth -= MaxHealth
+		if c.MaxHealth > c.Health {
+			c.Health = c.MaxHealth
+		}
+	}
+
+	if c.Dexterity <= Dexterity {
+		c.Dexterity = 1
+	} else {
+		c.Dexterity -= Dexterity
+	}
+
+	if c.Strength <= Strength {
+		c.Strength = 1
+	} else {
+		c.Strength  -= Strength
+	}
 }

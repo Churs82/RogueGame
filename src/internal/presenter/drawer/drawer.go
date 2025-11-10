@@ -256,7 +256,19 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 
 		if id == selected {
 			win.AttrOn(goncurses.ColorPair(6))
-			d.printWrappedText(53, 3, item.Description, 5)
+			if item.HealthBonus != 0 {
+				win.MovePrint(3, 53, "Health Bonus: ", item.HealthBonus)
+			}
+			if item.MaxHealthBonus != 0 {
+				win.MovePrint(3, 53, "Max Health Bonus: ", item.MaxHealthBonus)
+			}
+			if item.DexterityBonus != 0 {
+				win.MovePrint(3, 53, "Dexterity Bonus: ", item.DexterityBonus)
+			}
+			if item.StrengthBonus != 0 {
+				win.MovePrint(3, 53, "Strength Bonus: ", item.StrengthBonus)
+			}
+			d.printWrappedText(53, 5, item.Description, 5)
 			// win.MovePrint(5, 50, item.Description)
 		}
 
@@ -356,9 +368,14 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 				}
 				index = 0
 
-			case 'b':
+			case 'b', 'B':
 				if(len(*group) != 0) {
 					d.printDropOk(domain.DropItem(group, &(*group)[index]))
+				}
+
+			case 'u', 'U':
+				if(len(*group) != 0) {
+					(*group)[index].UseItem(group)
 				}
 			case ' ':
 				exit = true

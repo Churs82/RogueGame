@@ -16,6 +16,7 @@ type Item struct {
 	DexterityBonus uint // +ловкость
 	StrengthBonus  uint // +силу (оружие, зелья, свитки)
 	Value          uint // стоимтость золота и сокровища
+	TimeAction     uint
 }
 
 func (i *Item) GetName() string {
@@ -49,7 +50,7 @@ func (i *Item) findTypeItem(c *Character) (*[]Item, bool) {
 	}
 }
 
-func (i *Item) deleteItem(c *Character) {
+func (i *Item) deleteItem() {
 	newItems := make([]Item, 0, len(gs.Level.Items))
 	for _, item := range gs.Level.Items {
 		if item != *i {
@@ -66,22 +67,9 @@ func (i *Item) PickUpItem(c *Character) {
 	}
 
 	*groupItems = append(*groupItems, *i)
-	i.deleteItem(c)
+
+	i.deleteItem()
 }
-
-// func (l *Level) DropItem(groupItem *[]Item, i *Item) {
-// 	newItems := make([]Item, 0, len(*groupItem))
-
-// 	for _, item := range *groupItem {
-// 		if item != *i {
-// 			newItems = append(newItems, item)
-// 		}
-// 	}
-
-// 	groupItem = &newItems
-
-// 	l.Items = append(l.Items, *i)
-// }
 
 func DropItem(groupItem *[]Item, i *Item) bool {
 	coorPlayer := gs.Player.Entity.GetPosition()
@@ -106,12 +94,40 @@ func DropItem(groupItem *[]Item, i *Item) bool {
 
 				gs.Level.Items = append(gs.Level.Items, *i)
 				gs.LastMap[id_y][id_x] = (*i).SubType * data.ObjectTypeMask
+
 				return true
 			}
 		}
 	}
 
 	return false
+}
+
+func (i *Item) UseItem(groupItem *[]Item) {
+	gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
+
+	if i.SubType >= data.HealthPotion && i.SubType <= data.DexterityPotion {
+		gs.Player.Buffs = append(gs.Player.Buffs, *i)
+	}
+
+	newItems := make([]Item, 0, len(*groupItem))
+	for _, item := range *groupItem {
+		if item != *i {
+			newItems = append(newItems, item)
+		}
+	}
+
+	*groupItem = newItems
+}
+
+func ElixirTimeExpired() {
+	for i := len(gs.Player.Buffs); i >= 0; i-- {
+		gs.Player.Buffs[i].TimeAction--
+
+		if gs.Player.Buffs[i].TimeAction <= 0 {
+			gs.Player.Buffs = append(gs.Player.Buffs[:i], gs.Player.Buffs[:i+1]...)
+		}
+	}
 }
 
 type Gold struct {
@@ -150,6 +166,7 @@ func NewHealthPotion(maxHealthBonus uint, location Coord) *Item {
 		Type:           data.Item,
 		SubType:        data.HealthPotion,
 		MaxHealthBonus: maxHealthBonus,
+		TimeAction:  uint(randInt(90, 110)),
 	}
 }
 
@@ -162,6 +179,7 @@ func NewStrengthPotion(strengthBonus uint, location Coord) *Item {
 		Type:          data.Item,
 		SubType:       data.StrengthPotion,
 		StrengthBonus: strengthBonus,
+		TimeAction:  uint(randInt(90, 110)),
 	}
 }
 
@@ -174,6 +192,7 @@ func NewDexterityPotion(dexterityBonus uint, location Coord) *Item {
 		Type:           data.Item,
 		SubType:        data.DexterityPotion,
 		DexterityBonus: dexterityBonus,
+		TimeAction:  uint(randInt(90, 110)),
 	}
 }
 
