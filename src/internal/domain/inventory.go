@@ -1,7 +1,5 @@
 package domain
 
-// "rogue/internal/data"
-
 type IItem interface {
 	GetName() string
 }

@@ -162,5 +162,3 @@ var NameTitleInventory = []string{
 	"Scripts",
 	"Weapons",
 }
-
-const GetMoney = 9

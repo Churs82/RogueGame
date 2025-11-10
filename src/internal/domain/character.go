@@ -90,15 +90,10 @@ func (c *Character) Move(dx, dy int) bool {
 }
 
 func (c *Character) attack(e *Enemy) {
-	// if e.Me().eType == data.Vampire && e.Me().virginity {
-	// 	e.Me().virginity = false
-	// 	return
-	// }
-
 	damage := gs.Player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
 	if e.Health <= damage {
 		e.Health = 0
-		c.Gold += data.GetMoney + gs.Level.Index
+		c.Gold += e.Health + e.Strength + e.Dexterity
 	} else {
 		e.Health -= damage
 	}
@@ -130,7 +125,7 @@ func (c *Character) Buff(Health, MaxHealth, Dexterity, Strength uint) {
 	c.Health += Health
 	c.MaxHealth += MaxHealth
 	c.Dexterity += Dexterity
-	c.Strength  += Strength
+	c.Strength += Strength
 }
 
 func (c *Character) Debuff(Health, MaxHealth, Dexterity, Strength uint) {
@@ -159,6 +154,6 @@ func (c *Character) Debuff(Health, MaxHealth, Dexterity, Strength uint) {
 	if c.Strength <= Strength {
 		c.Strength = 1
 	} else {
-		c.Strength  -= Strength
+		c.Strength -= Strength
 	}
 }

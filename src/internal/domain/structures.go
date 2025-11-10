@@ -16,7 +16,6 @@ type Entity struct {
 	Location     Coord
 	priviousCoor Coord
 	eType        int
-	//Name         string
 }
 
 func (e *Entity) GetType() int {
