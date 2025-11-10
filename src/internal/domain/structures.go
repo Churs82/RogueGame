@@ -16,7 +16,7 @@ type Entity struct {
 	Location     Coord
 	priviousCoor Coord
 	eType        int
-	Name         string
+	//Name         string
 }
 
 func (e *Entity) GetType() int {
@@ -49,7 +49,7 @@ type Corridor struct {
 // }
 
 type Backpack struct {
-	Foods []Item
+	Foods   []Item
 	Potions []Item
 	Scripts []Item
 	Weapons []Item
