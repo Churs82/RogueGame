@@ -75,7 +75,7 @@ func (c *Character) Move(dx, dy int) bool {
 
 			if item != nil {
 				item.PickUpItem(c)
-				fmt.Println(gs.Player.Buffs)
+				// fmt.Println(gs.Player.Buffs)
 			}
 
 			c.Location = coor
