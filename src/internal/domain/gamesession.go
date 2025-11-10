@@ -15,7 +15,7 @@ type GameSession struct {
 }
 
 var gs *GameSession
-var numberLvl = conterLvl()
+var numberLvl = counterLvl()
 
 type Saver interface {
 	SaveGame() error
@@ -35,7 +35,7 @@ func InitFromJSON(drawer Drawer, save Saver) {
 	gs.saver.LoadGame(gs)
 }
 
-func conterLvl() func() uint {
+func counterLvl() func() uint {
 	var lvl uint = 0
 	return func() uint {
 		lvl++

@@ -188,7 +188,7 @@ func ConstructZombie(location Coord) *Zombie {
 			Name:      "Zombie",
 			Health:    75,
 			Dexterity: 50,
-			Strength:  8,
+			Strength:  7 + gs.Level.Index,
 			Hostility: 5,
 		},
 	}
@@ -222,7 +222,7 @@ func ConstructVampire(location Coord) *Vampire {
 			Name:      "Vampire",
 			Health:    75,
 			Dexterity: 75,
-			Strength:  8,
+			Strength:  7 + gs.Level.Index,
 			Hostility: 6,
 		},
 		virginity: true,
@@ -258,7 +258,7 @@ func ConstructGhost(location Coord) *Ghost {
 			Name:      "Ghost",
 			Health:    50,
 			Dexterity: 75,
-			Strength:  6,
+			Strength:  5 + gs.Level.Index,
 			Hostility: 4,
 		},
 		virginity: true,
@@ -324,7 +324,7 @@ func ConstructOgre(location Coord) *Ogre {
 			Name:      "Ogre",
 			Health:    100,
 			Dexterity: 50,
-			Strength:  10,
+			Strength:  9 + gs.Level.Index,
 			Hostility: 5,
 		},
 		isHit: false,
@@ -376,7 +376,7 @@ func ConstructSnake(location Coord) *Snake {
 			Name:      "Snake",
 			Health:    50,
 			Dexterity: 100,
-			Strength:  6,
+			Strength:  5 + gs.Level.Index,
 			Hostility: 6,
 		},
 		lastDir: Coord{0, 0},
@@ -414,8 +414,6 @@ func (s *Snake) isVisible() bool {
 
 // ==================  Utils  ==================
 func getCoord(room Room) Coord {
-
-	// ToDo добавить проверки на занятость клетки
 	x := randInt(room.TopLeft.X, room.BottomRight.X)
 	y := randInt(room.TopLeft.Y, room.BottomRight.Y)
 	pos := Coord{X: x, Y: y}
