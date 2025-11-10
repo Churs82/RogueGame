@@ -251,11 +251,17 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 	win := d.winMap
-	// win.Clear()
-	for id, item := range store {
 
+	if len(store) == 0 {
+		win.MovePrint(11, 50, "empty")
+	}
+
+	for id, item := range store {
 		if id == selected {
-			win.AttrOn(goncurses.ColorPair(6))
+			d.printWrappedText(53, 5, item.Description, 5)
+
+			win.AttrOn(goncurses.ColorPair(3))
+			
 			if item.HealthBonus != 0 {
 				win.MovePrint(3, 53, "Health Bonus: ", item.HealthBonus)
 			}
@@ -268,16 +274,18 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 			if item.StrengthBonus != 0 {
 				win.MovePrint(3, 53, "Strength Bonus: ", item.StrengthBonus)
 			}
-			d.printWrappedText(53, 5, item.Description, 5)
-			// win.MovePrint(5, 50, item.Description)
+			win.AttrOn(goncurses.ColorPair(6))
 		}
-
+		
 		win.MovePrint((id * 2) + 3, 10, item.GetName())
-
 		if id == selected {
 			win.AttrOff(goncurses.ColorPair(6))
 		}
+		
 	}
+	win.AttrOn(goncurses.ColorPair(5))
+	win.MovePrint(22, 40, "Use - (U)   Drop - (B)")
+	win.AttrOff(goncurses.ColorPair(5))
 
 	d.winMap.MovePrint(data.MainWindowHeight - 2, 49, len(store), " / 9")
 	win.Refresh()
@@ -291,13 +299,13 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 	
 	for i := 0; i < 4; i++ {
 		if i == indexGroup {
-			d.winMap.AttrOn(goncurses.ColorPair(3))
+			d.winMap.AttrOn(goncurses.ColorPair(6))
 		}
 
 		d.winMap.MovePrint(1, 30 + (i * 12), data.NameTitleInventory[i])
 
 		if i == indexGroup {
-			d.winMap.AttrOff(goncurses.ColorPair(3))
+			d.winMap.AttrOff(goncurses.ColorPair(6))
 		}
 	}
 
