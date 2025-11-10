@@ -31,7 +31,7 @@ func newCharacter() *Character {
 		CurrentWeapon: Weapon{},
 		Sleep:         false,
 		Backpack: Backpack{
-			Foods: make([]Item, 0, 9),
+			Foods:   make([]Item, 0, 9),
 			Potions: make([]Item, 0, 9),
 			Scripts: make([]Item, 0, 9),
 			Weapons: make([]Item, 0, 9),
@@ -68,7 +68,7 @@ func (c *Character) Move(dx, dy int) bool {
 		GenerateNextLvl()
 		return false
 	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
-		if cellValue/data.ObjectTypeMask == data.Item{
+		if cellValue/data.ObjectTypeMask == data.Item {
 			item := findItem(newX, newY)
 
 			if item != nil {
@@ -99,6 +99,7 @@ func (c *Character) attack(e *Enemy) {
 	damage := gs.Player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
 	if e.Health <= damage {
 		e.Health = 0
+		c.Gold += data.GetMoney + gs.Level.Index
 	} else {
 		e.Health -= damage
 	}
