@@ -29,9 +29,7 @@ func Init(drawer Drawer, save Saver) {
 }
 
 func InitFromJSON(drawer Drawer, save Saver) {
-	gs.saver = save
-	gs.drawer = drawer
-	gs.mu = sync.RWMutex{}
+	gs = NewGameSession(drawer, save)
 	gs.saver.LoadGame(gs)
 }
 

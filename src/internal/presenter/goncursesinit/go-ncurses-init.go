@@ -9,7 +9,7 @@ import (
 func Init() *gc.Window {
 	stdscr, err := gc.Init()
 	if err != nil {
-		fmt.Println("Ошибочка:", err)
+		fmt.Println("Ошибка:", err)
 	}
 
 	gc.CBreak(true)
@@ -27,8 +27,6 @@ func End() {
 	fmt.Println("Приложение закрыто!")
 }
 
-
-
 func InitColor() {
 	gc.StartColor()
 	gc.UseDefaultColors()
@@ -42,7 +40,6 @@ func InitColor() {
 	gc.InitPair(5, gc.C_YELLOW, -1)
 	gc.InitPair(6, gc.C_CYAN, -1)
 	gc.InitPair(7, gc.C_MAGENTA, -1)
-
 
 	gc.InitPair(10, gc.C_WHITE, gc.C_YELLOW)
 	gc.InitPair(11, gc.C_BLACK, gc.C_WHITE)
