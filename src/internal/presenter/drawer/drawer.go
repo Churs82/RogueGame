@@ -258,7 +258,7 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 
 	for id, item := range store {
 		if id == selected {
-			d.printWrappedText(53, 5, item.Description, 5)
+			d.printWrappedText(53, 6, item.Description, 5)
 
 			win.AttrOn(goncurses.ColorPair(3))
 			
@@ -273,6 +273,9 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 			}
 			if item.StrengthBonus != 0 {
 				win.MovePrint(3, 53, "Strength Bonus: ", item.StrengthBonus)
+			}
+			if item.TimeAction != 0 {
+				win.MovePrint(4, 53, "Time of action: ", item.TimeAction, " step")
 			}
 			win.AttrOn(goncurses.ColorPair(6))
 		}

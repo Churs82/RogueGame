@@ -121,11 +121,20 @@ func (i *Item) UseItem(groupItem *[]Item) {
 }
 
 func ElixirTimeExpired() {
-	for i := len(gs.Player.Buffs); i >= 0; i-- {
+	if len(gs.Player.Buffs) == 0 {
+		return
+	}
+	for i := len(gs.Player.Buffs) - 1; i >= 0; i-- {
 		gs.Player.Buffs[i].TimeAction--
 
 		if gs.Player.Buffs[i].TimeAction <= 0 {
-			gs.Player.Buffs = append(gs.Player.Buffs[:i], gs.Player.Buffs[:i+1]...)
+			gs.Player.Debuff(
+				gs.Player.Buffs[i].HealthBonus,
+				gs.Player.Buffs[i].MaxHealthBonus,
+				gs.Player.Buffs[i].DexterityBonus,
+				gs.Player.Buffs[i].StrengthBonus,
+			)
+			gs.Player.Buffs = append(gs.Player.Buffs[:i], gs.Player.Buffs[i + 1:]...)
 		}
 	}
 }
@@ -166,7 +175,7 @@ func NewHealthPotion(maxHealthBonus uint, location Coord) *Item {
 		Type:           data.Item,
 		SubType:        data.HealthPotion,
 		MaxHealthBonus: maxHealthBonus,
-		TimeAction:  uint(randInt(90, 110)),
+		TimeAction:  uint(randInt(50, 150)),
 	}
 }
 
@@ -179,7 +188,7 @@ func NewStrengthPotion(strengthBonus uint, location Coord) *Item {
 		Type:          data.Item,
 		SubType:       data.StrengthPotion,
 		StrengthBonus: strengthBonus,
-		TimeAction:  uint(randInt(90, 110)),
+		TimeAction:  uint(randInt(50, 150)),
 	}
 }
 
@@ -192,7 +201,7 @@ func NewDexterityPotion(dexterityBonus uint, location Coord) *Item {
 		Type:           data.Item,
 		SubType:        data.DexterityPotion,
 		DexterityBonus: dexterityBonus,
-		TimeAction:  uint(randInt(90, 110)),
+		TimeAction:  uint(randInt(50, 150)),
 	}
 }
 
@@ -267,7 +276,7 @@ func generateItems(room Room, itemArr []Item) []Item {
 	}
 
 	for j := 0; j < numberEnemys; j++ {
-		kindItem := randInt(data.Gold, data.Weapon)
+		kindItem := randInt(data.Food, data.Weapon)
 		location := getCoord(room)
 		item := newItem(kindItem, location)
 		itemArr = append(itemArr, *item)

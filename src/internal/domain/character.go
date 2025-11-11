@@ -49,7 +49,8 @@ func (c *Character) Move(dx, dy int) bool {
 	if dx == 0 && dy == 0 {
 		return true
 	}
-
+	fmt.Println(len(gs.Player.Buffs))
+	ElixirTimeExpired()
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
 	gm := gs.LastMap
@@ -126,6 +127,13 @@ func (c *Character) Buff(Health, MaxHealth, Dexterity, Strength uint) {
 	c.MaxHealth += MaxHealth
 	c.Dexterity += Dexterity
 	c.Strength += Strength
+
+	if MaxHealth != 0 && Health == 0 {
+		c.Health += MaxHealth
+	}
+	if c.Health > c.MaxHealth {
+		c.Health = c.MaxHealth
+	}
 }
 
 func (c *Character) Debuff(Health, MaxHealth, Dexterity, Strength uint) {
@@ -140,7 +148,7 @@ func (c *Character) Debuff(Health, MaxHealth, Dexterity, Strength uint) {
 		c.Health = 1
 	} else {
 		c.MaxHealth -= MaxHealth
-		if c.MaxHealth > c.Health {
+		if c.MaxHealth < c.Health {
 			c.Health = c.MaxHealth
 		}
 	}
