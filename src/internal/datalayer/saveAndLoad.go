@@ -9,39 +9,52 @@ import (
 type exportLvl struct {
 	Rooms       []domain.Room
 	Connections []domain.Corridor
-	Enemies     []*domain.Enemy
+	Enemies     []Enemy
 	Items       []domain.Item
 	Exit        domain.Entity
 	Index       uint
 }
 
-type exportData struct {
-	Level   exportLvl
-	Player  domain.Character
-	LastMap domain.GameMap
+type Enemy struct {
+	Data  domain.IEnemy
+	EType int
 }
 
-type JSONSaver struct{}
+func (e *Enemy) UnmarshalJSON(data []byte) error {
+	aux := &struct {
+		EType int
+		Data  json.RawMessage
+	}{}
+	if err := json.Unmarshal(data, aux); err != nil {
+		return err
+	}
+	Enemy := domain.NewEnemy(aux.EType, domain.Coord{0, 0})
+	if err := json.Unmarshal(aux.Data, Enemy); err != nil {
+		return err
+	}
+	e.Data = Enemy
+	return nil
+}
 
 func (js *JSONSaver) SaveGame() error {
 	gs := domain.GetGameSession()
 
-	enemies := make([]*domain.Enemy, len(gs.Level.Enemies))
-	for i, e := range gs.Level.Enemies {
-		enemies[i] = e.Me()
+	// Convert enemies to json.RawMessage for proper serialization
+	Enemies := make([]Enemy, len(gs.Level.Enemies))
+	for i, enemy := range gs.Level.Enemies {
+		Enemies[i] = Enemy{enemy, enemy.GetType()}
 	}
 
 	save := &exportData{
 		Level: exportLvl{
 			Rooms:       gs.Level.Rooms,
 			Connections: gs.Level.Connections,
-			Enemies:     enemies,
+			Enemies:     Enemies,
 			Items:       gs.Level.Items,
 			Exit:        gs.Level.Exit,
 			Index:       gs.Level.Index,
 		},
-		Player:  gs.Player,
-		LastMap: gs.LastMap,
+		Player: gs.Player,
 	}
 
 	data, err := json.MarshalIndent(save, "", "  ")
@@ -63,36 +76,25 @@ func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {
 		return err
 	}
 
-	enemies := make([]domain.IEnemy, len(load.Level.Enemies))
-	for i, e := range load.Level.Enemies {
-		enemies[i] = createEnemyByType(e)
+	Enemies := make([]domain.IEnemy, len(load.Level.Enemies))
+	for i, enemy := range load.Level.Enemies {
+		Enemies[i] = enemy.Data
 	}
 
-	gs.LastMap = load.LastMap
 	gs.Player = load.Player
-	gs.Level.Enemies = enemies
+	gs.Level.Enemies = Enemies
 	gs.Level.Items = load.Level.Items
 	gs.Level.Exit = load.Level.Exit
 	gs.Level.Index = load.Level.Index
 	gs.Level.Rooms = load.Level.Rooms
 	gs.Level.Connections = load.Level.Connections
 
-	return err
+	return nil
 }
 
-func createEnemyByType(e *domain.Enemy) domain.IEnemy {
-	switch e.GetName() {
-	case "Snake":
-		return &domain.Snake{Enemy: *e}
-	case "Ogre":
-		return &domain.Ogre{Enemy: *e}
-	case "Ghost":
-		return &domain.Ghost{Enemy: *e}
-	case "Vampire":
-		return &domain.Vampire{Enemy: *e}
-	case "Zombie":
-		return &domain.Zombie{Enemy: *e}
-	default:
-		return nil
-	}
+type exportData struct {
+	Level  exportLvl
+	Player domain.Character
 }
+
+type JSONSaver struct{}

@@ -51,9 +51,9 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	drawer := drawer.NewDrawer(winMain, winStats, winMsg)
 	saver := &datalayer.JSONSaver{}
 	//ToDo, если загрузка сохранения, то эту версию:
-	//domain.InitFromJSON(drawer, saver)
+	domain.InitFromJSON(drawer, saver)
 
-	domain.Init(drawer, saver)
+	//domain.Init(drawer, saver)
 	drawer.Run(wg)
 
 	gameLoop(ctx, drawer)

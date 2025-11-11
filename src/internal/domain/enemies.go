@@ -86,6 +86,7 @@ type IEnemy interface {
 }
 
 func NextStep(e IEnemy) {
+
 	if e.isAngry() {
 		e.chasing(e)
 	} else {
@@ -434,13 +435,13 @@ func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	for j := 0; j < numberEnemys; j++ {
 		kindEnemy := randInt(data.Zombie, data.Snake)
 		location := getCoord(room)
-		enemy := newEnemy(kindEnemy, location)
+		enemy := NewEnemy(kindEnemy, location)
 		enemyArr = append(enemyArr, enemy)
 	}
 	return enemyArr
 }
 
-func newEnemy(kindEnemy int, location Coord) IEnemy {
+func NewEnemy(kindEnemy int, location Coord) IEnemy {
 	switch kindEnemy {
 	case data.Zombie:
 		return ConstructZombie(location)
