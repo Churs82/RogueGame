@@ -54,6 +54,10 @@ func (c *Character) Move(dx, dy int) bool {
 	newY := c.Location.Y + dy
 	gm := gs.LastMap
 
+	if newX < 0 || newX >= data.GameWidth || newY < 0 || newY >= data.GameHeight {
+		return false
+	}
+
 	cellValue := gs.LastMap[newY][newX]
 
 	if cellValue/data.ObjectTypeMask == data.Enemy {

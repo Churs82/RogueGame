@@ -29,10 +29,11 @@ func Init(drawer Drawer, save Saver) {
 }
 
 func InitFromJSON(drawer Drawer, save Saver) {
-	gs.saver = save
-	gs.drawer = drawer
-	gs.mu = sync.RWMutex{}
-	gs.saver.LoadGame(gs)
+	gs = NewGameSession(drawer, save)
+	if err := gs.saver.LoadGame(gs); err != nil {
+		gs.GenerateLevel()
+		gs.Level.Index = numberLvl()
+	}
 }
 
 func counterLvl() func() uint {
@@ -185,7 +186,9 @@ func PlayerMove(dx, dy int) {
 		EnemiesMove()
 	} else {
 		gs.Player.Sleep = false
+		EnemiesMove()
 	}
+	gs.saver.SaveGame()
 }
 
 func EnemiesMove() {
