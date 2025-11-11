@@ -11,7 +11,7 @@ type Character struct {
 	MaxHealth     uint
 	Dexterity     uint
 	Strength      uint
-	CurrentWeapon Weapon
+	CurrentWeapon Item
 	Gold          uint
 	Sleep         bool
 	Backpack      Backpack
@@ -29,7 +29,7 @@ func newCharacter() *Character {
 		Entity:        Entity{eType: data.Player, Location: Coord{0, 0}},
 		Dexterity:     data.StartDexterity,
 		Strength:      data.StartStrength,
-		CurrentWeapon: Weapon{},
+		CurrentWeapon: Item{},
 		Sleep:         false,
 		Backpack: Backpack{
 			Foods:   make([]Item, 0, 9),
@@ -46,20 +46,20 @@ func (c *Character) GetLevel() uint {
 }
 
 func (c *Character) Move(dx, dy int) bool {
-	if dx == 0 && dy == 0 {
-		return true
-	}
 
-	
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
 	gm := gs.LastMap
-	
+
 	if newX < 0 || newX >= data.GameWidth || newY < 0 || newY >= data.GameHeight {
 		return false
 	}
-	
+
 	ElixirTimeExpired()
+
+	if dx == 0 && dy == 0 {
+		return true
+	}
 
 	cellValue := gs.LastMap[newY][newX]
 
@@ -97,7 +97,7 @@ func (c *Character) Move(dx, dy int) bool {
 }
 
 func (c *Character) attack(e *Enemy) {
-	damage := gs.Player.Strength // TODO: + gs.player.CurrentWeapon.Value оружия пока нет
+	damage := gs.Player.Strength + gs.Player.CurrentWeapon.Value
 	if e.Health <= damage {
 		e.Health = 0
 		c.Gold += e.Health + e.Strength + e.Dexterity
@@ -125,7 +125,7 @@ func (c *Character) GetDexterity() uint {
 }
 
 func (c *Character) GetStrength() uint {
-	return c.Strength + c.CurrentWeapon.Value
+	return c.Strength
 }
 
 func (c *Character) Buff(Health, MaxHealth, Dexterity, Strength uint) {

@@ -196,10 +196,9 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	d.winStats.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LLCORNER, goncurses.ACS_LRCORNER)
 	d.winStats.MovePrintf(1, 8, "%d", GS.Level)
 	d.winStats.MovePrintf(1, 18, "%d(%d)", GS.Hits, GS.HitsMax)
-	d.winStats.MovePrintf(1, 32, "%d", GS.Str)
-	d.winStats.MovePrintf(1, 41, "%d", GS.Dex)
-	d.winStats.MovePrintf(1, 52, "%d", GS.Armor)
-	d.winStats.MovePrintf(1, 61, "%d", GS.Gold)
+	d.winStats.MovePrintf(1, 32, "%d + %d", GS.Str, GS.WpnStr)
+	d.winStats.MovePrintf(1, 46, "%d", GS.Dex)
+	d.winStats.MovePrintf(1, 56, "%d", GS.Gold)
 	d.winStats.Refresh()
 }
 
@@ -213,13 +212,11 @@ func (d *Drawer) printMessage(msg string) {
 func (d *Drawer) statsPrintTitle() {
 	d.winStats.MovePrint(1, 1, "Level:")
 	d.winStats.MovePrint(1, 11, "Hits:")
-	d.winStats.MovePrint(1, 26, "Str:")
-	d.winStats.MovePrint(1, 35, "Dex:")
-	d.winStats.MovePrint(1, 44, "Armor:")
-	d.winStats.MovePrint(1, 54, "Gold:")
+	d.winStats.MovePrint(1, 27, "Str:")
+	d.winStats.MovePrint(1, 41, "Dex:")
+	d.winStats.MovePrint(1, 50, "Gold: ")
 
 }
-
 
 // ИНВЕНТАРЬ
 
@@ -230,12 +227,12 @@ func (d *Drawer) printWrappedText(x, y int, text string, width int) {
 	var strNum int
 	var numWord int
 	for _, word := range words {
-		d.winMap.MovePrint(y + strNum, x + numLetter, word)
+		d.winMap.MovePrint(y+strNum, x+numLetter, word)
 
 		numLetter += len([]rune(word)) + 1
 		numWord++
 
-		if numWord >= width - 1 {
+		if numWord >= width-1 {
 			numLetter = 0
 			numWord = 0
 			strNum++
@@ -243,7 +240,7 @@ func (d *Drawer) printWrappedText(x, y int, text string, width int) {
 	}
 
 	for id := range 17 {
-		d.winMap.MovePrint(id + 3, 51, "|")
+		d.winMap.MovePrint(id+3, 51, "|")
 	}
 }
 
@@ -261,7 +258,7 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 			d.printWrappedText(53, 6, item.Description, 5)
 
 			win.AttrOn(goncurses.ColorPair(3))
-			
+
 			if item.HealthBonus != 0 {
 				win.MovePrint(3, 53, "Health Bonus: ", item.HealthBonus)
 			}
@@ -279,33 +276,33 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 			}
 			win.AttrOn(goncurses.ColorPair(6))
 		}
-		
-		win.MovePrint((id * 2) + 3, 10, item.GetName())
+
+		win.MovePrint((id*2)+3, 10, item.GetName())
 		if id == selected {
 			win.AttrOff(goncurses.ColorPair(6))
 		}
-		
+
 	}
 	win.AttrOn(goncurses.ColorPair(5))
 	win.MovePrint(22, 40, "Use - (U)   Drop - (B)")
 	win.AttrOff(goncurses.ColorPair(5))
 
-	d.winMap.MovePrint(data.MainWindowHeight - 2, 49, len(store), " / 9")
+	d.winMap.MovePrint(data.MainWindowHeight-2, 49, len(store), " / 9")
 	win.Refresh()
 }
 
-func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) (*[]domain.Item) {
+func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) *[]domain.Item {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 
 	var arr *[]domain.Item
-	
+
 	for i := 0; i < 4; i++ {
 		if i == indexGroup {
 			d.winMap.AttrOn(goncurses.ColorPair(6))
 		}
 
-		d.winMap.MovePrint(1, 30 + (i * 12), data.NameTitleInventory[i])
+		d.winMap.MovePrint(1, 30+(i*12), data.NameTitleInventory[i])
 
 		if i == indexGroup {
 			d.winMap.AttrOff(goncurses.ColorPair(6))
@@ -314,13 +311,13 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 
 	switch indexGroup {
 	case 0:
-			arr = &store.Foods
+		arr = &store.Foods
 	case 1:
-			arr = &store.Potions
+		arr = &store.Potions
 	case 2:
-			arr = &store.Scripts
+		arr = &store.Scripts
 	case 3:
-			arr = &store.Weapons
+		arr = &store.Weapons
 	}
 
 	return arr
@@ -332,7 +329,7 @@ func (d *Drawer) printDropOk(ok bool) {
 
 	if ok {
 		d.printMessage("Successfully threw the item")
-		} else {
+	} else {
 		d.printMessage("I can't throw away the item, there's not enough space")
 	}
 }
@@ -346,8 +343,7 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 		d.winMap.Clear()
 
 		group := d.reflectTitleGroupInventory(store, groupIndex)
-		
-		
+
 		d.PrintInventory(*group, index)
 
 		select {
@@ -380,12 +376,12 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 				index = 0
 
 			case 'b', 'B':
-				if(len(*group) != 0) {
+				if len(*group) > index {
 					d.printDropOk(domain.DropItem(group, &(*group)[index]))
 				}
 
 			case 'u', 'U':
-				if(len(*group) != 0) {
+				if len(*group) > index {
 					(*group)[index].UseItem(group)
 				}
 			case ' ':

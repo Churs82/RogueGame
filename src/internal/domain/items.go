@@ -35,15 +35,15 @@ func (i *Item) catPickUpItem(arr []Item) bool {
 // находит тип предмета и проверяет, может ли он взять предмет
 func (i *Item) findTypeItem(c *Character) (*[]Item, bool) {
 	switch i.SubType {
-	case 130:
+	case data.Gold:
 		return nil, true
-	case 131:
+	case data.Food:
 		return &c.Backpack.Foods, i.catPickUpItem(c.Backpack.Foods)
-	case 132, 133, 134:
+	case data.HealthPotion, data.DexterityPotion, data.StrengthPotion:
 		return &c.Backpack.Potions, i.catPickUpItem(c.Backpack.Potions)
-	case 135, 136, 137:
+	case data.HealthScript, data.DexterityScript, data.StrengthScript:
 		return &c.Backpack.Scripts, i.catPickUpItem(c.Backpack.Scripts)
-	case 138:
+	case data.Weapon:
 		return &c.Backpack.Weapons, i.catPickUpItem(c.Backpack.Weapons)
 	default:
 		return nil, false
@@ -72,13 +72,13 @@ func (i *Item) PickUpItem(c *Character) {
 }
 
 func DropItem(groupItem *[]Item, i *Item) bool {
-	coorPlayer := gs.Player.Entity.GetPosition()
+	coorPlayer := gs.Player.GetPosition()
 	y := coorPlayer.Y - 1
 	x := coorPlayer.X - 1
 
 	for id_y := y; id_y <= y+2; id_y++ {
 		for id_x := x; id_x <= x+2; id_x++ {
-			if gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.FreeSpace {
+			if gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.FreeSpace || gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.Enemy || gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.Item {
 				newItems := make([]Item, 0, len(*groupItem))
 
 				for _, item := range *groupItem {
@@ -104,20 +104,28 @@ func DropItem(groupItem *[]Item, i *Item) bool {
 }
 
 func (i *Item) UseItem(groupItem *[]Item) {
-	gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
-
-	if i.SubType >= data.HealthPotion && i.SubType <= data.DexterityPotion {
+	switch {
+	case i.SubType >= data.HealthPotion && i.SubType <= data.DexterityPotion:
+		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
 		gs.Player.Buffs = append(gs.Player.Buffs, *i)
+	case i.SubType == data.Weapon:
+		//TODO: decomposite DropItem to drop item not from inventory. Before then append weapon to the inventory then drop it from them.
+		if gs.Player.CurrentWeapon.Value != 0 {
+			*groupItem = append(*groupItem, gs.Player.CurrentWeapon)
+			DropItem(groupItem, &gs.Player.CurrentWeapon)
+		}
+		gs.Player.CurrentWeapon = *i
+	default:
+		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
 	}
 
-	newItems := make([]Item, 0, len(*groupItem))
-	for _, item := range *groupItem {
-		if item != *i {
-			newItems = append(newItems, item)
+	for j, item := range *groupItem {
+		if item == *i {
+			*groupItem = append((*groupItem)[:j], (*groupItem)[j+1:]...)
+			break
 		}
 	}
-
-	*groupItem = newItems
+	RefreshStats()
 }
 
 func ElixirTimeExpired() {
@@ -125,8 +133,6 @@ func ElixirTimeExpired() {
 		return
 	}
 	for i := len(gs.Player.Buffs) - 1; i >= 0; i-- {
-		gs.Player.Buffs[i].TimeAction--
-
 		if gs.Player.Buffs[i].TimeAction <= 0 {
 			gs.Player.Debuff(
 				gs.Player.Buffs[i].HealthBonus,
@@ -134,7 +140,9 @@ func ElixirTimeExpired() {
 				gs.Player.Buffs[i].DexterityBonus,
 				gs.Player.Buffs[i].StrengthBonus,
 			)
-			gs.Player.Buffs = append(gs.Player.Buffs[:i], gs.Player.Buffs[i + 1:]...)
+			gs.Player.Buffs = append(gs.Player.Buffs[:i], gs.Player.Buffs[i+1:]...)
+		} else {
+			gs.Player.Buffs[i].TimeAction--
 		}
 	}
 }
@@ -175,7 +183,7 @@ func NewHealthPotion(maxHealthBonus uint, location Coord) *Item {
 		Type:           data.Item,
 		SubType:        data.HealthPotion,
 		MaxHealthBonus: maxHealthBonus,
-		TimeAction:  uint(randInt(50, 150)),
+		TimeAction:     uint(randInt(50, 150)),
 	}
 }
 
@@ -188,7 +196,7 @@ func NewStrengthPotion(strengthBonus uint, location Coord) *Item {
 		Type:          data.Item,
 		SubType:       data.StrengthPotion,
 		StrengthBonus: strengthBonus,
-		TimeAction:  uint(randInt(50, 150)),
+		TimeAction:    uint(randInt(50, 150)),
 	}
 }
 
@@ -201,7 +209,7 @@ func NewDexterityPotion(dexterityBonus uint, location Coord) *Item {
 		Type:           data.Item,
 		SubType:        data.DexterityPotion,
 		DexterityBonus: dexterityBonus,
-		TimeAction:  uint(randInt(50, 150)),
+		TimeAction:     uint(randInt(50, 150)),
 	}
 }
 
@@ -242,15 +250,14 @@ func NewDexterityScript(dexterityBonus uint, location Coord) *Item { //
 }
 
 // NewWeapon создаёт оружие
-func NewWeapon(strengthBonus uint, value uint, location Coord) *Item {
+func NewWeapon(value uint, location Coord) *Item {
 	return &Item{
-		Entity:        Entity{eType: data.Weapon, Location: location},
-		Name:          "Weapon",
-		Description:   data.WeaponText[randInt(0, len(data.WeaponText)-1)],
-		Type:          data.Item,
-		SubType:       data.Weapon,
-		StrengthBonus: strengthBonus,
-		Value:         value,
+		Entity:      Entity{eType: data.Weapon, Location: location},
+		Name:        "Weapon",
+		Description: data.WeaponText[randInt(0, len(data.WeaponText)-1)],
+		Type:        data.Item,
+		SubType:     data.Weapon,
+		Value:       value,
 	}
 }
 
@@ -261,10 +268,6 @@ func NewExit() *Item {
 		Type:    data.Item,
 		SubType: data.Exit,
 	}
-}
-
-type Weapon struct {
-	Item
 }
 
 func generateItems(room Room, itemArr []Item) []Item {
@@ -304,7 +307,7 @@ func newItem(kindItem int, location Coord) *Item {
 	case data.DexterityScript:
 		return NewDexterityScript(uint(randInt(1, 10)), location)
 	case data.Weapon:
-		return NewWeapon(uint(randInt(1, 10)), uint(randInt(1, 10)), location)
+		return NewWeapon(uint(randInt(1, 10)), location)
 	default:
 		return NewGold(uint(randInt(1, 10)), location)
 	}

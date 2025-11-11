@@ -179,11 +179,13 @@ func RefreshStats() {
 }
 
 func PlayerMove(dx, dy int) {
-	if !gs.Player.Sleep && gs.Player.Move(dx, dy) {
-		gs.saver.SaveGame()
-		RefreshMap()
-		RefreshStats()
-		EnemiesMove()
+	if !gs.Player.Sleep {
+		if gs.Player.Move(dx, dy) {
+			gs.saver.SaveGame()
+			RefreshMap()
+			RefreshStats()
+			EnemiesMove()
+		}
 	} else {
 		gs.Player.Sleep = false
 		EnemiesMove()
@@ -208,5 +210,6 @@ func (gs *GameSession) getStats() GameStats {
 		Str:     player.GetStrength(),
 		Gold:    player.Gold,
 		Dex:     player.Dexterity,
+		WpnStr:  player.CurrentWeapon.Value,
 	}
 }

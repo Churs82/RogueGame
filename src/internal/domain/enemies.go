@@ -187,10 +187,10 @@ func ConstructZombie(location Coord) *Zombie {
 				Location: location,
 			},
 			Name:      "Zombie",
-			Health:    75 + gs.Level.Index*2,
-			Dexterity: 50 + gs.Level.Index*2,
-			Strength:  7 + gs.Level.Index,
-			Hostility: 5,
+			Health:    uint(randInt(75, 100)) + gs.Level.Index*2,
+			Dexterity: uint(randInt(50, 75)) + gs.Level.Index*2,
+			Strength:  uint(randInt(5, 10)) + gs.Level.Index,
+			Hostility: 3,
 		},
 	}
 }

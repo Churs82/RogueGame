@@ -63,4 +63,5 @@ type GameStats struct {
 	Gold    uint
 	Armor   uint
 	Dex     uint
+	WpnStr  uint
 }
