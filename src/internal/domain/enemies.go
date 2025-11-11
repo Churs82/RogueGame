@@ -1,7 +1,6 @@
 package domain
 
 import (
-	"encoding/json"
 	"fmt"
 	"math/rand"
 	"os"
@@ -84,7 +83,6 @@ type IEnemy interface {
 	isAngry() bool
 	Me() *Enemy
 	isVisible() bool
-	MarshalJSON() ([]byte, error)
 }
 
 func NextStep(e IEnemy) {
@@ -209,29 +207,6 @@ func (z *Zombie) isVisible() bool {
 	return true
 }
 
-func (z *Zombie) MarshalJSON() ([]byte, error) {
-	return json.Marshal(&struct {
-		Type string `json:"type"`
-		*Enemy
-	}{
-		Type:  "Zombie",
-		Enemy: &z.Enemy,
-	})
-}
-
-func (z *Zombie) UnmarshalJSON(data []byte) error {
-	aux := &struct {
-		Type string `json:"type"`
-		*Enemy
-	}{
-		Enemy: &z.Enemy,
-	}
-	if err := json.Unmarshal(data, aux); err != nil {
-		return err
-	}
-	return nil
-}
-
 // ==================  Vampire  ==================
 type Vampire struct {
 	Enemy
@@ -266,33 +241,6 @@ func (v *Vampire) attack() {
 }
 func (v *Vampire) isVisible() bool {
 	return true
-}
-
-func (v *Vampire) MarshalJSON() ([]byte, error) {
-	return json.Marshal(&struct {
-		Type string `json:"type"`
-		*Enemy
-		Virginity bool `json:"virginity"`
-	}{
-		Type:      "Vampire",
-		Enemy:     &v.Enemy,
-		Virginity: v.virginity,
-	})
-}
-
-func (v *Vampire) UnmarshalJSON(data []byte) error {
-	aux := &struct {
-		Type string `json:"type"`
-		*Enemy
-		Virginity bool `json:"virginity"`
-	}{
-		Enemy: &v.Enemy,
-	}
-	if err := json.Unmarshal(data, aux); err != nil {
-		return err
-	}
-	v.virginity = aux.Virginity
-	return nil
 }
 
 // ==================  Ghost  ==================
@@ -361,33 +309,6 @@ func (g *Ghost) isVisible() bool {
 	return g.eType != data.InvisibleGhost
 }
 
-func (g *Ghost) MarshalJSON() ([]byte, error) {
-	return json.Marshal(&struct {
-		Type string `json:"type"`
-		*Enemy
-		Virginity bool `json:"virginity"`
-	}{
-		Type:      "Ghost",
-		Enemy:     &g.Enemy,
-		Virginity: g.virginity,
-	})
-}
-
-func (g *Ghost) UnmarshalJSON(data []byte) error {
-	aux := &struct {
-		Type string `json:"type"`
-		*Enemy
-		Virginity bool `json:"virginity"`
-	}{
-		Enemy: &g.Enemy,
-	}
-	if err := json.Unmarshal(data, aux); err != nil {
-		return err
-	}
-	g.virginity = aux.Virginity
-	return nil
-}
-
 // ==================  Ogre  ==================
 type Ogre struct {
 	Enemy
@@ -440,33 +361,6 @@ func (o *Ogre) isVisible() bool {
 	return true
 }
 
-func (o *Ogre) MarshalJSON() ([]byte, error) {
-	return json.Marshal(&struct {
-		Type string `json:"type"`
-		*Enemy
-		IsHit bool `json:"isHit"`
-	}{
-		Type:  "Ogre",
-		Enemy: &o.Enemy,
-		IsHit: o.isHit,
-	})
-}
-
-func (o *Ogre) UnmarshalJSON(data []byte) error {
-	aux := &struct {
-		Type string `json:"type"`
-		*Enemy
-		IsHit bool `json:"isHit"`
-	}{
-		Enemy: &o.Enemy,
-	}
-	if err := json.Unmarshal(data, aux); err != nil {
-		return err
-	}
-	o.isHit = aux.IsHit
-	return nil
-}
-
 // ==================  Snake  ==================
 type Snake struct {
 	Enemy
@@ -517,33 +411,6 @@ func (s *Snake) attack() {
 
 func (s *Snake) isVisible() bool {
 	return true
-}
-
-func (s *Snake) MarshalJSON() ([]byte, error) {
-	return json.Marshal(&struct {
-		Type string `json:"type"`
-		*Enemy
-		LastDir Coord `json:"lastDir"`
-	}{
-		Type:    "Snake",
-		Enemy:   &s.Enemy,
-		LastDir: s.lastDir,
-	})
-}
-
-func (s *Snake) UnmarshalJSON(data []byte) error {
-	aux := &struct {
-		Type string `json:"type"`
-		*Enemy
-		LastDir Coord `json:"lastDir"`
-	}{
-		Enemy: &s.Enemy,
-	}
-	if err := json.Unmarshal(data, aux); err != nil {
-		return err
-	}
-	s.lastDir = aux.LastDir
-	return nil
 }
 
 // ==================  Utils  ==================

@@ -30,7 +30,10 @@ func Init(drawer Drawer, save Saver) {
 
 func InitFromJSON(drawer Drawer, save Saver) {
 	gs = NewGameSession(drawer, save)
-	gs.saver.LoadGame(gs)
+	if err := gs.saver.LoadGame(gs); err != nil {
+		gs.GenerateLevel()
+		gs.Level.Index = numberLvl()
+	}
 }
 
 func conterLvl() func() uint {
@@ -177,13 +180,14 @@ func RefreshStats() {
 
 func PlayerMove(dx, dy int) {
 	if !gs.Player.Sleep && gs.Player.Move(dx, dy) {
-		gs.saver.SaveGame()
 		//RefreshMap()
 		//RefreshStats()
 		EnemiesMove()
 	} else {
 		gs.Player.Sleep = false
+		EnemiesMove()
 	}
+	gs.saver.SaveGame()
 }
 
 func EnemiesMove() {
