@@ -71,7 +71,66 @@ func (i *Item) PickUpItem(c *Character) {
 	i.deleteItem()
 }
 
+// func DropItem(groupItem *[]Item, i *Item) bool {
+// 	coorPlayer := gs.Player.Entity.GetPosition()
+// 	y := coorPlayer.Y - 1
+// 	x := coorPlayer.X - 1
+
+// 	for id_y := y; id_y <= y+2; id_y++ {
+// 		for id_x := x; id_x <= x+2; id_x++ {
+// 			if gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.FreeSpace {
+// 				newItems := make([]Item, 0, len(*groupItem))
+
+// 				for _, item := range *groupItem {
+// 					if item != *i {
+// 						newItems = append(newItems, item)
+// 					}
+// 				}
+
+// 				*groupItem = newItems
+
+// 				i.Entity.Location.X = id_x
+// 				i.Entity.Location.Y = id_y
+
+// 				gs.Level.Items = append(gs.Level.Items, *i)
+// 				gs.LastMap[id_y][id_x] = (*i).SubType * data.ObjectTypeMask
+
+// 				return true
+// 			}
+// 		}
+// 	}
+
+// 	return false
+// }
 func DropItem(groupItem *[]Item, i *Item) bool {
+	if id_y, id_x, ok := findAroundFreeCell(); ok {
+		newItems := make([]Item, 0, len(*groupItem))
+
+		for _, item := range *groupItem {
+			if item != *i {
+				newItems = append(newItems, item)
+			}
+		}
+
+		*groupItem = newItems
+
+		dropSpecificItem(id_y, id_x, i)
+
+		return true
+	}
+
+	return false
+}
+
+func dropSpecificItem(id_y, id_x int, i *Item) {
+	i.Entity.Location.X = id_x
+	i.Entity.Location.Y = id_y
+
+	gs.Level.Items = append(gs.Level.Items, *i)
+	gs.LastMap[id_y][id_x] = (*i).SubType * data.ObjectTypeMask
+}
+
+func findAroundFreeCell() (int, int, bool){
 	coorPlayer := gs.Player.Entity.GetPosition()
 	y := coorPlayer.Y - 1
 	x := coorPlayer.X - 1
@@ -79,38 +138,31 @@ func DropItem(groupItem *[]Item, i *Item) bool {
 	for id_y := y; id_y <= y+2; id_y++ {
 		for id_x := x; id_x <= x+2; id_x++ {
 			if gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.FreeSpace {
-				newItems := make([]Item, 0, len(*groupItem))
-
-				for _, item := range *groupItem {
-					if item != *i {
-						newItems = append(newItems, item)
-					}
-				}
-
-				*groupItem = newItems
-
-				i.Entity.Location.X = id_x
-				i.Entity.Location.Y = id_y
-
-				gs.Level.Items = append(gs.Level.Items, *i)
-				gs.LastMap[id_y][id_x] = (*i).SubType * data.ObjectTypeMask
-
-				return true
+				return id_y, id_x, true
 			}
 		}
 	}
 
-	return false
+	return 0, 0, false
 }
+
 
 func (i *Item) UseItem(groupItem *[]Item) {
 	gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
+	newItems := make([]Item, 0, len(*groupItem))
+
+	if i.SubType == data.Weapon {
+		if gs.Player.CurrentWeapon != nil {
+			newItems = append(newItems, *gs.Player.CurrentWeapon)
+		}
+
+		gs.Player.CurrentWeapon = i
+	}
 
 	if i.SubType >= data.HealthPotion && i.SubType <= data.DexterityPotion {
 		gs.Player.Buffs = append(gs.Player.Buffs, *i)
 	}
 
-	newItems := make([]Item, 0, len(*groupItem))
 	for _, item := range *groupItem {
 		if item != *i {
 			newItems = append(newItems, item)

@@ -11,7 +11,7 @@ type Character struct {
 	MaxHealth     uint
 	Dexterity     uint
 	Strength      uint
-	CurrentWeapon Weapon
+	CurrentWeapon *Item
 	Gold          uint
 	Sleep         bool
 	Backpack      Backpack
@@ -29,7 +29,7 @@ func newCharacter() *Character {
 		Entity:        Entity{eType: data.Player, Location: Coord{0, 0}},
 		Dexterity:     data.StartDexterity,
 		Strength:      data.StartStrength,
-		CurrentWeapon: Weapon{},
+		CurrentWeapon: nil,
 		Sleep:         false,
 		Backpack: Backpack{
 			Foods:   make([]Item, 0, 9),
@@ -123,7 +123,11 @@ func (c *Character) GetDexterity() uint {
 }
 
 func (c *Character) GetStrength() uint {
-	return c.Strength + c.CurrentWeapon.Value
+	var StrengthBonus uint
+	if(c.CurrentWeapon != nil) {
+		StrengthBonus = c.CurrentWeapon.StrengthBonus
+	}
+	return c.Strength + StrengthBonus
 }
 
 func (c *Character) Buff(Health, MaxHealth, Dexterity, Strength uint) {
