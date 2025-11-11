@@ -49,15 +49,17 @@ func (c *Character) Move(dx, dy int) bool {
 	if dx == 0 && dy == 0 {
 		return true
 	}
-	fmt.Println(len(gs.Player.Buffs))
-	ElixirTimeExpired()
+
+	
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
 	gm := gs.LastMap
-
+	
 	if newX < 0 || newX >= data.GameWidth || newY < 0 || newY >= data.GameHeight {
 		return false
 	}
+	
+	ElixirTimeExpired()
 
 	cellValue := gs.LastMap[newY][newX]
 
