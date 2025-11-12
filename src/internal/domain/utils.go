@@ -153,3 +153,19 @@ func CanSee(gm GameMap, pos1 Coord, pos2 Coord) bool { //видно ли
 func CanMoveDirectly(gm GameMap, pos1 Coord, pos2 Coord) bool {
 	return checkDirectly(gm, pos1, pos2, true, 0)
 }
+
+func DeleteFromSliceByIndex[T any](slice []T, index int) []T {
+	if index < 0 || index >= len(slice) {
+		return slice
+	}
+	return append(slice[:index], slice[index+1:]...)
+}
+
+func DeleteFromSlice[T comparable](slice []T, value T) []T {
+	for i, v := range slice {
+		if v == value {
+			return append(slice[:i], slice[i+1:]...)
+		}
+	}
+	return slice
+}

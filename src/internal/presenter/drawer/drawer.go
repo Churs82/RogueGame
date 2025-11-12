@@ -249,6 +249,8 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	defer d.locker.Unlock()
 	win := d.winMap
 
+	win.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+
 	if len(store) == 0 {
 		win.MovePrint(11, 50, "empty")
 	}
@@ -271,6 +273,11 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 			if item.StrengthBonus != 0 {
 				win.MovePrint(3, 53, "Strength Bonus: ", item.StrengthBonus)
 			}
+
+			if item.Value != 0 && item.SubType == data.Weapon {
+				win.MovePrint(3, 53, "Demage: ", item.Value)
+			}
+
 			if item.TimeAction != 0 {
 				win.MovePrint(4, 53, "Time of action: ", item.TimeAction, " step")
 			}
@@ -377,12 +384,12 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 
 			case 'b', 'B':
 				if len(*group) > index {
-					d.printDropOk(domain.DropItem(group, &(*group)[index]))
+					d.printDropOk((*group)[index].DropFromBP(index))
 				}
 
 			case 'u', 'U':
 				if len(*group) > index {
-					(*group)[index].UseItem(group)
+					(*group)[index].UseFromBP(index)
 				}
 			case ' ':
 				exit = true

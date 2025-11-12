@@ -81,7 +81,7 @@ func (c *Character) Move(dx, dy int) bool {
 			item := findItem(newX, newY)
 
 			if item != nil {
-				item.PickUpItem(c)
+				item.PickUp(c)
 				// fmt.Println(gs.Player.Buffs)
 			}
 

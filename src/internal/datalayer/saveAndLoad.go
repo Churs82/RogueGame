@@ -28,7 +28,7 @@ func (e *Enemy) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, aux); err != nil {
 		return err
 	}
-	Enemy := domain.NewEnemy(aux.EType, domain.Coord{0, 0})
+	Enemy := domain.NewEnemy(aux.EType, domain.Coord{X: 0, Y: 0})
 	if err := json.Unmarshal(aux.Data, Enemy); err != nil {
 		return err
 	}

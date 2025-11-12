@@ -28,7 +28,7 @@ func (i *Item) GetType() int {
 }
 
 // проверка на вместимость в рюкзак
-func (i *Item) catPickUpItem(arr []Item) bool {
+func (i *Item) canPickUp(arr []Item) bool {
 	return len(arr) < 9
 }
 
@@ -38,93 +38,78 @@ func (i *Item) findTypeItem(c *Character) (*[]Item, bool) {
 	case data.Gold:
 		return nil, true
 	case data.Food:
-		return &c.Backpack.Foods, i.catPickUpItem(c.Backpack.Foods)
+		return &c.Backpack.Foods, i.canPickUp(c.Backpack.Foods)
 	case data.HealthPotion, data.DexterityPotion, data.StrengthPotion:
-		return &c.Backpack.Potions, i.catPickUpItem(c.Backpack.Potions)
+		return &c.Backpack.Potions, i.canPickUp(c.Backpack.Potions)
 	case data.HealthScript, data.DexterityScript, data.StrengthScript:
-		return &c.Backpack.Scripts, i.catPickUpItem(c.Backpack.Scripts)
+		return &c.Backpack.Scripts, i.canPickUp(c.Backpack.Scripts)
 	case data.Weapon:
-		return &c.Backpack.Weapons, i.catPickUpItem(c.Backpack.Weapons)
+		return &c.Backpack.Weapons, i.canPickUp(c.Backpack.Weapons)
 	default:
 		return nil, false
 	}
 }
 
-func (i *Item) deleteItem() {
-	newItems := make([]Item, 0, len(gs.Level.Items))
-	for _, item := range gs.Level.Items {
-		if item != *i {
-			newItems = append(newItems, item)
-		}
-	}
-	gs.Level.Items = newItems
+func (i *Item) deleteFromItems() {
+	gs.Level.Items = DeleteFromSliceByIndex(gs.Level.Items, gs.LastMap[i.Location.Y][i.Location.X]%data.ObjectSubTypeMask)
+	gs.LastMap = gs.makeMap()
 }
 
-func (i *Item) PickUpItem(c *Character) {
-	groupItems, okGroupItems := i.findTypeItem(c)
-	if !okGroupItems {
-		return
+func (i *Item) PickUp(c *Character) {
+	if groupItems, ok := i.findTypeItem(c); ok {
+		*groupItems = append(*groupItems, *i)
+		i.deleteFromItems()
 	}
-
-	*groupItems = append(*groupItems, *i)
-
-	i.deleteItem()
 }
 
-func DropItem(groupItem *[]Item, i *Item) bool {
-	coorPlayer := gs.Player.GetPosition()
+func (i *Item) Drop() bool {
+	coorPlayer := GetPlayer().GetPosition()
 	y := coorPlayer.Y - 1
 	x := coorPlayer.X - 1
 
+	availability := []Coord{}
 	for id_y := y; id_y <= y+2; id_y++ {
 		for id_x := x; id_x <= x+2; id_x++ {
 			if gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.FreeSpace || gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.Enemy || gs.LastMap[id_y][id_x]/data.ObjectTypeMask == data.Item {
-				newItems := make([]Item, 0, len(*groupItem))
-
-				for _, item := range *groupItem {
-					if item != *i {
-						newItems = append(newItems, item)
-					}
-				}
-
-				*groupItem = newItems
-
-				i.Entity.Location.X = id_x
-				i.Entity.Location.Y = id_y
-
-				gs.Level.Items = append(gs.Level.Items, *i)
-				gs.LastMap[id_y][id_x] = (*i).SubType * data.ObjectTypeMask
-
-				return true
+				availability = append(availability, Coord{X: id_x, Y: id_y})
 			}
 		}
 	}
-
+	if len(availability) > 0 {
+		i.Location = availability[randInt(0, len(availability)-1)]
+		gs.Level.Items = append(gs.Level.Items, *i)
+		gs.LastMap = gs.makeMap()
+		return true
+	}
 	return false
 }
 
-func (i *Item) UseItem(groupItem *[]Item) {
+func (i *Item) DropFromBP(index int) (ok bool) {
+	if ok = i.Drop(); ok {
+		groupItem, _ := i.findTypeItem(GetPlayer())
+		*groupItem = DeleteFromSliceByIndex(*groupItem, index)
+	}
+	return
+}
+
+func (i *Item) Use() {
 	switch {
 	case i.SubType >= data.HealthPotion && i.SubType <= data.DexterityPotion:
 		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
 		gs.Player.Buffs = append(gs.Player.Buffs, *i)
 	case i.SubType == data.Weapon:
-		//TODO: decomposite DropItem to drop item not from inventory. Before then append weapon to the inventory then drop it from them.
-		if gs.Player.CurrentWeapon.Value != 0 {
-			*groupItem = append(*groupItem, gs.Player.CurrentWeapon)
-			DropItem(groupItem, &gs.Player.CurrentWeapon)
+		if gs.Player.CurrentWeapon.Value == 0 || gs.Player.CurrentWeapon.Drop() {
+			gs.Player.CurrentWeapon = *i
 		}
-		gs.Player.CurrentWeapon = *i
 	default:
 		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
 	}
+}
 
-	for j, item := range *groupItem {
-		if item == *i {
-			*groupItem = append((*groupItem)[:j], (*groupItem)[j+1:]...)
-			break
-		}
-	}
+func (i *Item) UseFromBP(index int) {
+	i.Use()
+	groupItem, _ := i.findTypeItem(GetPlayer())
+	*groupItem = DeleteFromSliceByIndex(*groupItem, index)
 	RefreshStats()
 }
 
