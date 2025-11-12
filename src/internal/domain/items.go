@@ -28,23 +28,26 @@ func (i *Item) GetType() int {
 }
 
 // проверка на вместимость в рюкзак
-func (i *Item) canPickUp(arr []Item) bool {
-	return len(arr) < 9
+func (i *Item) canPickUp() (arr *[]Item, ok bool) {
+	if arr, ok = i.getStore(); ok && arr != nil {
+		ok = len(*arr) < 9
+	}
+	return arr, ok
 }
 
-// находит тип предмета и проверяет, может ли он взять предмет
-func (i *Item) findTypeItem(c *Character) (*[]Item, bool) {
+// находит тип предмета
+func (i *Item) getStore() (*[]Item, bool) {
 	switch i.SubType {
 	case data.Gold:
 		return nil, true
 	case data.Food:
-		return &c.Backpack.Foods, i.canPickUp(c.Backpack.Foods)
+		return &GetPlayer().Backpack.Foods, true
 	case data.HealthPotion, data.DexterityPotion, data.StrengthPotion:
-		return &c.Backpack.Potions, i.canPickUp(c.Backpack.Potions)
+		return &GetPlayer().Backpack.Potions, true
 	case data.HealthScript, data.DexterityScript, data.StrengthScript:
-		return &c.Backpack.Scripts, i.canPickUp(c.Backpack.Scripts)
+		return &GetPlayer().Backpack.Scripts, true
 	case data.Weapon:
-		return &c.Backpack.Weapons, i.canPickUp(c.Backpack.Weapons)
+		return &GetPlayer().Backpack.Weapons, true
 	default:
 		return nil, false
 	}
@@ -56,7 +59,7 @@ func (i *Item) deleteFromItems() {
 }
 
 func (i *Item) PickUp(c *Character) {
-	if groupItems, ok := i.findTypeItem(c); ok {
+	if groupItems, ok := i.canPickUp(); ok {
 		*groupItems = append(*groupItems, *i)
 		i.deleteFromItems()
 	}
@@ -86,8 +89,10 @@ func (i *Item) Drop() bool {
 
 func (i *Item) DropFromBP(index int) (ok bool) {
 	if ok = i.Drop(); ok {
-		groupItem, _ := i.findTypeItem(GetPlayer())
-		*groupItem = DeleteFromSliceByIndex(*groupItem, index)
+		if groupItem, ok := i.getStore(); ok && groupItem != nil {
+			*groupItem = DeleteFromSliceByIndex(*groupItem, index)
+		}
+
 	}
 	return
 }
@@ -108,8 +113,10 @@ func (i *Item) Use() {
 
 func (i *Item) UseFromBP(index int) {
 	i.Use()
-	groupItem, _ := i.findTypeItem(GetPlayer())
-	*groupItem = DeleteFromSliceByIndex(*groupItem, index)
+	if groupItem, ok := i.getStore(); ok && groupItem != nil {
+		*groupItem = DeleteFromSliceByIndex(*groupItem, index)
+	}
+
 	RefreshStats()
 }
 
