@@ -6,12 +6,15 @@ import (
 )
 
 type GameSession struct {
-	Level   Level
-	Player  Character
-	drawer  Drawer
-	LastMap GameMap
-	mu      sync.RWMutex
-	saver   Saver
+	Level         Level
+	Player        Character
+	drawer        Drawer
+	LastMap       GameMap
+	mu            sync.RWMutex
+	saver         Saver
+	ExploredRooms map[int]bool
+	ExploredMap   [][]bool
+	OriginalMap   GameMap
 }
 
 var gs *GameSession
@@ -49,19 +52,28 @@ func GenerateNextLvl() {
 	gs.GenerateLevel()
 	gs.Level.Index = numberLvl()
 	RefreshMap()
+	RefreshStats()
 }
 
 func End() {
 }
 
 func NewGameSession(drawer Drawer, save Saver) *GameSession {
-	return &GameSession{
-		Player: *newCharacter(),
-		Level:  *newLevel(),
-		drawer: drawer,
-		mu:     sync.RWMutex{},
-		saver:  save,
+	gs := &GameSession{
+		Player:        *newCharacter(),
+		Level:         *newLevel(),
+		drawer:        drawer,
+		mu:            sync.RWMutex{},
+		saver:         save,
+		ExploredRooms: make(map[int]bool),
+		ExploredMap:   make([][]bool, data.GameHeight),
 	}
+
+	for i := range gs.ExploredMap {
+		gs.ExploredMap[i] = make([]bool, data.GameWidth)
+	}
+
+	return gs
 }
 
 type Drawer interface {
@@ -94,7 +106,6 @@ func (gs *GameSession) makeMap() GameMap {
 	gs.mu.RLock()
 	defer gs.mu.RUnlock()
 	for n, r := range gs.Level.Rooms {
-
 		for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
 			for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
 				if i >= data.GameWidth || j >= data.GameHeight {
@@ -167,11 +178,12 @@ func GetGameSession() *GameSession {
 }
 
 func RefreshMap() {
-	lastMap := gs.makeMap()
+	gs.OriginalMap = gs.makeMap()
 	gs.mu.Lock()
-	gs.LastMap = lastMap
+	foggedMap := gs.applyFogOfWar()
+	gs.LastMap = foggedMap
 	gs.mu.Unlock()
-	gs.drawer.DrawMap(lastMap)
+	gs.drawer.DrawMap(foggedMap)
 }
 
 func RefreshStats() {

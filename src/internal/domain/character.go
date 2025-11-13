@@ -46,7 +46,6 @@ func (c *Character) GetLevel() uint {
 }
 
 func (c *Character) Move(dx, dy int) bool {
-
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
 	gm := gs.LastMap
