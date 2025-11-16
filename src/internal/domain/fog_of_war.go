@@ -68,7 +68,7 @@ func castRay(start Coord, angle float64, maxDist int, gameMap GameMap) []Coord {
 		cellType := cellValue / data.ObjectTypeMask
 
 		switch cellType {
-		case data.Construction: // если Construction — это стена
+		case data.Construction:
 			return line[:i+1]
 		case data.UlCorner, data.UrCorner, data.BlCorner, data.BrCorner, data.Vline, data.Hline:
 			return line[:i+1]
@@ -99,10 +99,7 @@ func calculateVisibility(playerPos Coord, gameMap GameMap) [][]bool {
 }
 
 func (gs *GameSession) applyFogOfWar() GameMap {
-	//DebugLog("It's OK")
-	foggedMap := gs.OriginalMap
 	playerRoomIndex := gs.getRoomIndex(gs.Player.Location)
-
 	// Если игрок в комнате
 	if playerRoomIndex != -1 {
 		// Отмечаем комнату как изученную
@@ -110,39 +107,58 @@ func (gs *GameSession) applyFogOfWar() GameMap {
 		// Помечаем все клетки комнаты как изученные
 		gs.markRoom(playerRoomIndex)
 		// Показываем комнату полностью
-		gs.drawRoom(&foggedMap, gs.Level.Rooms[playerRoomIndex])
+		gs.drawRoom(&gs.FoggedMap, gs.Level.Rooms[playerRoomIndex])
 	} else {
 		// Игрок в коридоре, применяем Ray Casting
-		visible := calculateVisibility(gs.Player.Location, gs.OriginalMap)
+		visible := calculateVisibility(gs.Player.Location, gs.LastMap)
 
 		for y := 0; y < data.GameHeight; y++ {
 			for x := 0; x < data.GameWidth; x++ {
-				if visible[y][x] {
+				if gs.isInExploredRoom(Coord{X: x, Y: y}) {
+					// В изученной комнате, но не в текущей → только стены
+					gs.FoggedMap[y][x] = gs.getWall(gs.LastMap, x, y)
+				} else if visible[y][x] {
 					gs.ExploredMap[y][x] = true
-					foggedMap[y][x] = gs.OriginalMap[y][x]
+					gs.FoggedMap[y][x] = gs.LastMap[y][x]
+				} else if gs.isAdjacentToExploredRoom(Coord{X: x, Y: y}) {
+					// Клетка рядом с изученной комнатой (стена, дверь) → тоже стены
+					gs.FoggedMap[y][x] = gs.getWall(gs.LastMap, x, y)
 				} else if !gs.ExploredMap[y][x] {
 					// Не видно и не изучено → туман
-					foggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
-				} else if gs.isInExploredRoom(Coord{X: x, Y: y}) {
-					// В изученной комнате, но не в текущей → только стены
-					foggedMap[y][x] = gs.getWall(gs.OriginalMap, x, y)
+					gs.FoggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
 				}
 			}
 		}
 	}
-	return foggedMap
+	return gs.FoggedMap
 }
 
-func (gs *GameSession) getWall(originalMap GameMap, x, y int) int {
-	cellValue := originalMap[y][x]
-	cellType := cellValue / data.ObjectTypeMask
+func (gs *GameSession) getWall(LastMap GameMap, x, y int) int {
+	cellValue := LastMap[y][x]
+	cellType := cellValue / data.ObjectSubTypeMask
 
 	switch cellType {
-	case data.UlCorner, data.UrCorner, data.BlCorner, data.BrCorner, data.Vline, data.Hline:
+	case data.UlCorner, data.UrCorner, data.BlCorner, data.BrCorner, data.Vline, data.Hline, data.Door:
 		return cellValue
 	default:
 		return data.Fog * data.ObjectSubTypeMask
 	}
+}
+
+func (gs *GameSession) isAdjacentToExploredRoom(pos Coord) bool {
+	// Проверяем, есть ли рядом изученная комната
+	for dy := -1; dy <= 1; dy++ {
+		for dx := -1; dx <= 1; dx++ {
+			if dx == 0 && dy == 0 {
+				continue
+			}
+			neighbor := Coord{X: pos.X + dx, Y: pos.Y + dy}
+			if gs.isInExploredRoom(neighbor) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (gs *GameSession) isInExploredRoom(pos Coord) bool {
@@ -173,12 +189,12 @@ func (gs *GameSession) markRoom(index int) {
 }
 
 func (gs *GameSession) drawRoom(gameMap *GameMap, r Room) {
-	for i := r.TopLeft.X; i <= r.BottomRight.X; i++ {
-		for j := r.TopLeft.Y; j <= r.BottomRight.Y; j++ {
+	for i := r.TopLeft.X - 1; i <= r.BottomRight.X+1; i++ {
+		for j := r.TopLeft.Y - 1; j <= r.BottomRight.Y+1; j++ {
 			if i >= data.GameWidth || j >= data.GameHeight {
 				continue
 			}
-			(*gameMap)[j][i] = gs.OriginalMap[j][i]
+			(*gameMap)[j][i] = gs.LastMap[j][i]
 		}
 	}
 }

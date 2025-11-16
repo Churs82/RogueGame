@@ -14,7 +14,7 @@ type GameSession struct {
 	saver         Saver
 	ExploredRooms map[int]bool
 	ExploredMap   [][]bool
-	OriginalMap   GameMap
+	FoggedMap     GameMap
 }
 
 var gs *GameSession
@@ -51,6 +51,9 @@ func GenerateNextLvl() {
 	gs.Level = *newLevel()
 	gs.GenerateLevel()
 	gs.Level.Index = numberLvl()
+	gs.initExploredMap()
+	gs.initFoggedMap()
+	gs.ExploredRooms = make(map[int]bool)
 	RefreshMap()
 	RefreshStats()
 }
@@ -66,12 +69,10 @@ func NewGameSession(drawer Drawer, save Saver) *GameSession {
 		mu:            sync.RWMutex{},
 		saver:         save,
 		ExploredRooms: make(map[int]bool),
-		ExploredMap:   make([][]bool, data.GameHeight),
 	}
 
-	for i := range gs.ExploredMap {
-		gs.ExploredMap[i] = make([]bool, data.GameWidth)
-	}
+	gs.initExploredMap()
+	gs.initFoggedMap()
 
 	return gs
 }
@@ -87,6 +88,21 @@ type Drawer interface {
 
 func GetPlayer() *Character {
 	return &gs.Player
+}
+
+func (gs *GameSession) initFoggedMap() {
+	for y := 0; y < data.GameHeight; y++ {
+		for x := 0; x < data.GameWidth; x++ {
+			gs.FoggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
+		}
+	}
+}
+
+func (gs *GameSession) initExploredMap() {
+	gs.ExploredMap = make([][]bool, data.GameHeight)
+	for i := range gs.ExploredMap {
+		gs.ExploredMap[i] = make([]bool, data.GameWidth)
+	}
 }
 
 func (gs *GameSession) GetLevel() *Level {
@@ -177,13 +193,22 @@ func GetGameSession() *GameSession {
 	return gs
 }
 
+// Без тумана войны
+//func RefreshMap() {
+//	lastMap := gs.makeMap()
+//	gs.mu.Lock()
+//	gs.LastMap = lastMap
+//	gs.mu.Unlock()
+//	gs.drawer.DrawMap(lastMap)
+//}
+
 func RefreshMap() {
-	gs.OriginalMap = gs.makeMap()
+	gs.LastMap = gs.makeMap()
 	gs.mu.Lock()
-	foggedMap := gs.applyFogOfWar()
-	gs.LastMap = foggedMap
+	fog := gs.applyFogOfWar()
+	gs.FoggedMap = fog
 	gs.mu.Unlock()
-	gs.drawer.DrawMap(foggedMap)
+	gs.drawer.DrawMap(fog)
 }
 
 func RefreshStats() {
