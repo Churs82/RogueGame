@@ -15,13 +15,25 @@ type GameSession struct {
 	ExploredRooms map[int]bool
 	ExploredMap   [][]bool
 	FoggedMap     GameMap
+	DataForSave   []byte
 }
 
 var gs *GameSession
 var numberLvl = counterLvl()
 
+func gameBalance() {
+	if gs.Player.Health < 40 {
+
+	} else if gs.Player.Health > 90 {
+		for _, e := range gs.Level.Enemies {
+			e.SetHealth(data.HighDifficulty)
+			e.SetDexterity(data.HighDifficulty)
+		}
+	}
+}
+
 type Saver interface {
-	SaveGame() error
+	SaveGame() []byte
 	LoadGame(gs *GameSession) error
 }
 
@@ -218,7 +230,6 @@ func RefreshStats() {
 func PlayerMove(dx, dy int) {
 	if !gs.Player.Sleep {
 		if gs.Player.Move(dx, dy) {
-			gs.saver.SaveGame()
 			RefreshMap()
 			RefreshStats()
 			EnemiesMove()
@@ -227,7 +238,7 @@ func PlayerMove(dx, dy int) {
 		gs.Player.Sleep = false
 		EnemiesMove()
 	}
-	gs.saver.SaveGame()
+	gs.DataForSave = gs.saver.SaveGame()
 }
 
 func EnemiesMove() {

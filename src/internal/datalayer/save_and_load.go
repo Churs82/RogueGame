@@ -36,7 +36,7 @@ func (e *Enemy) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (js *JSONSaver) SaveGame() error {
+func (js *JSONSaver) SaveGame() []byte {
 	gs := domain.GetGameSession()
 
 	// Convert enemies to json.RawMessage for proper serialization
@@ -59,10 +59,10 @@ func (js *JSONSaver) SaveGame() error {
 
 	data, err := json.MarshalIndent(save, "", "  ")
 	if err != nil {
-		return err
+		return data
 	}
 
-	return os.WriteFile("saveGame.json", data, 0644)
+	return data
 }
 
 func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {

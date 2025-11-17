@@ -29,6 +29,14 @@ func (e *Enemy) GetHealth() uint {
 	return e.Health
 }
 
+func (e *Enemy) SetHealth(h float64) {
+	e.Health = uint(float64(e.Health) * h)
+}
+
+func (e *Enemy) SetDexterity(d float64) {
+	e.Dexterity = uint(float64(e.Dexterity) * d)
+}
+
 func (e *Enemy) GetDexterity() uint {
 	return e.Dexterity
 }
@@ -76,6 +84,8 @@ type IEnemy interface {
 	GetType() int
 	GetPosition() Coord
 	GetHealth() uint
+	SetHealth(h float64)
+	SetDexterity(d float64)
 	chasing(IEnemy)
 	move()
 	attack()

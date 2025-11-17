@@ -153,8 +153,10 @@ const (
 
 	Weapon = 138
 
-	Exit = 140
-	Fog  = 999
+	Exit           = 140
+	Fog            = 999
+	HighDifficulty = 1.2
+	LowDifficulty  = 0.8
 )
 
 var NameTitleInventory = []string{

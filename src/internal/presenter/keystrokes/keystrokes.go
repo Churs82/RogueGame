@@ -1,6 +1,7 @@
 package keystrokes
 
 import (
+	"os"
 	"rogue/internal/domain"
 
 	gc "github.com/rthornton128/goncurses"
@@ -52,6 +53,8 @@ func MoveStrokes(key gc.Key, cancel func()) bool {
 
 	case 'q':
 		cancel()
+		gs := domain.GetGameSession()
+		os.WriteFile("saveGame.json", gs.DataForSave, 0644)
 		return false
 	}
 	return true
