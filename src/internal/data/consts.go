@@ -155,8 +155,8 @@ const (
 
 	Exit           = 140
 	Fog            = 999
-	HighDifficulty = 1.2
-	LowDifficulty  = 0.8
+	HighDifficulty = 1.3
+	LowDifficulty  = 0.7
 )
 
 var NameTitleInventory = []string{

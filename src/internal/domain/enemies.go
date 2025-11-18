@@ -77,7 +77,6 @@ func (e *Enemy) commonAttack() {
 		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength))
 		gs.drawer.WaitForSpace()
 	}
-	// debugLog(strconv.FormatUint(uint64(gs.Player.GetHealth()), 10))
 }
 
 type IEnemy interface {
@@ -96,7 +95,6 @@ type IEnemy interface {
 }
 
 func NextStep(e IEnemy) {
-
 	if e.isAngry() {
 		e.chasing(e)
 	} else {
@@ -197,9 +195,9 @@ func ConstructZombie(location Coord) *Zombie {
 				Location: location,
 			},
 			Name:      "Zombie",
-			Health:    uint(randInt(75, 100)) + gs.Level.Index*2,
-			Dexterity: uint(randInt(50, 75)) + gs.Level.Index*2,
-			Strength:  uint(randInt(5, 10)) + gs.Level.Index,
+			Health:    uint(randInt(75, 100)) + gs.Level.NumberLvl*2,
+			Dexterity: uint(randInt(50, 75)) + gs.Level.NumberLvl*2,
+			Strength:  uint(randInt(5, 10)) + gs.Level.NumberLvl,
 			Hostility: 3,
 		},
 	}
@@ -231,9 +229,9 @@ func ConstructVampire(location Coord) *Vampire {
 				Location: location,
 			},
 			Name:      "Vampire",
-			Health:    75 + gs.Level.Index*2,
-			Dexterity: 75 + gs.Level.Index*2,
-			Strength:  7 + gs.Level.Index,
+			Health:    75 + gs.Level.NumberLvl*2,
+			Dexterity: 75 + gs.Level.NumberLvl*2,
+			Strength:  7 + gs.Level.NumberLvl,
 			Hostility: 6,
 		},
 		virginity: true,
@@ -267,9 +265,9 @@ func ConstructGhost(location Coord) *Ghost {
 				Location: location,
 			},
 			Name:      "Ghost",
-			Health:    50 + gs.Level.Index*2,
-			Dexterity: 75 + gs.Level.Index*2,
-			Strength:  5 + gs.Level.Index,
+			Health:    50 + gs.Level.NumberLvl*2,
+			Dexterity: 75 + gs.Level.NumberLvl*2,
+			Strength:  5 + gs.Level.NumberLvl,
 			Hostility: 4,
 		},
 		virginity: true,
@@ -333,9 +331,9 @@ func ConstructOgre(location Coord) *Ogre {
 				Location: location,
 			},
 			Name:      "Ogre",
-			Health:    100 + gs.Level.Index*2,
-			Dexterity: 50 + gs.Level.Index*2,
-			Strength:  9 + gs.Level.Index,
+			Health:    100 + gs.Level.NumberLvl*2,
+			Dexterity: 50 + gs.Level.NumberLvl*2,
+			Strength:  9 + gs.Level.NumberLvl,
 			Hostility: 5,
 		},
 		isHit: false,
@@ -385,9 +383,9 @@ func ConstructSnake(location Coord) *Snake {
 				Location: location,
 			},
 			Name:      "Snake",
-			Health:    50 + gs.Level.Index*2,
-			Dexterity: 100 + gs.Level.Index*2,
-			Strength:  5 + gs.Level.Index,
+			Health:    50 + gs.Level.NumberLvl*2,
+			Dexterity: 100 + gs.Level.NumberLvl*2,
+			Strength:  5 + gs.Level.NumberLvl,
 			Hostility: 6,
 		},
 		lastDir: Coord{0, 0},
@@ -432,6 +430,23 @@ func getCoord(room Room) Coord {
 	return pos
 }
 
+func getCoord2(room Room) Coord {
+	var flag = true
+	var x, y int
+
+	for flag {
+		x = randInt(room.TopLeft.X, room.BottomRight.X)
+		y = randInt(room.TopLeft.Y, room.BottomRight.Y)
+		if gs.LastMap[y][x]/data.ObjectTypeMask == data.FreeSpace {
+			flag = false
+		}
+	}
+
+	pos := Coord{X: x, Y: y}
+
+	return pos
+}
+
 func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	var numberEnemys int
 	if room.getSize() <= 6 {
@@ -439,7 +454,8 @@ func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	} else if room.getSize() <= 10 {
 		numberEnemys = 1
 	} else {
-		numberEnemys = randInt(0, 2) + int(gs.Level.Index)*room.getSize()/200
+		numberEnemys = randInt(0, 2) + int(float64(gs.Level.NumberLvl)*
+			float64(room.getSize())/200.0*gs.Level.Complexity)
 	}
 
 	for j := 0; j < numberEnemys; j++ {

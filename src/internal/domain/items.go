@@ -273,14 +273,14 @@ func generateItems(room Room, itemArr []Item) []Item {
 	for j := 0; j < numberEnemys; j++ {
 		kindItem := randInt(data.Food, data.Weapon)
 		location := getCoord(room)
-		item := newItem(kindItem, location)
+		item := NewItem(kindItem, location)
 		itemArr = append(itemArr, *item)
 	}
 
 	return itemArr
 }
 
-func newItem(kindItem int, location Coord) *Item {
+func NewItem(kindItem int, location Coord) *Item {
 	switch kindItem {
 	case data.Gold:
 		return NewGold(uint(randInt(1, 10)), location)

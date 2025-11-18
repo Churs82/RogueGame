@@ -19,12 +19,20 @@ type GameSession struct {
 }
 
 var gs *GameSession
-var numberLvl = counterLvl()
+var NumberLvl = counterLvl()
 
 func gameBalance() {
-	if gs.Player.Health < 40 {
-
-	} else if gs.Player.Health > 90 {
+	if gs.Player.Health < 35 {
+		for _, e := range gs.Level.Enemies {
+			e.SetHealth(data.LowDifficulty)
+			e.SetDexterity(data.LowDifficulty)
+		}
+		gs.Level.Complexity = data.LowDifficulty
+		for _, r := range gs.Level.Rooms {
+			item := NewItem(data.HealthPotion, getCoord2(r))
+			gs.Level.Items = append(gs.Level.Items, *item)
+		}
+	} else if gs.Player.Health > 80 {
 		for _, e := range gs.Level.Enemies {
 			e.SetHealth(data.HighDifficulty)
 			e.SetDexterity(data.HighDifficulty)
@@ -40,14 +48,14 @@ type Saver interface {
 func Init(drawer Drawer, save Saver) {
 	gs = NewGameSession(drawer, save)
 	gs.GenerateLevel()
-	gs.Level.Index = numberLvl()
+	gs.Level.NumberLvl = NumberLvl()
 }
 
 func InitFromJSON(drawer Drawer, save Saver) {
 	gs = NewGameSession(drawer, save)
 	if err := gs.saver.LoadGame(gs); err != nil {
 		gs.GenerateLevel()
-		gs.Level.Index = numberLvl()
+		gs.Level.NumberLvl = NumberLvl()
 	}
 }
 
@@ -62,10 +70,11 @@ func counterLvl() func() uint {
 func GenerateNextLvl() {
 	gs.Level = *newLevel()
 	gs.GenerateLevel()
-	gs.Level.Index = numberLvl()
+	gs.Level.NumberLvl = NumberLvl()
 	gs.initExploredMap()
 	gs.initFoggedMap()
 	gs.ExploredRooms = make(map[int]bool)
+	gameBalance()
 	RefreshMap()
 	RefreshStats()
 }

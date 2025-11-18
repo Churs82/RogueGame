@@ -52,7 +52,7 @@ func (js *JSONSaver) SaveGame() []byte {
 			Enemies:     Enemies,
 			Items:       gs.Level.Items,
 			Exit:        gs.Level.Exit,
-			Index:       gs.Level.Index,
+			Index:       gs.Level.NumberLvl,
 		},
 		Player: gs.Player,
 	}
@@ -85,7 +85,7 @@ func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {
 	gs.Level.Enemies = Enemies
 	gs.Level.Items = load.Level.Items
 	gs.Level.Exit = load.Level.Exit
-	gs.Level.Index = load.Level.Index
+	gs.Level.NumberLvl = load.Level.Index
 	gs.Level.Rooms = load.Level.Rooms
 	gs.Level.Connections = load.Level.Connections
 

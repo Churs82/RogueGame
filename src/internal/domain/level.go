@@ -10,7 +10,8 @@ type Level struct {
 	Enemies     []IEnemy
 	Items       []Item
 	Exit        Entity
-	Index       uint
+	NumberLvl   uint
+	Complexity  float64
 }
 
 func newLevel() *Level {
@@ -19,6 +20,7 @@ func newLevel() *Level {
 		Connections: make([]Corridor, 0),
 		Enemies:     make([]IEnemy, 0),
 		Items:       make([]Item, 0),
+		Complexity:  1,
 	}
 }
 
