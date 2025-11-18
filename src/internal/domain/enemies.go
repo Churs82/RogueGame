@@ -430,23 +430,6 @@ func getCoord(room Room) Coord {
 	return pos
 }
 
-func getCoord2(room Room) Coord {
-	var flag = true
-	var x, y int
-
-	for flag {
-		x = randInt(room.TopLeft.X, room.BottomRight.X)
-		y = randInt(room.TopLeft.Y, room.BottomRight.Y)
-		if gs.LastMap[y][x]/data.ObjectTypeMask == data.FreeSpace {
-			flag = false
-		}
-	}
-
-	pos := Coord{X: x, Y: y}
-
-	return pos
-}
-
 func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	var numberEnemys int
 	if room.getSize() <= 6 {

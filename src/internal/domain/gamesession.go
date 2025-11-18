@@ -29,8 +29,10 @@ func gameBalance() {
 		}
 		gs.Level.Complexity = data.LowDifficulty
 		for _, r := range gs.Level.Rooms {
-			item := NewItem(data.HealthPotion, getCoord2(r))
-			gs.Level.Items = append(gs.Level.Items, *item)
+			if x := randInt(0, 1); x == 1 {
+				item := NewItem(data.HealthPotion, getCoord(r))
+				gs.Level.Items = append(gs.Level.Items, *item)
+			}
 		}
 	} else if gs.Player.Health > 80 {
 		for _, e := range gs.Level.Enemies {
