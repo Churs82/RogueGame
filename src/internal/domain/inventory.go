@@ -9,4 +9,5 @@ func OpenInventory() {
 
 	gs.drawer.NavigateInventory(&gs.Player.Backpack)
 	RefreshMap()
+	gs.drawer.DrawMessage(" ")
 }

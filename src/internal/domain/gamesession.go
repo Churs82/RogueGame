@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"rogue/internal/data"
 	"sync"
 )
@@ -67,6 +68,7 @@ func GenerateNextLvl() {
 	gs.initFoggedMap()
 	gs.ExploredRooms = make(map[int]bool)
 	RefreshMap()
+	gs.drawer.DrawMessage(fmt.Sprintf("%s, Welcome to the level %d !", GetPlayer().Name, gs.Level.Index))
 	RefreshStats()
 }
 

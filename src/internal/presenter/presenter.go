@@ -23,6 +23,7 @@ type Drawer interface {
 	NavigateInventory(store *domain.Backpack)
 	WaitForSpace()
 	Close()
+	WelcomeScreen(bool) (string, error)
 }
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {
@@ -50,11 +51,21 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 
 	drawer := drawer.NewDrawer(winMain, winStats, winMsg)
 	saver := &datalayer.JSONSaver{}
-	//ToDo, если загрузка сохранения, то эту версию:
-	//domain.InitFromJSON(drawer, saver)
 
-	domain.Init(drawer, saver)
 	drawer.Run(wg)
+
+	playerName, err := drawer.WelcomeScreen(saver.CheckSave())
+	for err != nil {
+		drawer.DrawMessage(err.Error())
+		playerName, err = drawer.WelcomeScreen(saver.CheckSave())
+	}
+
+	if playerName == "" {
+		domain.InitFromJSON(drawer, saver)
+	} else {
+		domain.Init(drawer, saver)
+		domain.GetPlayer().Name = playerName
+	}
 
 	gameLoop(ctx, drawer)
 
@@ -70,9 +81,10 @@ func End() {
 }
 
 func gameLoop(ctx context.Context, drawer Drawer) {
+
 	domain.RefreshMap()
 	domain.RefreshStats()
-	drawer.DrawMessage("Welcome to Rogue! ")
+	drawer.DrawMessage(domain.GetPlayer().Name + ", Welcome to the Rogue!")
 
 	for {
 		select {
