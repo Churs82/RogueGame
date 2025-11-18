@@ -104,31 +104,31 @@ func GetPlayer() *Character {
 	return &gs.Player
 }
 
-func (gs *GameSession) initFoggedMap() {
+func (g *GameSession) initFoggedMap() {
 	for y := 0; y < data.GameHeight; y++ {
 		for x := 0; x < data.GameWidth; x++ {
-			gs.FoggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
+			g.FoggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
 		}
 	}
 }
 
-func (gs *GameSession) initExploredMap() {
-	gs.ExploredMap = make([][]bool, data.GameHeight)
-	for i := range gs.ExploredMap {
-		gs.ExploredMap[i] = make([]bool, data.GameWidth)
+func (g *GameSession) initExploredMap() {
+	g.ExploredMap = make([][]bool, data.GameHeight)
+	for i := range g.ExploredMap {
+		g.ExploredMap[i] = make([]bool, data.GameWidth)
 	}
 }
 
-func (gs *GameSession) GetLevel() *Level {
+func GetLevel() *Level {
 	return &gs.Level
 }
 
-func (gs *GameSession) GetRoom(index int) *Room {
+func GetRoom(index int) *Room {
 	return &gs.Level.Rooms[index]
 }
 
-func (gs *GameSession) GenerateLevel() {
-	gs.Level.initField()
+func (g *GameSession) GenerateLevel() {
+	g.Level.initField()
 }
 
 func (gs *GameSession) makeMap() GameMap {
@@ -208,22 +208,21 @@ func GetGameSession() *GameSession {
 }
 
 // Без тумана войны
-//func RefreshMap() {
-//	lastMap := gs.makeMap()
-//	gs.mu.Lock()
-//	gs.LastMap = lastMap
-//	gs.mu.Unlock()
-//	gs.drawer.DrawMap(lastMap)
-//}
+// func RefreshMap() {
+// 	lastMap := gs.makeMap()
+// 	gs.mu.Lock()
+// 	gs.LastMap = lastMap
+// 	gs.mu.Unlock()
+// 	gs.drawer.DrawMap(lastMap)
+// }
 
 func RefreshMap() {
 	lastMap := gs.makeMap()
 	gs.mu.Lock()
 	gs.LastMap = lastMap
-	fog := gs.applyFogOfWar()
-	gs.FoggedMap = fog
+	gs.applyFogOfWar()
 	gs.mu.Unlock()
-	gs.drawer.DrawMap(fog)
+	gs.drawer.DrawMap(gs.FoggedMap)
 }
 
 func RefreshStats() {
