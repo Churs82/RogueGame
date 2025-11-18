@@ -217,8 +217,9 @@ func GetGameSession() *GameSession {
 //}
 
 func RefreshMap() {
-	gs.LastMap = gs.makeMap()
+	lastMap := gs.makeMap()
 	gs.mu.Lock()
+	gs.LastMap = lastMap
 	fog := gs.applyFogOfWar()
 	gs.FoggedMap = fog
 	gs.mu.Unlock()

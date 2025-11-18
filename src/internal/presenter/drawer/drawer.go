@@ -310,11 +310,10 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 }
 
 func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) *[]domain.Item {
-	d.locker.Lock()
-	defer d.locker.Unlock()
 
 	var arr *[]domain.Item
-
+	d.locker.Lock()
+	d.winMap.Clear()
 	for i := 0; i < 4; i++ {
 		if i == indexGroup {
 			d.winMap.AttrOn(goncurses.ColorPair(6))
@@ -326,7 +325,7 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 			d.winMap.AttrOff(goncurses.ColorPair(6))
 		}
 	}
-
+	d.locker.Unlock()
 	switch indexGroup {
 	case 0:
 		arr = &store.Foods
@@ -342,13 +341,10 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 }
 
 func (d *Drawer) printDropOk(ok bool) {
-	// d.locker.Lock()
-	// defer d.locker.Unlock()
-
 	if ok {
-		d.printMessage("Successfully threw the item")
+		d.DrawMessage("Successfully threw the item")
 	} else {
-		d.printMessage("I can't throw away the item, there's not enough space")
+		d.DrawMessage("I can't throw away the item, there's not enough space")
 	}
 }
 
@@ -358,7 +354,6 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 	exit := false
 
 	for !exit {
-		d.winMap.Clear()
 
 		group := d.reflectTitleGroupInventory(store, groupIndex)
 
@@ -408,7 +403,7 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 		}
 
 	}
-	d.DrawMessage("")
+	d.DrawMessage(" ")
 }
 
 func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
