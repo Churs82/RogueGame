@@ -342,8 +342,8 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 }
 
 func (d *Drawer) printDropOk(ok bool) {
-	d.locker.Lock()
-	defer d.locker.Unlock()
+	// d.locker.Lock()
+	// defer d.locker.Unlock()
 
 	if ok {
 		d.printMessage("Successfully threw the item")
