@@ -20,7 +20,6 @@ type GameSession struct {
 }
 
 var gs *GameSession
-var NumberLvl = counterLvl()
 
 func gameBalance() {
 	if gs.Player.Health < 35 {
@@ -51,29 +50,21 @@ type Saver interface {
 func Init(drawer Drawer, save Saver) {
 	gs = NewGameSession(drawer, save)
 	gs.GenerateLevel()
-	gs.Level.NumberLvl = NumberLvl()
+	gs.Level.NumberLvl = 1
 }
 
 func InitFromJSON(drawer Drawer, save Saver) {
 	gs = NewGameSession(drawer, save)
 	if err := gs.saver.LoadGame(gs); err != nil {
 		gs.GenerateLevel()
-		gs.Level.NumberLvl = NumberLvl()
-	}
-}
-
-func counterLvl() func() uint {
-	var lvl uint = 0
-	return func() uint {
-		lvl++
-		return lvl
 	}
 }
 
 func GenerateNextLvl() {
+	lvl := gs.Level.NumberLvl + 1
 	gs.Level = *newLevel()
+	gs.Level.NumberLvl = lvl
 	gs.GenerateLevel()
-	gs.Level.NumberLvl = NumberLvl()
 	gs.initExploredMap()
 	gs.initFoggedMap()
 	gs.ExploredRooms = make(map[int]bool)

@@ -12,7 +12,7 @@ type exportLvl struct {
 	Enemies     []Enemy
 	Items       []domain.Item
 	Exit        domain.Entity
-	Index       uint
+	NumberLvl   uint
 }
 
 type Enemy struct {
@@ -52,7 +52,7 @@ func (js *JSONSaver) SaveGame() []byte {
 			Enemies:     Enemies,
 			Items:       gs.Level.Items,
 			Exit:        gs.Level.Exit,
-			Index:       gs.Level.NumberLvl,
+			NumberLvl:   gs.Level.NumberLvl,
 		},
 		Player:      gs.Player,
 		ExploredMap: gs.ExploredMap,
@@ -86,7 +86,7 @@ func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {
 	gs.Level.Enemies = Enemies
 	gs.Level.Items = load.Level.Items
 	gs.Level.Exit = load.Level.Exit
-	gs.Level.NumberLvl = load.Level.Index
+	gs.Level.NumberLvl = load.Level.NumberLvl
 	gs.Level.Rooms = load.Level.Rooms
 	gs.Level.Connections = load.Level.Connections
 
