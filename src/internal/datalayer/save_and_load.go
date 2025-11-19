@@ -54,7 +54,8 @@ func (js *JSONSaver) SaveGame() []byte {
 			Exit:        gs.Level.Exit,
 			Index:       gs.Level.NumberLvl,
 		},
-		Player: gs.Player,
+		Player:      gs.Player,
+		ExploredMap: gs.ExploredMap,
 	}
 
 	data, err := json.MarshalIndent(save, "", "  ")
@@ -92,9 +93,19 @@ func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {
 	return nil
 }
 
+func (js *JSONSaver) DeleteSave() error {
+	return os.Remove("saveGame.json")
+}
+
+func (js *JSONSaver) CheckSave() bool {
+	_, err := os.Stat("saveGame.json")
+	return err == nil
+}
+
 type exportData struct {
-	Level  exportLvl
-	Player domain.Character
+	Level       exportLvl
+	Player      domain.Character
+	ExploredMap [][]bool
 }
 
 type JSONSaver struct{}

@@ -1,6 +1,7 @@
 package drawer
 
 import (
+	"errors"
 	"rogue/internal/data"
 	"rogue/internal/domain"
 	"rogue/internal/presenter/keystrokes"
@@ -86,7 +87,13 @@ func (d *Drawer) DrawMessage(msg string) {
 }
 
 func (d *Drawer) WaitForSpace() {
-	d.winMessage.Print(" Press Space to continue...")
+	d.DrawMessage("")
+	mymsg := " Press Space to continue..."
+	d.locker.Lock()
+	cursorY, cursorX := d.winMessage.CursorYX()
+	d.winMessage.Print(mymsg)
+	d.winMessage.Refresh()
+	d.locker.Unlock()
 	for {
 		select {
 		case <-d.GetExitChannel():
@@ -94,7 +101,11 @@ func (d *Drawer) WaitForSpace() {
 		default:
 			key := <-d.GetKeysChannel()
 			if keystrokes.MessageStrokes(key, d.Close) {
-				d.DrawMessage("")
+				d.locker.Lock()
+				d.winMessage.Move(cursorY, cursorX)
+				d.winMessage.Print(strings.Repeat(" ", len(mymsg)))
+				d.winMessage.Refresh()
+				d.locker.Unlock()
 				return
 			}
 		}
@@ -114,17 +125,11 @@ func (d *Drawer) refreshLoop(wg *sync.WaitGroup) {
 		case <-d.exitChannel:
 			return
 		case GM := <-d.mapChannnel:
-			d.locker.Lock()
 			d.printMap(GM)
-			d.locker.Unlock()
 		case GS := <-d.statsChannnel:
-			d.locker.Lock()
 			d.printStats(GS)
-			d.locker.Unlock()
 		case msg := <-d.messageChannnel:
-			d.locker.Lock()
 			d.printMessage(msg)
-			d.locker.Unlock()
 		}
 	}
 }
@@ -144,14 +149,11 @@ func (d *Drawer) keyListener(wg *sync.WaitGroup) {
 			}
 		}
 		select {
-		case <-d.keysChannel:
-			return
 		case <-d.exitChannel:
 			return
-		case <-d.exitChannel:
-			return
-		default:
 		case d.keysChannel <- key:
+
+		default:
 		}
 
 	}
@@ -167,9 +169,10 @@ func (d *Drawer) getKey() goncurses.Key {
 }
 
 func (d *Drawer) printMap(GM domain.GameMap) {
+	d.locker.Lock()
+	defer d.locker.Unlock()
 	d.winMap.Erase()
 	d.winMap.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
-
 	var indexChar int
 	d.winMap.AttrOn(goncurses.A_BOLD)
 	for y, a := range GM {
@@ -191,6 +194,8 @@ func (d *Drawer) printMap(GM domain.GameMap) {
 }
 
 func (d *Drawer) printStats(GS domain.GameStats) {
+	d.locker.Lock()
+	defer d.locker.Unlock()
 	d.winStats.Erase()
 	d.statsPrintTitle()
 	d.winStats.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LLCORNER, goncurses.ACS_LRCORNER)
@@ -203,9 +208,15 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 }
 
 func (d *Drawer) printMessage(msg string) {
+	if msg == "" {
+		return
+	}
+	d.locker.Lock()
+	defer d.locker.Unlock()
 	d.winMessage.Erase()
 	d.winMessage.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_ULCORNER, goncurses.ACS_URCORNER, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
 	d.winMessage.MovePrint(1, 1, msg)
+
 	d.winMessage.Refresh()
 }
 
@@ -294,16 +305,15 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	win.MovePrint(22, 40, "Use - (U)   Drop - (B)")
 	win.AttrOff(goncurses.ColorPair(5))
 
-	d.winMap.MovePrint(data.MainWindowHeight-2, 49, len(store), " / 9")
+	win.MovePrint(data.MainWindowHeight-2, 49, len(store), " / 9")
 	win.Refresh()
 }
 
 func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup int) *[]domain.Item {
-	d.locker.Lock()
-	defer d.locker.Unlock()
 
 	var arr *[]domain.Item
-
+	d.locker.Lock()
+	d.winMap.Clear()
 	for i := 0; i < 4; i++ {
 		if i == indexGroup {
 			d.winMap.AttrOn(goncurses.ColorPair(6))
@@ -315,7 +325,7 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 			d.winMap.AttrOff(goncurses.ColorPair(6))
 		}
 	}
-
+	d.locker.Unlock()
 	switch indexGroup {
 	case 0:
 		arr = &store.Foods
@@ -331,13 +341,10 @@ func (d *Drawer) reflectTitleGroupInventory(store *domain.Backpack, indexGroup i
 }
 
 func (d *Drawer) printDropOk(ok bool) {
-	d.locker.Lock()
-	defer d.locker.Unlock()
-
 	if ok {
-		d.printMessage("Successfully threw the item")
+		d.DrawMessage("Successfully threw the item")
 	} else {
-		d.printMessage("I can't throw away the item, there's not enough space")
+		d.DrawMessage("I can't throw away the item, there's not enough space")
 	}
 }
 
@@ -347,7 +354,6 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 	exit := false
 
 	for !exit {
-		d.winMap.Clear()
 
 		group := d.reflectTitleGroupInventory(store, groupIndex)
 
@@ -397,5 +403,35 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 		}
 
 	}
-	d.DrawMessage("")
+	d.DrawMessage(" ")
+}
+
+func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
+	win := d.winMap
+	d.locker.Lock()
+	defer d.locker.Unlock()
+	win.Erase()
+	win.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+
+	win.MovePrintln(1, 2, "-- What's your name, hero?")
+	win.MovePrint(3, 2, "-->")
+	if haveSave {
+		Y, X := win.CursorYX()
+		win.MovePrint(10, 2, "* Press enter to load saved game")
+		win.Move(Y, X)
+	}
+	win.Refresh()
+
+	goncurses.CBreak(false)
+	goncurses.Echo(true)
+
+	name, err = win.GetString(32)
+	if !haveSave && name == "" {
+		err = errors.New("Name can't be empty")
+	}
+	goncurses.CBreak(true)
+	goncurses.Echo(false)
+
+	return
+
 }

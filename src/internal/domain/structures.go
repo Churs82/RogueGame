@@ -15,6 +15,7 @@ func (c *Coord) Add(a Coord) {
 type Entity struct {
 	Location Coord
 	eType    int
+	Name     string
 }
 
 func (e *Entity) GetType() int {

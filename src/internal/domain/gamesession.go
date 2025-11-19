@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"rogue/internal/data"
 	"sync"
 )
@@ -78,6 +79,7 @@ func GenerateNextLvl() {
 	gs.ExploredRooms = make(map[int]bool)
 	gameBalance()
 	RefreshMap()
+	gs.drawer.DrawMessage(fmt.Sprintf("%s, Welcome to the level %d !", GetPlayer().Name, gs.Level.Index))
 	RefreshStats()
 }
 
@@ -113,31 +115,31 @@ func GetPlayer() *Character {
 	return &gs.Player
 }
 
-func (gs *GameSession) initFoggedMap() {
+func (g *GameSession) initFoggedMap() {
 	for y := 0; y < data.GameHeight; y++ {
 		for x := 0; x < data.GameWidth; x++ {
-			gs.FoggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
+			g.FoggedMap[y][x] = data.Fog * data.ObjectSubTypeMask
 		}
 	}
 }
 
-func (gs *GameSession) initExploredMap() {
-	gs.ExploredMap = make([][]bool, data.GameHeight)
-	for i := range gs.ExploredMap {
-		gs.ExploredMap[i] = make([]bool, data.GameWidth)
+func (g *GameSession) initExploredMap() {
+	g.ExploredMap = make([][]bool, data.GameHeight)
+	for i := range g.ExploredMap {
+		g.ExploredMap[i] = make([]bool, data.GameWidth)
 	}
 }
 
-func (gs *GameSession) GetLevel() *Level {
+func GetLevel() *Level {
 	return &gs.Level
 }
 
-func (gs *GameSession) GetRoom(index int) *Room {
+func GetRoom(index int) *Room {
 	return &gs.Level.Rooms[index]
 }
 
-func (gs *GameSession) GenerateLevel() {
-	gs.Level.initField()
+func (g *GameSession) GenerateLevel() {
+	g.Level.initField()
 }
 
 func (gs *GameSession) makeMap() GameMap {
@@ -217,21 +219,21 @@ func GetGameSession() *GameSession {
 }
 
 // Без тумана войны
-//func RefreshMap() {
-//	lastMap := gs.makeMap()
-//	gs.mu.Lock()
-//	gs.LastMap = lastMap
-//	gs.mu.Unlock()
-//	gs.drawer.DrawMap(lastMap)
-//}
+// func RefreshMap() {
+// 	lastMap := gs.makeMap()
+// 	gs.mu.Lock()
+// 	gs.LastMap = lastMap
+// 	gs.mu.Unlock()
+// 	gs.drawer.DrawMap(lastMap)
+// }
 
 func RefreshMap() {
-	gs.LastMap = gs.makeMap()
+	lastMap := gs.makeMap()
 	gs.mu.Lock()
-	fog := gs.applyFogOfWar()
-	gs.FoggedMap = fog
+	gs.LastMap = lastMap
+	gs.applyFogOfWar()
 	gs.mu.Unlock()
-	gs.drawer.DrawMap(fog)
+	gs.drawer.DrawMap(gs.FoggedMap)
 }
 
 func RefreshStats() {

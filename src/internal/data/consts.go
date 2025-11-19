@@ -105,15 +105,16 @@ const (
 
 const (
 	//типы объектов с которыми невозможно взаимоействие
-	Construction = 0
-
-	Nothing  = 00
-	UlCorner = 01
-	UrCorner = 02
-	BlCorner = 03
-	BrCorner = 04
-	Vline    = 05
-	Hline    = 06
+	Construction = 00
+	//ничего
+	Nothing = 000
+	//стены
+	UlCorner = 001
+	UrCorner = 002
+	BlCorner = 003
+	BrCorner = 004
+	Vline    = 005
+	Hline    = 006
 
 	//типы объектов с которыми возможно взаимоействие
 	//по которым ходят
@@ -128,8 +129,7 @@ const (
 	Enemy = 12
 
 	//подтипы
-	Player = 110
-
+	Player         = 110
 	Zombie         = 120
 	Vampire        = 121
 	Ghost          = 122

@@ -68,7 +68,7 @@ func (c *Character) Move(dx, dy int) bool {
 			c.attack(enemy.Me())
 			if enemy.GetHealth() == 0 {
 				// gs.GetLevel().DeleteEnemy(gs.LastMap[newY][newX] % data.ObjectSubTypeMask)
-				gs.GetLevel().DeleteEnemies(enemy)
+				GetLevel().DeleteEnemies(enemy)
 			}
 		}
 		return true
