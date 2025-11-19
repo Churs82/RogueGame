@@ -79,7 +79,7 @@ func GenerateNextLvl() {
 	gs.ExploredRooms = make(map[int]bool)
 	gameBalance()
 	RefreshMap()
-	gs.drawer.DrawMessage(fmt.Sprintf("%s, Welcome to the level %d !", GetPlayer().Name, gs.Level.Index))
+	gs.drawer.DrawMessage(fmt.Sprintf("%s, Welcome to the level %d !", GetPlayer().Name, gs.Level.NumberLvl))
 	RefreshStats()
 }
 
