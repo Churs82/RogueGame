@@ -50,6 +50,8 @@ var Pixels = map[int]gc.Char{
 	Ogre:           'O', // огр
 	Snake:          's', // змей
 	InvisibleGhost: 0,   // невидимый призрак
+	Mimic:          '^',
+	RealMimic:      'm',
 
 	Gold:            '$',
 	Food:            '*',
@@ -79,11 +81,13 @@ var PixelsColors = map[int]int16{
 	Player: 6, // игрок
 	Exit:   3,
 
-	Zombie:  3, // зомби
-	Vampire: 2, // вампир
-	Ghost:   1, // призрак
-	Ogre:    5, // огр
-	Snake:   1, // змей
+	Zombie:    3, // зомби
+	Vampire:   2, // вампир
+	Ghost:     1, // призрак
+	Ogre:      5, // огр
+	Snake:     1, // змей
+	Mimic:     7,
+	RealMimic: 1,
 	// InvisibleGhost: -1,   // невидимый призрак
 
 	Gold:            7,
@@ -135,7 +139,9 @@ const (
 	Ghost          = 122
 	Ogre           = 123
 	Snake          = 124
-	InvisibleGhost = 125
+	Mimic          = 125
+	InvisibleGhost = 126
+	RealMimic      = 127
 
 	//предметы, на них можно наступить и забрать
 	Item = 13

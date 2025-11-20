@@ -102,13 +102,6 @@ func NextStep(e IEnemy) {
 	}
 }
 
-// Проверяет, находятся ли две точки рядом (4 направления) Это нужно?
-// func areAdjacent(a, b Coord) bool {
-// 	dx := abs(a.X - b.X)
-// 	dy := abs(a.Y - b.Y)
-// 	return (dx+dy == 1)
-// }
-
 func DebugLog(msg string) { //ToDo пока не удалять, для отладки
 	f, err := os.OpenFile("debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
@@ -129,7 +122,6 @@ func (e *Enemy) hit() bool {
 	} else {
 		return randInt(0, 100)+(baseChance*diffdex/100) >= 100-baseChance
 	}
-
 }
 
 func (e *Enemy) chasing(enemy IEnemy) {
@@ -143,6 +135,10 @@ func (e *Enemy) chasing(enemy IEnemy) {
 
 	if enemy.Me().eType == data.InvisibleGhost {
 		enemy.Me().eType = data.Ghost
+	}
+
+	if distance <= 3 && e.GetType() == data.Mimic {
+		e.eType = data.RealMimic
 	}
 
 	if distance < 2 {
@@ -340,18 +336,18 @@ func ConstructOgre(location Coord) *Ogre {
 	}
 }
 
-func (e *Ogre) move() {
+func (o *Ogre) move() {
 	directions := [8]Coord{{2, 0}, {2, 2}, {2, -2}, {0, 2}, {0, -2}, {-2, 0}, {-2, 2}, {-2, -2}}
 	var possibilities []Coord
 	for _, dir := range directions {
-		newpos := e.Location
+		newpos := o.Location
 		newpos.Add(dir)
-		if coor, ok := commonMoveSpecificPlace(gs.LastMap, newpos.X, newpos.Y); ok && CanMoveDirectly(gs.LastMap, e.Location, newpos) {
+		if coor, ok := commonMoveSpecificPlace(gs.LastMap, newpos.X, newpos.Y); ok && CanMoveDirectly(gs.LastMap, o.Location, newpos) {
 			possibilities = append(possibilities, coor)
 		}
 	}
 	if len(possibilities) > 0 {
-		e.Location = possibilities[randInt(0, len(possibilities)-1)]
+		o.Location = possibilities[randInt(0, len(possibilities)-1)]
 	}
 }
 
@@ -421,6 +417,37 @@ func (s *Snake) isVisible() bool {
 	return true
 }
 
+// ==================  Mimic  ==================
+type Mimic struct {
+	Enemy
+}
+
+func ConstructMimic(location Coord) *Mimic {
+	return &Mimic{
+		Enemy: Enemy{
+			Entity: Entity{
+				eType:    data.Mimic,
+				Location: location,
+			},
+			Name:      "Mimic",
+			Health:    uint(randInt(75, 100)) + gs.Level.NumberLvl*2,
+			Dexterity: 75 + gs.Level.NumberLvl*2,
+			Strength:  5 + gs.Level.NumberLvl,
+			Hostility: 4,
+		},
+	}
+}
+
+func (m *Mimic) isVisible() bool {
+	return true
+}
+
+func (m *Mimic) move() {}
+
+func (m *Mimic) attack() {
+	m.commonAttack()
+}
+
 // ==================  Utils  ==================
 func getCoord(room Room) Coord {
 	x := randInt(room.TopLeft.X, room.BottomRight.X)
@@ -442,7 +469,7 @@ func generateEnemy(room Room, enemyArr []IEnemy) []IEnemy {
 	}
 
 	for j := 0; j < numberEnemys; j++ {
-		kindEnemy := randInt(data.Zombie, data.Snake)
+		kindEnemy := randInt(data.Zombie, data.Mimic)
 		location := getCoord(room)
 		enemy := NewEnemy(kindEnemy, location)
 		enemyArr = append(enemyArr, enemy)
@@ -462,6 +489,8 @@ func NewEnemy(kindEnemy int, location Coord) IEnemy {
 		return ConstructOgre(location)
 	case data.Snake:
 		return ConstructSnake(location)
+	case data.Mimic:
+		return ConstructMimic(location)
 	default:
 		return ConstructZombie(location)
 	}
