@@ -51,6 +51,7 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 
 	drawer := drawer.NewDrawer(winMain, winStats, winMsg)
 	saver := &datalayer.JSONSaver{}
+	leaderboard := &datalayer.LeaderboardManagerImpl{}
 
 	drawer.Run(wg)
 
@@ -61,9 +62,9 @@ func Init(ctx context.Context, wg *sync.WaitGroup) {
 	}
 
 	if playerName == "" {
-		domain.InitFromJSON(drawer, saver)
+		domain.InitFromJSON(drawer, saver, leaderboard)
 	} else {
-		domain.Init(drawer, saver)
+		domain.Init(drawer, saver, leaderboard)
 		domain.GetPlayer().Name = playerName
 	}
 

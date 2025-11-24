@@ -13,6 +13,7 @@ type GameSession struct {
 	LastMap       GameMap
 	mu            sync.RWMutex
 	saver         Saver
+	leaderboard   LeaderboardManager
 	ExploredRooms map[int]bool
 	ExploredMap   [][]bool
 	FoggedMap     GameMap
@@ -47,14 +48,18 @@ type Saver interface {
 	LoadGame(gs *GameSession) error
 }
 
-func Init(drawer Drawer, save Saver) {
-	gs = NewGameSession(drawer, save)
+type LeaderboardManager interface {
+	AddPlayerToLeaderboard(player *Character)
+}
+
+func Init(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
+	gs = NewGameSession(drawer, save, leaderboard)
 	gs.GenerateLevel()
 	gs.Level.NumberLvl = 1
 }
 
-func InitFromJSON(drawer Drawer, save Saver) {
-	gs = NewGameSession(drawer, save)
+func InitFromJSON(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
+	gs = NewGameSession(drawer, save, leaderboard)
 	if err := gs.saver.LoadGame(gs); err != nil {
 		gs.GenerateLevel()
 	}
@@ -64,6 +69,19 @@ func GenerateNextLvl() {
 	lvl := gs.Level.NumberLvl + 1
 	gs.Level = *newLevel()
 	gs.Level.NumberLvl = lvl
+
+	// Check if player reached level 22 and add to leaderboard
+	if gs.Level.NumberLvl >= 22 {
+		// Add player to leaderboard when they reach level 22
+		CheckGameOverAndAddToLeaderboard()
+
+		// Show message and end the game
+		gs.drawer.DrawMessage(fmt.Sprintf("Congratulations %s! You reached level 22 with %d gold!", GetPlayer().Name, gs.Player.Gold))
+		gs.drawer.WaitForSpace()
+		gs.drawer.Close()
+		return
+	}
+
 	gs.GenerateLevel()
 	gs.initExploredMap()
 	gs.initFoggedMap()
@@ -77,13 +95,14 @@ func GenerateNextLvl() {
 func End() {
 }
 
-func NewGameSession(drawer Drawer, save Saver) *GameSession {
+func NewGameSession(drawer Drawer, save Saver, leaderboard LeaderboardManager) *GameSession {
 	gs := &GameSession{
 		Player:        *newCharacter(),
 		Level:         *newLevel(),
 		drawer:        drawer,
 		mu:            sync.RWMutex{},
 		saver:         save,
+		leaderboard:   leaderboard,
 		ExploredRooms: make(map[int]bool),
 	}
 
@@ -263,5 +282,17 @@ func (gs *GameSession) getStats() GameStats {
 		Gold:    player.Gold,
 		Dex:     player.Dexterity,
 		WpnStr:  player.CurrentWeapon.Value,
+	}
+}
+
+// CheckGameOverAndAddToLeaderboard checks if the player died or reached level 22 and adds them to the leaderboard
+func CheckGameOverAndAddToLeaderboard() {
+	player := GetPlayer()
+
+	// Check if player should be added to leaderboard (died or reached level 22)
+	if player.GetHealth() <= 0 || player.GetLevel() >= 22 {
+		if gs.leaderboard != nil {
+			gs.leaderboard.AddPlayerToLeaderboard(player)
+		}
 	}
 }
