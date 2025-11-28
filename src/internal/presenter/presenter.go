@@ -24,6 +24,7 @@ type Drawer interface {
 	WaitForSpace()
 	Close()
 	WelcomeScreen(bool) (string, error)
+	DrawLeaderboard()
 }
 
 func Init(ctx context.Context, wg *sync.WaitGroup) {

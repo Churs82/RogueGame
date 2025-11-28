@@ -69,11 +69,16 @@ func (e *Enemy) commonMove() {
 func (e *Enemy) commonAttack() {
 	if gs.Player.Health <= e.Strength {
 		//ToDo GameOver
-		gs.drawer.DrawMessage("You are dead")
+		gs.drawer.DrawMessage("You have been killed by " + e.GetName())
 		gs.drawer.WaitForSpace()
 
 		// Check if player should be added to leaderboard and add them
-		CheckGameOverAndAddToLeaderboard()
+		if gs.leaderboard != nil {
+			gs.leaderboard.AddPlayerToLeaderboard(&gs.Player)
+		}
+
+		gs.drawer.DrawLeaderboard()
+		gs.drawer.WaitForSpace()
 
 		gs.drawer.Close()
 	} else {

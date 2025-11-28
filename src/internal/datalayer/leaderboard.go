@@ -101,23 +101,6 @@ func (lb *Leaderboard) AddOrUpdateEntry(playerName string, gold uint, level uint
 	}
 }
 
-// AddOrUpdateEntryFromPlayer creates a leaderboard entry from the current player's game state
-func (lb *Leaderboard) AddOrUpdateEntryFromPlayer(player *domain.Character) {
-	if player != nil {
-		lb.AddOrUpdateEntry(player.Name, player.Gold, player.GetLevel())
-	}
-}
-
-// ShouldAddToLeaderboard checks if the player's game ended and they should be added to leaderboard
-func ShouldAddToLeaderboard(player *domain.Character) bool {
-	if player == nil {
-		return false
-	}
-
-	// Player should be added to leaderboard if they died (health <= 0) or reached level 22
-	return player.GetHealth() <= 0 || player.GetLevel() >= LevelThreshold
-}
-
 // GetTopEntries returns the top entries from the leaderboard
 func (lb *Leaderboard) GetTopEntries() []LeaderboardEntry {
 	return lb.Entries
@@ -144,4 +127,15 @@ func (lbm *LeaderboardManagerImpl) AddPlayerToLeaderboard(player *domain.Charact
 
 	// Save the updated leaderboard
 	leaderboard.Save("leaderboard.json")
+}
+
+func (lbm *LeaderboardManagerImpl) GetLeaderboard() *Leaderboard {
+	// Load the existing leaderboard
+	leaderboard, err := LoadLeaderboard("leaderboard.json")
+	if err != nil {
+		// If there's an error loading the leaderboard, create a new one
+		leaderboard = NewLeaderboard()
+	}
+
+	return leaderboard
 }

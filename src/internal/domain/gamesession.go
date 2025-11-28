@@ -73,7 +73,9 @@ func GenerateNextLvl() {
 	// Check if player reached level 22 and add to leaderboard
 	if gs.Level.NumberLvl >= 22 {
 		// Add player to leaderboard when they reach level 22
-		CheckGameOverAndAddToLeaderboard()
+		if gs.leaderboard != nil {
+			gs.leaderboard.AddPlayerToLeaderboard(&gs.Player)
+		}
 
 		// Show message and end the game
 		gs.drawer.DrawMessage(fmt.Sprintf("Congratulations %s! You reached level 22 with %d gold!", GetPlayer().Name, gs.Player.Gold))
@@ -119,6 +121,7 @@ type Drawer interface {
 	WaitForSpace()
 	Close()
 	NavigateInventory(store *Backpack)
+	DrawLeaderboard()
 }
 
 func GetPlayer() *Character {
@@ -282,17 +285,5 @@ func (gs *GameSession) getStats() GameStats {
 		Gold:    player.Gold,
 		Dex:     player.Dexterity,
 		WpnStr:  player.CurrentWeapon.Value,
-	}
-}
-
-// CheckGameOverAndAddToLeaderboard checks if the player died or reached level 22 and adds them to the leaderboard
-func CheckGameOverAndAddToLeaderboard() {
-	player := GetPlayer()
-
-	// Check if player should be added to leaderboard (died or reached level 22)
-	if player.GetHealth() <= 0 || player.GetLevel() >= 22 {
-		if gs.leaderboard != nil {
-			gs.leaderboard.AddPlayerToLeaderboard(player)
-		}
 	}
 }

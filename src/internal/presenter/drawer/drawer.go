@@ -2,12 +2,13 @@ package drawer
 
 import (
 	"errors"
+	"fmt"
 	"rogue/internal/data"
+	"rogue/internal/datalayer"
 	"rogue/internal/domain"
 	"rogue/internal/presenter/keystrokes"
-	"sync"
-
 	"strings"
+	"sync"
 
 	"github.com/rthornton128/goncurses"
 )
@@ -172,7 +173,7 @@ func (d *Drawer) printMap(GM domain.GameMap) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 	d.winMap.Erase()
-	d.winMap.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+	mapBorder(d.winMap)
 	var indexChar int
 	d.winMap.AttrOn(goncurses.A_BOLD)
 	for y, a := range GM {
@@ -198,7 +199,7 @@ func (d *Drawer) printStats(GS domain.GameStats) {
 	defer d.locker.Unlock()
 	d.winStats.Erase()
 	d.statsPrintTitle()
-	d.winStats.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LLCORNER, goncurses.ACS_LRCORNER)
+	statsBorder(d.winStats)
 	d.winStats.MovePrintf(1, 8, "%d", GS.Level)
 	d.winStats.MovePrintf(1, 18, "%d(%d)", GS.Hits, GS.HitsMax)
 	d.winStats.MovePrintf(1, 32, "%d + %d", GS.Str, GS.WpnStr)
@@ -214,7 +215,7 @@ func (d *Drawer) printMessage(msg string) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 	d.winMessage.Erase()
-	d.winMessage.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_ULCORNER, goncurses.ACS_URCORNER, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+	messageBorder(d.winMessage)
 	d.winMessage.MovePrint(1, 1, msg)
 
 	d.winMessage.Refresh()
@@ -260,7 +261,7 @@ func (d *Drawer) PrintInventory(store []domain.Item, selected int) {
 	defer d.locker.Unlock()
 	win := d.winMap
 
-	win.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+	mapBorder(d.winMap)
 
 	if len(store) == 0 {
 		win.MovePrint(11, 50, "empty")
@@ -411,7 +412,7 @@ func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 	d.locker.Lock()
 	defer d.locker.Unlock()
 	win.Erase()
-	win.Border(goncurses.ACS_VLINE, goncurses.ACS_VLINE, goncurses.ACS_HLINE, goncurses.ACS_HLINE, goncurses.ACS_LTEE, goncurses.ACS_RTEE, goncurses.ACS_LTEE, goncurses.ACS_RTEE)
+	mapBorder(win)
 
 	win.MovePrintln(1, 2, "-- What's your name, hero?")
 	win.MovePrint(3, 2, "-->")
@@ -434,4 +435,25 @@ func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 
 	return
 
+}
+
+func (d *Drawer) DrawLeaderboard() {
+	lbm := &datalayer.LeaderboardManagerImpl{}
+	lb := lbm.GetLeaderboard()
+
+	d.locker.Lock()
+	defer d.locker.Unlock()
+	win := d.winMap
+	win.Erase()
+	mapBorder(win)
+
+	win.MovePrintln(1, 2, "-- Leaderboard")
+	win.MovePrint(3, 2, "-->")
+	for index, entry := range lb.GetTopEntries() {
+		win.MovePrint(index+4, 2, fmt.Sprintf("%d. %s", index+1, entry.PlayerName))
+		win.MovePrint(index+4, 30, fmt.Sprintf("%d", entry.GoldCollected))
+		win.MovePrint(index+4, 40, fmt.Sprintf("%d", entry.DungeonLevel))
+	}
+
+	win.Refresh()
 }
