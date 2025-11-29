@@ -1,9 +1,5 @@
 package domain
 
-type IItem interface {
-	GetName() string
-}
-
 func OpenInventory() {
 	gs.drawer.DrawMessage("Player's backpack. Press Space to return.")
 

@@ -21,16 +21,16 @@ func MessageStrokes(key gc.Key, cancel func()) bool {
 func MoveStrokes(key gc.Key, cancel func()) bool {
 
 	switch key {
-	case gc.KEY_LEFT, 'a', '4':
+	case gc.KEY_LEFT, 'a', 'A', '4':
 		domain.PlayerMove(-1, 0)
 
-	case gc.KEY_RIGHT, 'd', '6':
+	case gc.KEY_RIGHT, 'd', 'D', '6':
 		domain.PlayerMove(1, 0)
 
-	case gc.KEY_UP, 'w', '8':
+	case gc.KEY_UP, 'w', 'W', '8':
 		domain.PlayerMove(0, -1)
 
-	case gc.KEY_DOWN, 's', '2':
+	case gc.KEY_DOWN, 's', 'S', '2':
 		domain.PlayerMove(0, 1)
 
 	case gc.KEY_PAGEUP, '9':
@@ -50,6 +50,9 @@ func MoveStrokes(key gc.Key, cancel func()) bool {
 
 	case 'i', 'I':
 		domain.OpenInventory()
+
+	case 'l', 'L':
+		domain.ShowLeaderBoard()
 
 	case 'q':
 		cancel()

@@ -409,13 +409,15 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 
 func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 	win := d.winMap
-	d.locker.Lock()
-	defer d.locker.Unlock()
+
 	win.Erase()
 	mapBorder(win)
-
-	win.MovePrintln(1, 2, "-- What's your name, hero?")
-	win.MovePrint(3, 2, "-->")
+	statsBorder(d.winStats)
+	d.winStats.Refresh()
+	d.printMessage("Welcome to the Dungeon! What`s your name, hero?")
+	d.locker.Lock()
+	defer d.locker.Unlock()
+	win.MovePrint(2, 2, ">")
 	if haveSave {
 		Y, X := win.CursorYX()
 		win.MovePrint(10, 2, "* Press enter to load saved game")
