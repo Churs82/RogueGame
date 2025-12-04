@@ -223,7 +223,7 @@ func (z *Zombie) isVisible() bool {
 // ==================  Vampire  ==================
 type Vampire struct {
 	Enemy
-	virginity bool
+	Virginity bool
 }
 
 func ConstructVampire(location Coord) *Vampire {
@@ -239,7 +239,7 @@ func ConstructVampire(location Coord) *Vampire {
 			Strength:  7 + gs.Level.NumberLvl,
 			Hostility: 6,
 		},
-		virginity: true,
+		Virginity: true,
 	}
 }
 
@@ -259,7 +259,7 @@ func (v *Vampire) isVisible() bool {
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
-	virginity bool
+	Virginity bool
 }
 
 func ConstructGhost(location Coord) *Ghost {
@@ -275,7 +275,7 @@ func ConstructGhost(location Coord) *Ghost {
 			Strength:  5 + gs.Level.NumberLvl,
 			Hostility: 4,
 		},
-		virginity: true,
+		Virginity: true,
 	}
 }
 
@@ -284,7 +284,7 @@ func (g *Ghost) move() {
 	bounds[0] = g.Location
 	bounds[1] = g.Location
 
-	if g.virginity && randInt(0, 10) > 7 {
+	if g.Virginity && randInt(0, 10) > 7 {
 		if g.eType == data.InvisibleGhost {
 			g.eType = data.Ghost
 		} else {
@@ -312,11 +312,11 @@ func (g *Ghost) move() {
 
 func (g *Ghost) attack() {
 	g.commonAttack()
-	g.virginity = false
+	g.Virginity = false
 }
 
 func (g *Ghost) isVisible() bool {
-	if !g.virginity {
+	if !g.Virginity {
 		g.eType = data.Ghost
 	}
 	return g.eType != data.InvisibleGhost
@@ -325,7 +325,7 @@ func (g *Ghost) isVisible() bool {
 // ==================  Ogre  ==================
 type Ogre struct {
 	Enemy
-	isHit bool
+	IsHit bool `json:"IsHit"`
 }
 
 func ConstructOgre(location Coord) *Ogre {
@@ -341,7 +341,7 @@ func ConstructOgre(location Coord) *Ogre {
 			Strength:  9 + gs.Level.NumberLvl,
 			Hostility: 5,
 		},
-		isHit: false,
+		IsHit: false,
 	}
 }
 
@@ -362,11 +362,11 @@ func (o *Ogre) move() {
 
 func (o *Ogre) attack() {
 
-	if !o.isHit {
-		o.isHit = true
+	if !o.IsHit {
+		o.IsHit = true
 		o.commonAttack()
 	} else {
-		o.isHit = false
+		o.IsHit = false
 	}
 }
 
@@ -377,7 +377,7 @@ func (o *Ogre) isVisible() bool {
 // ==================  Snake  ==================
 type Snake struct {
 	Enemy
-	lastDir Coord
+	LastDir Coord `json:"lastDir"`
 }
 
 func ConstructSnake(location Coord) *Snake {
@@ -393,7 +393,7 @@ func ConstructSnake(location Coord) *Snake {
 			Strength:  5 + gs.Level.NumberLvl,
 			Hostility: 6,
 		},
-		lastDir: Coord{0, 0},
+		LastDir: Coord{0, 0},
 	}
 }
 
@@ -401,7 +401,7 @@ func (s *Snake) move() {
 	directions := [4]Coord{{1, 1}, {-1, 1}, {-1, -1}, {1, -1}}
 	var possibilities []Coord
 	for _, dir := range directions {
-		if dir != s.lastDir {
+		if dir != s.LastDir {
 			if coor, ok := commonMoveSpecificPlace(gs.LastMap, s.Location.X+dir.X, s.Location.Y+dir.Y); ok && CanMoveDirectly(gs.LastMap, s.Location, coor) {
 				possibilities = append(possibilities, coor)
 			}
