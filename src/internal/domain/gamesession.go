@@ -54,14 +54,13 @@ type LeaderboardManager interface {
 
 func Init(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
 	gs = NewGameSession(drawer, save, leaderboard)
-	gs.GenerateLevel()
-	gs.Level.NumberLvl = 1
+	GenerateNextLvl()
 }
 
 func InitFromJSON(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
 	gs = NewGameSession(drawer, save, leaderboard)
 	if err := gs.saver.LoadGame(gs); err != nil {
-		gs.GenerateLevel()
+		GenerateNextLvl()
 	}
 }
 

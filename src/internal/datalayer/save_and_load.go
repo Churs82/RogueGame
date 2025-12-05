@@ -103,7 +103,8 @@ func (js *JSONSaver) CheckSave() bool {
 }
 
 type exportData struct {
-	Level       exportLvl
+	Level exportLvl
+
 	Player      domain.Character
 	ExploredMap [][]bool
 }

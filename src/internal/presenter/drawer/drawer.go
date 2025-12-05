@@ -409,7 +409,8 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 
 func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 	win := d.winMap
-
+	d.locker.Lock()
+	defer d.locker.Unlock()
 	win.Erase()
 	mapBorder(win)
 	statsBorder(d.winStats)
@@ -441,6 +442,7 @@ func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 
 func (d *Drawer) DrawLeaderboard() {
 	lbm := &datalayer.LeaderboardManagerImpl{}
+	lbm.AddPlayerToLeaderboard(domain.GetPlayer())
 	lb := lbm.GetLeaderboard()
 
 	d.locker.Lock()
