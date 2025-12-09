@@ -35,7 +35,13 @@ func NewDrawer(winMap *goncurses.Window, winStats *goncurses.Window, winMessage 
 }
 
 func (d *Drawer) Close() {
-	close(d.exitChannel)
+	select {
+	case <-d.exitChannel:
+		return
+	default:
+		close(d.exitChannel)
+	}
+	domain.WriteSave()
 	for {
 		select {
 		case <-d.keysChannel:
@@ -50,6 +56,7 @@ func (d *Drawer) Close() {
 			return
 		}
 	}
+
 }
 
 func (d *Drawer) GetExitChannel() chan struct{} {

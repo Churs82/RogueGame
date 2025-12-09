@@ -123,11 +123,12 @@ func (c *Character) attack(e IEnemy) {
 		if enemy.Health <= damage {
 			enemy.Health = 0
 			c.Gold += enemy.Health + enemy.Strength + enemy.Dexterity
+			gs.drawer.DrawMessage(fmt.Sprintf("You killed %s", e.GetName()))
 		} else {
 			enemy.Health -= damage
+			gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.GetName(), damage, e.GetHealth()))
 		}
 		c.HitsGiven++
-		gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.GetName(), damage, e.GetHealth()))
 	} else {
 		gs.drawer.DrawMessage(fmt.Sprintf("You tryed to hit %s but missed", e.GetName()))
 	}

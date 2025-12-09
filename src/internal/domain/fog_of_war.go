@@ -97,7 +97,7 @@ func (g *GameSession) applyFogOfWar() {
 
 	for y := 0; y < data.GameHeight; y++ {
 		for x := 0; x < data.GameWidth; x++ {
-			if g.ExploredMap[y][x] {
+			if g.ExploredMap[Coord{X: x, Y: y}] {
 				// изучено, но не видно - коридоры
 				if g.LastMap[y][x]/data.ObjectSubTypeMask == data.Corridor || g.LastMap[y][x]/data.ObjectSubTypeMask == data.Door || g.LastMap[y][x]/data.ObjectTypeMask == data.Construction {
 					g.FoggedMap[y][x] = g.LastMap[y][x]
@@ -125,7 +125,7 @@ func (g *GameSession) applyFogOfWar() {
 			for x := 0; x < data.GameWidth; x++ {
 				if visibleMap[y][x] {
 					// видно
-					g.ExploredMap[y][x] = true
+					g.ExploredMap[Coord{X: x, Y: y}] = true
 					g.FoggedMap[y][x] = g.LastMap[y][x]
 				}
 
@@ -185,7 +185,7 @@ func (g *GameSession) markRoom(index int) {
 	for i := room.TopLeft.X - 1; i <= room.BottomRight.X+1; i++ {
 		for j := room.TopLeft.Y - 1; j <= room.BottomRight.Y+1; j++ {
 			if j < data.GameHeight && i < data.GameWidth && j >= 0 && i >= 0 {
-				g.ExploredMap[j][i] = true
+				g.ExploredMap[Coord{X: i, Y: j}] = true
 			}
 		}
 	}

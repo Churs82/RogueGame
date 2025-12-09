@@ -15,12 +15,16 @@ type GameSession struct {
 	saver         Saver
 	leaderboard   LeaderboardManager
 	ExploredRooms map[int]bool
-	ExploredMap   [][]bool
+	ExploredMap   map[Coord]bool
 	FoggedMap     GameMap
 	DataForSave   []byte
 }
 
 var gs *GameSession
+
+func WriteSave() {
+	gs.saver.WriteSave()
+}
 
 func gameBalance() {
 	if gs.Player.Health < 35 {
@@ -46,6 +50,7 @@ func gameBalance() {
 type Saver interface {
 	SaveGame() []byte
 	LoadGame(gs *GameSession) error
+	WriteSave()
 }
 
 type LeaderboardManager interface {
@@ -55,6 +60,7 @@ type LeaderboardManager interface {
 func Init(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
 	gs = NewGameSession(drawer, save, leaderboard)
 	GenerateNextLvl()
+	gs.DataForSave = gs.saver.SaveGame()
 }
 
 func InitFromJSON(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
@@ -62,6 +68,7 @@ func InitFromJSON(drawer Drawer, save Saver, leaderboard LeaderboardManager) {
 	if err := gs.saver.LoadGame(gs); err != nil {
 		GenerateNextLvl()
 	}
+	gs.DataForSave = gs.saver.SaveGame()
 }
 
 func GenerateNextLvl() {
@@ -136,10 +143,7 @@ func (g *GameSession) initFoggedMap() {
 }
 
 func (g *GameSession) initExploredMap() {
-	g.ExploredMap = make([][]bool, data.GameHeight)
-	for i := range g.ExploredMap {
-		g.ExploredMap[i] = make([]bool, data.GameWidth)
-	}
+	g.ExploredMap = make(map[Coord]bool)
 }
 
 func GetLevel() *Level {
@@ -253,6 +257,7 @@ func RefreshStats() {
 }
 
 func PlayerMove(dx, dy int) {
+	gs.DataForSave = gs.saver.SaveGame()
 	if !gs.Player.Sleep {
 		if gs.Player.Move(dx, dy) {
 			RefreshMap()

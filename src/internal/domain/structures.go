@@ -1,6 +1,10 @@
 package domain
 
-import "rogue/internal/data"
+import (
+	"fmt"
+	"rogue/internal/data"
+	"strconv"
+)
 
 type Coord struct {
 	X int
@@ -10,6 +14,16 @@ type Coord struct {
 func (c *Coord) Add(a Coord) {
 	c.X += a.X
 	c.Y += a.Y
+}
+
+func (c Coord) MarshalText() (text []byte, err error) {
+	text = []byte(strconv.Itoa(c.X) + "," + strconv.Itoa(c.Y))
+	return text, nil
+}
+
+func (c *Coord) UnmarshalText(text []byte) error {
+	_, err := fmt.Sscanf(string(text), "%d,%d", &c.X, &c.Y)
+	return err
 }
 
 type Entity struct {

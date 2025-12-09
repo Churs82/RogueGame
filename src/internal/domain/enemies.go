@@ -77,10 +77,7 @@ func (e *Enemy) commonAttack() {
 		if gs.leaderboard != nil {
 			gs.leaderboard.AddPlayerToLeaderboard(GetPlayer())
 		}
-
-		gs.drawer.DrawLeaderboard()
-		gs.drawer.WaitForSpace()
-
+		ShowLeaderBoard()
 		gs.drawer.Close()
 	} else {
 		GetPlayer().Health -= e.Strength
@@ -264,7 +261,12 @@ func (v *Vampire) isVisible() bool {
 }
 
 func (v *Vampire) Atacked() {
-	v.Virginity = false
+	if v.Virginity {
+		v.Dexterity += 1000000
+		v.Virginity = false
+	} else {
+		v.Dexterity = v.Dexterity % 1000000
+	}
 }
 
 // ==================  Ghost  ==================
@@ -519,13 +521,13 @@ func NewEnemy(kindEnemy int, location Coord) IEnemy {
 		return ConstructZombie(location)
 	case data.Vampire:
 		return ConstructVampire(location)
-	case data.Ghost:
+	case data.Ghost, data.InvisibleGhost:
 		return ConstructGhost(location)
 	case data.Ogre:
 		return ConstructOgre(location)
 	case data.Snake:
 		return ConstructSnake(location)
-	case data.Mimic:
+	case data.Mimic, data.RealMimic:
 		return ConstructMimic(location)
 	default:
 		return ConstructZombie(location)

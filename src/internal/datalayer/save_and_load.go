@@ -7,12 +7,13 @@ import (
 )
 
 type exportLvl struct {
-	Rooms       []domain.Room
-	Connections []domain.Corridor
-	Enemies     []Enemy
-	Items       []domain.Item
-	Exit        domain.Entity
-	NumberLvl   uint
+	Rooms        []domain.Room
+	Connections  []domain.Corridor
+	Enemies      []Enemy
+	Items        []domain.Item
+	Exit         domain.Entity
+	NumberLvl    uint
+	VisitedCells map[domain.Coord]bool
 }
 
 type Enemy struct {
@@ -35,7 +36,10 @@ func (e *Enemy) UnmarshalJSON(data []byte) error {
 	e.Data = Enemy
 	return nil
 }
-
+func (js *JSONSaver) WriteSave() {
+	gs := domain.GetGameSession()
+	os.WriteFile("saveGame.json", gs.DataForSave, 0644)
+}
 func (js *JSONSaver) SaveGame() []byte {
 	gs := domain.GetGameSession()
 
@@ -47,19 +51,22 @@ func (js *JSONSaver) SaveGame() []byte {
 
 	save := &exportData{
 		Level: exportLvl{
-			Rooms:       gs.Level.Rooms,
-			Connections: gs.Level.Connections,
-			Enemies:     Enemies,
-			Items:       gs.Level.Items,
-			Exit:        gs.Level.Exit,
-			NumberLvl:   gs.Level.NumberLvl,
+			Rooms:        gs.Level.Rooms,
+			Connections:  gs.Level.Connections,
+			Enemies:      Enemies,
+			Items:        gs.Level.Items,
+			Exit:         gs.Level.Exit,
+			NumberLvl:    gs.Level.NumberLvl,
+			VisitedCells: gs.Level.VisitedCells,
 		},
-		Player:      gs.Player,
-		ExploredMap: gs.ExploredMap,
+		Player:        gs.Player,
+		ExploredMap:   gs.ExploredMap,
+		ExploredRooms: gs.ExploredRooms,
 	}
 
 	data, err := json.MarshalIndent(save, "", "  ")
 	if err != nil {
+		//panic(err)
 		return data
 	}
 
@@ -89,6 +96,7 @@ func (js *JSONSaver) LoadGame(gs *domain.GameSession) error {
 	gs.Level.NumberLvl = load.Level.NumberLvl
 	gs.Level.Rooms = load.Level.Rooms
 	gs.Level.Connections = load.Level.Connections
+	gs.ExploredRooms = load.ExploredRooms
 
 	return nil
 }
@@ -103,10 +111,10 @@ func (js *JSONSaver) CheckSave() bool {
 }
 
 type exportData struct {
-	Level exportLvl
-
-	Player      domain.Character
-	ExploredMap [][]bool
+	Level         exportLvl
+	Player        domain.Character
+	ExploredMap   map[domain.Coord]bool
+	ExploredRooms map[int]bool
 }
 
 type JSONSaver struct{}
