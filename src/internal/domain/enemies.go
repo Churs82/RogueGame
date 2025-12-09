@@ -42,9 +42,9 @@ func (e *Enemy) GetDexterity() uint {
 }
 
 func (e *Enemy) isAngry() bool {
-	distansX := e.GetPosition().X - gs.Player.Location.X
-	distansY := e.GetPosition().Y - gs.Player.Location.Y
-	if (CanSee(gs.LastMap, e.GetPosition(), gs.Player.Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.Angry {
+	distansX := e.GetPosition().X - GetPlayer().Location.X
+	distansY := e.GetPosition().Y - GetPlayer().Location.Y
+	if (CanSee(gs.LastMap, e.GetPosition(), GetPlayer().Location) && distansX*distansX+distansY*distansY <= int(e.Hostility*e.Hostility)) || e.Angry {
 		e.Angry = true
 	}
 	return e.Angry
@@ -67,14 +67,15 @@ func (e *Enemy) commonMove() {
 }
 
 func (e *Enemy) commonAttack() {
-	if gs.Player.Health <= e.Strength {
+	GetPlayer().HitsMissed++
+	if GetPlayer().Health <= e.Strength {
 		//ToDo GameOver
 		gs.drawer.DrawMessage("You have been killed by " + e.GetName())
 		gs.drawer.WaitForSpace()
 
 		// Check if player should be added to leaderboard and add them
 		if gs.leaderboard != nil {
-			gs.leaderboard.AddPlayerToLeaderboard(&gs.Player)
+			gs.leaderboard.AddPlayerToLeaderboard(GetPlayer())
 		}
 
 		gs.drawer.DrawLeaderboard()
@@ -82,7 +83,7 @@ func (e *Enemy) commonAttack() {
 
 		gs.drawer.Close()
 	} else {
-		gs.Player.Health -= e.Strength
+		GetPlayer().Health -= e.Strength
 		gs.drawer.DrawMessage(fmt.Sprintf("%s hit you for %d health points.", e.GetName(), e.Strength))
 		gs.drawer.WaitForSpace()
 	}
@@ -101,6 +102,8 @@ type IEnemy interface {
 	isAngry() bool
 	Me() *Enemy
 	isVisible() bool
+	GetDexterity() uint
+	Atacked()
 }
 
 func NextStep(e IEnemy) {
@@ -122,7 +125,7 @@ func DebugLog(msg string) { //ToDo пока не удалять, для отла
 }
 
 func (e *Enemy) hit() bool {
-	diffdex := int(e.GetDexterity() - gs.Player.GetDexterity())
+	diffdex := int(e.GetDexterity() - GetPlayer().GetDexterity())
 
 	baseChance := 75
 
@@ -135,7 +138,7 @@ func (e *Enemy) hit() bool {
 
 func (e *Enemy) chasing(enemy IEnemy) {
 	directions := [8][2]int{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}, {-1, 0}, {0, 1}, {1, 0}, {0, -1}}
-	distance, err := BFSDistance(gs.LastMap, e.Location, gs.Player.Location)
+	distance, err := BFSDistance(gs.LastMap, e.Location, GetPlayer().Location)
 	if err {
 		e.Angry = false
 		enemy.move()
@@ -168,7 +171,7 @@ func (e *Enemy) chasing(enemy IEnemy) {
 			gm[e.Location.Y][e.Location.X+dir[0]]/data.InteractionMask == data.Construction {
 			continue
 		}
-		dist, err := BFSDistance(gs.LastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, gs.Player.Location)
+		dist, err := BFSDistance(gs.LastMap, Coord{e.Location.X + dir[0], e.Location.Y + dir[1]}, GetPlayer().Location)
 		if !err && dist <= distance {
 			distance = dist
 			nextCoord = newCoords
@@ -220,6 +223,10 @@ func (z *Zombie) isVisible() bool {
 	return true
 }
 
+func (z *Zombie) Atacked() {
+
+}
+
 // ==================  Vampire  ==================
 type Vampire struct {
 	Enemy
@@ -248,7 +255,7 @@ func (v *Vampire) move() {
 }
 
 func (v *Vampire) attack() {
-	gs.Player.MaxHealth -= v.Strength
+	GetPlayer().MaxHealth -= v.Strength
 	v.commonAttack()
 
 }
@@ -256,10 +263,18 @@ func (v *Vampire) isVisible() bool {
 	return true
 }
 
+func (v *Vampire) Atacked() {
+	v.Virginity = false
+}
+
 // ==================  Ghost  ==================
 type Ghost struct {
 	Enemy
 	Virginity bool
+}
+
+func (g *Ghost) Atacked() {
+	g.Virginity = false
 }
 
 func ConstructGhost(location Coord) *Ghost {
@@ -374,10 +389,18 @@ func (o *Ogre) isVisible() bool {
 	return true
 }
 
+func (o *Ogre) Atacked() {
+
+}
+
 // ==================  Snake  ==================
 type Snake struct {
 	Enemy
 	LastDir Coord `json:"lastDir"`
+}
+
+func (s *Snake) Atacked() {
+
 }
 
 func ConstructSnake(location Coord) *Snake {
@@ -413,10 +436,10 @@ func (s *Snake) move() {
 }
 
 func (s *Snake) attack() {
-	if !gs.Player.Sleep {
+	if !GetPlayer().Sleep {
 		sleep := rand.Intn(100)
 		if sleep < 33 {
-			gs.Player.Sleep = true
+			GetPlayer().Sleep = true
 		}
 	}
 	s.commonAttack()
@@ -429,6 +452,10 @@ func (s *Snake) isVisible() bool {
 // ==================  Mimic  ==================
 type Mimic struct {
 	Enemy
+}
+
+func (m *Mimic) Atacked() {
+
 }
 
 func ConstructMimic(location Coord) *Mimic {

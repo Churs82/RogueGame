@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "player_name": " asewxs",
+      "gold_collected": 579,
+      "dungeon_level": 3,
+      "enemies_defeated": 6,
+      "food_eaten": 0,
+      "elixirs_drunk": 0,
+      "spells_read": 0,
+      "hits_given": 9,
+      "hits_missed": 8,
+      "visited_cells": 260
+    },
+    {
+      "player_name": "aaa",
+      "gold_collected": 517,
+      "dungeon_level": 2,
+      "enemies_defeated": 5,
+      "food_eaten": 0,
+      "elixirs_drunk": 0,
+      "spells_read": 1,
+      "hits_given": 8,
+      "hits_missed": 13,
+      "visited_cells": 210
+    },
+    {
+      "player_name": "dddd",
+      "gold_collected": 0,
+      "dungeon_level": 1,
+      "enemies_defeated": 0,
+      "food_eaten": 0,
+      "elixirs_drunk": 0,
+      "spells_read": 0,
+      "hits_given": 0,
+      "hits_missed": 0,
+      "visited_cells": 4
+    },
+    {
+      "player_name": "sss",
+      "gold_collected": 0,
+      "dungeon_level": 1,
+      "enemies_defeated": 0,
+      "food_eaten": 0,
+      "elixirs_drunk": 0,
+      "spells_read": 0,
+      "hits_given": 0,
+      "hits_missed": 0,
+      "visited_cells": 6
+    }
+  ]
+}

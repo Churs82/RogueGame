@@ -410,11 +410,12 @@ func (d *Drawer) NavigateInventory(store *domain.Backpack) {
 func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 	win := d.winMap
 	d.locker.Lock()
-	defer d.locker.Unlock()
+
 	win.Erase()
 	mapBorder(win)
 	statsBorder(d.winStats)
 	d.winStats.Refresh()
+	d.locker.Unlock()
 	d.printMessage("Welcome to the Dungeon! What`s your name, hero?")
 	d.locker.Lock()
 	defer d.locker.Unlock()
@@ -431,7 +432,7 @@ func (d *Drawer) WelcomeScreen(haveSave bool) (name string, err error) {
 
 	name, err = win.GetString(32)
 	if !haveSave && name == "" {
-		err = errors.New("Name can't be empty")
+		err = errors.New("name can't be empty")
 	}
 	goncurses.CBreak(true)
 	goncurses.Echo(false)
@@ -452,11 +453,41 @@ func (d *Drawer) DrawLeaderboard() {
 	mapBorder(win)
 
 	win.MovePrintln(1, 2, "-- Leaderboard")
-	win.MovePrint(3, 2, "-->")
+
+	// Print column headers
+	win.MovePrint(3, 2, "Place")
+	win.MovePrint(3, 10, "Name")
+	win.MovePrint(3, 20, "Gold")
+	win.MovePrint(3, 28, "Level")
+	win.MovePrint(3, 36, "Enemies")
+	win.MovePrint(3, 46, "Food")
+	win.MovePrint(3, 54, "Elixirs")
+	win.MovePrint(3, 62, "Spells")
+	win.MovePrint(3, 70, "HitsG")
+	win.MovePrint(3, 78, "HitsM")
+	win.MovePrint(3, 86, "Cells")
+
+	// Print separator line
+	for i := 2; i < 95; i++ {
+		win.MoveAddChar(4, i, '-')
+	}
+
 	for index, entry := range lb.GetTopEntries() {
-		win.MovePrint(index+4, 2, fmt.Sprintf("%d. %s", index+1, entry.PlayerName))
-		win.MovePrint(index+4, 30, fmt.Sprintf("%d", entry.GoldCollected))
-		win.MovePrint(index+4, 40, fmt.Sprintf("%d", entry.DungeonLevel))
+		if index >= 15 { // Limit to 15 entries to fit screen
+			break
+		}
+		row := index + 5 // Start after headers and separator
+		win.MovePrint(row, 2, fmt.Sprintf("%d", index+1))
+		win.MovePrint(row, 10, fmt.Sprintf("%-8s", entry.PlayerName))
+		win.MovePrint(row, 20, fmt.Sprintf("%-6d", entry.GoldCollected))
+		win.MovePrint(row, 28, fmt.Sprintf("%-4d", entry.DungeonLevel))
+		win.MovePrint(row, 36, fmt.Sprintf("%-6d", entry.EnemiesDefeated))
+		win.MovePrint(row, 46, fmt.Sprintf("%-4d", entry.FoodEaten))
+		win.MovePrint(row, 54, fmt.Sprintf("%-6d", entry.ElixirsDrunk))
+		win.MovePrint(row, 62, fmt.Sprintf("%-6d", entry.SpellsRead))
+		win.MovePrint(row, 70, fmt.Sprintf("%-4d", entry.HitsGiven))
+		win.MovePrint(row, 78, fmt.Sprintf("%-4d", entry.HitsMissed))
+		win.MovePrint(row, 86, fmt.Sprintf("%-6d", entry.VisitedCells))
 	}
 
 	win.Refresh()

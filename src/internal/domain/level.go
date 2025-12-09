@@ -5,22 +5,24 @@ import (
 )
 
 type Level struct {
-	Rooms       []Room
-	Connections []Corridor
-	Enemies     []IEnemy
-	Items       []Item
-	Exit        Entity
-	NumberLvl   uint
-	Complexity  float64
+	Rooms        []Room
+	Connections  []Corridor
+	Enemies      []IEnemy
+	Items        []Item
+	Exit         Entity
+	NumberLvl    uint
+	Complexity   float64
+	VisitedCells map[Coord]bool
 }
 
 func newLevel() *Level {
 	return &Level{
-		Rooms:       make([]Room, 0),
-		Connections: make([]Corridor, 0),
-		Enemies:     make([]IEnemy, 0),
-		Items:       make([]Item, 0),
-		Complexity:  1,
+		Rooms:        make([]Room, 0),
+		Connections:  make([]Corridor, 0),
+		Enemies:      make([]IEnemy, 0),
+		Items:        make([]Item, 0),
+		Complexity:   1,
+		VisitedCells: make(map[Coord]bool),
 	}
 }
 

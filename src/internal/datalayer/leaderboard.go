@@ -7,11 +7,32 @@ import (
 	"sort"
 )
 
+/* В игре собирается и отображается в отдельном представлении статистика всех прохождений,
+отсортированная по количеству набранных сокровищ:
+
+количество сокровищ,
+достигнутый уровень,
+количество побежденных противников,
+количество съеденной еды,
+количество выпитых эликсиров,
+количество прочитанных свитков,
+количество нанесенных и пропущенных ударов,
+количество пройденных клеток.
+
+*/
+
 // LeaderboardEntry represents a single entry in the leaderboard
 type LeaderboardEntry struct {
-	PlayerName    string `json:"player_name"`
-	GoldCollected uint   `json:"gold_collected"`
-	DungeonLevel  uint   `json:"dungeon_level"`
+	PlayerName      string `json:"player_name"`
+	GoldCollected   uint   `json:"gold_collected"`
+	DungeonLevel    uint   `json:"dungeon_level"`
+	EnemiesDefeated uint   `json:"enemies_defeated"`
+	FoodEaten       uint   `json:"food_eaten"`
+	ElixirsDrunk    uint   `json:"elixirs_drunk"`
+	SpellsRead      uint   `json:"spells_read"`
+	HitsGiven       uint   `json:"hits_given"`
+	HitsMissed      uint   `json:"hits_missed"`
+	VisitedCells    uint   `json:"visited_cells"`
 }
 
 // Leaderboard manages the top 20 high scores
@@ -61,33 +82,27 @@ func (lb *Leaderboard) Save(filename string) error {
 }
 
 // AddOrUpdateEntry adds a new entry or updates an existing one if the player has more gold
-func (lb *Leaderboard) AddOrUpdateEntry(playerName string, gold uint, level uint) {
+func (lb *Leaderboard) AddOrUpdateEntry(lbe LeaderboardEntry) {
 	// Check if player already exists in the leaderboard
 	playerIndex := -1
 	for i, entry := range lb.Entries {
-		if entry.PlayerName == playerName {
+		if entry.PlayerName == lbe.PlayerName {
 			playerIndex = i
 			break
 		}
 	}
 
 	// If player exists and the new score is not better, do nothing
-	if playerIndex != -1 && lb.Entries[playerIndex].GoldCollected >= gold {
+	if playerIndex != -1 && lb.Entries[playerIndex].GoldCollected >= lbe.GoldCollected {
 		return
-	}
-
-	newEntry := LeaderboardEntry{
-		PlayerName:    playerName,
-		GoldCollected: gold,
-		DungeonLevel:  level,
 	}
 
 	if playerIndex != -1 {
 		// Update existing entry
-		lb.Entries[playerIndex] = newEntry
+		lb.Entries[playerIndex] = lbe
 	} else {
 		// Add new entry
-		lb.Entries = append(lb.Entries, newEntry)
+		lb.Entries = append(lb.Entries, lbe)
 	}
 
 	// Sort entries by gold collected (descending)
@@ -116,14 +131,23 @@ func (lbm *LeaderboardManagerImpl) AddPlayerToLeaderboard(player *domain.Charact
 	}
 
 	// Load the existing leaderboard
-	leaderboard, err := LoadLeaderboard("leaderboard.json")
-	if err != nil {
-		// If there's an error loading the leaderboard, create a new one
-		leaderboard = NewLeaderboard()
-	}
+	leaderboard := lbm.GetLeaderboard()
 
 	// Add or update the player's entry in the leaderboard
-	leaderboard.AddOrUpdateEntry(player.Name, player.Gold, player.GetLevel())
+	leaderboard.AddOrUpdateEntry(LeaderboardEntry{
+		PlayerName:      player.Name,
+		GoldCollected:   player.Gold,
+		DungeonLevel:    player.GetLevel(),
+		VisitedCells:    player.GetVisitedCells(),
+		EnemiesDefeated: player.EnemiesDefeated,
+
+		FoodEaten:    player.FoodEaten,
+		ElixirsDrunk: player.ElixirsDrunk,
+		SpellsRead:   player.SpellsRead,
+
+		HitsGiven:  player.HitsGiven,
+		HitsMissed: player.HitsMissed,
+	})
 
 	// Save the updated leaderboard
 	leaderboard.Save("leaderboard.json")

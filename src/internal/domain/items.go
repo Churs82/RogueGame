@@ -98,11 +98,18 @@ func (i *Item) DropFromBP(index int) (ok bool) {
 }
 
 func (i *Item) Use() {
-	switch {
-	case i.SubType >= data.HealthPotion && i.SubType <= data.DexterityPotion:
+	switch i.GetType() {
+	case data.HealthPotion, data.StrengthPotion, data.DexterityPotion:
 		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
 		gs.Player.Buffs = append(gs.Player.Buffs, *i)
-	case i.SubType == data.Weapon:
+		gs.Player.ElixirsDrunk++
+	case data.HealthScript, data.DexterityScript, data.StrengthScript:
+		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
+		gs.Player.SpellsRead++
+	case data.Food:
+		gs.Player.Buff(i.HealthBonus, i.MaxHealthBonus, i.DexterityBonus, i.StrengthBonus)
+		gs.Player.FoodEaten++
+	case data.Weapon:
 		if gs.Player.CurrentWeapon.Value == 0 || gs.Player.CurrentWeapon.Drop() {
 			gs.Player.CurrentWeapon = *i
 		}

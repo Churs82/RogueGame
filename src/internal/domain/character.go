@@ -7,15 +7,22 @@ import (
 
 type Character struct {
 	Entity
-	Health        uint
-	MaxHealth     uint
-	Dexterity     uint
-	Strength      uint
-	CurrentWeapon Item
-	Gold          uint
-	Sleep         bool
-	Backpack      Backpack
-	Buffs         []Item
+	Health          uint
+	MaxHealth       uint
+	Dexterity       uint
+	Strength        uint
+	CurrentWeapon   Item
+	Gold            uint
+	Sleep           bool
+	Backpack        Backpack
+	Buffs           []Item
+	VisitedCells    uint
+	FoodEaten       uint
+	ElixirsDrunk    uint
+	SpellsRead      uint
+	HitsGiven       uint
+	HitsMissed      uint
+	EnemiesDefeated uint
 }
 
 func findEnemy(x, y int) IEnemy {
@@ -45,6 +52,10 @@ func (c *Character) GetLevel() uint {
 	return gs.Level.NumberLvl
 }
 
+func (c *Character) GetVisitedCells() uint {
+	return c.VisitedCells + uint(len(gs.Level.VisitedCells))
+}
+
 func (c *Character) Move(dx, dy int) bool {
 	newX := c.Location.X + dx
 	newY := c.Location.Y + dy
@@ -65,45 +76,61 @@ func (c *Character) Move(dx, dy int) bool {
 	if cellValue/data.ObjectTypeMask == data.Enemy {
 		enemy := findEnemy(newX, newY)
 		if enemy != nil {
-			c.attack(enemy.Me())
+			c.attack(enemy)
 			if enemy.GetHealth() == 0 {
-				// gs.GetLevel().DeleteEnemy(gs.LastMap[newY][newX] % data.ObjectSubTypeMask)
+				c.EnemiesDefeated++ //add defeated count to stats
 				GetLevel().DeleteEnemies(enemy)
 			}
 		}
 		return true
 	} else if cellValue/data.ObjectSubTypeMask == data.Exit {
+		c.VisitedCells += uint(len(gs.Level.VisitedCells))
 		GenerateNextLvl()
+		GetLevel().VisitedCells[c.Location] = true
 		return false
 	} else if coor, ok := commonMoveSpecificPlace(gm, newX, newY); ok && CanMoveDirectly(gm, c.Location, coor) {
 		if cellValue/data.ObjectTypeMask == data.Item {
 			item := findItem(newX, newY)
-
 			if item != nil {
 				item.PickUp(c)
-				// fmt.Println(gs.Player.Buffs)
 			}
-
-			c.Location = coor
 		}
-
 		c.Location = coor
+		GetLevel().VisitedCells[c.Location] = true
 		return true
 	} else {
-		//TODO тут еще надо принять решение об атаке
 		return false
 	}
 }
 
-func (c *Character) attack(e *Enemy) {
-	damage := gs.Player.Strength + gs.Player.CurrentWeapon.Value
-	if e.Health <= damage {
-		e.Health = 0
-		c.Gold += e.Health + e.Strength + e.Dexterity
+func (c *Character) hit(e IEnemy) bool {
+	diffdex := int(c.GetDexterity() - e.GetDexterity())
+
+	baseChance := 75
+
+	if diffdex > 0 {
+		return randInt(0, 100)+((100-baseChance)*diffdex/100) >= 100-baseChance
 	} else {
-		e.Health -= damage
+		return randInt(0, 100)+(baseChance*diffdex/100) >= 100-baseChance
 	}
-	gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.Name, damage, e.GetHealth()))
+}
+
+func (c *Character) attack(e IEnemy) {
+	damage := gs.Player.Strength + gs.Player.CurrentWeapon.Value
+	enemy := e.Me()
+	e.Atacked()
+	if c.hit(e) {
+		if enemy.Health <= damage {
+			enemy.Health = 0
+			c.Gold += enemy.Health + enemy.Strength + enemy.Dexterity
+		} else {
+			enemy.Health -= damage
+		}
+		c.HitsGiven++
+		gs.drawer.DrawMessage(fmt.Sprintf("You hit %s and damaged him to %d hp, remains %d", e.GetName(), damage, e.GetHealth()))
+	} else {
+		gs.drawer.DrawMessage(fmt.Sprintf("You tryed to hit %s but missed", e.GetName()))
+	}
 	gs.drawer.WaitForSpace()
 }
 
