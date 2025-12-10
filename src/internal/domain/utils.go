@@ -160,12 +160,3 @@ func DeleteFromSliceByIndex[T any](slice []T, index int) []T {
 	}
 	return append(slice[:index], slice[index+1:]...)
 }
-
-func DeleteFromSlice[T comparable](slice []T, value T) []T {
-	for i, v := range slice {
-		if v == value {
-			return append(slice[:i], slice[i+1:]...)
-		}
-	}
-	return slice
-}

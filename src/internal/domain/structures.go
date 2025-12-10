@@ -56,11 +56,6 @@ type Corridor struct {
 	Area []Coord
 }
 
-// type Item struct {
-// 	Entity
-// 	Value uint
-// }
-
 type Backpack struct {
 	Foods   []Item
 	Potions []Item

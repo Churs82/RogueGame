@@ -3,7 +3,6 @@ package domain
 import (
 	"fmt"
 	"math/rand"
-	"os"
 	"rogue/internal/data"
 )
 
@@ -69,7 +68,6 @@ func (e *Enemy) commonMove() {
 func (e *Enemy) commonAttack() {
 	GetPlayer().HitsMissed++
 	if GetPlayer().Health <= e.Strength {
-		//ToDo GameOver
 		gs.drawer.DrawMessage("You have been killed by " + e.GetName())
 		gs.drawer.WaitForSpace()
 
@@ -109,16 +107,6 @@ func NextStep(e IEnemy) {
 	} else {
 		e.move()
 	}
-}
-
-func DebugLog(msg string) { //ToDo пока не удалять, для отладки
-	f, err := os.OpenFile("debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return
-	}
-	defer f.Close()
-
-	f.WriteString(msg + "\n")
 }
 
 func (e *Enemy) hit() bool {

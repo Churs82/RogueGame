@@ -38,12 +38,6 @@ func (l *Level) initField() {
 	generateCorridors(l)
 }
 
-// func (l *Level) DeleteEnemy(index int) {
-// 	if index >= 0 && index < len(l.Enemies) {
-// // 		l.Enemies = append(l.Enemies[:index], l.Enemies[index+1:]...)
-// 	}
-// }
-
 func (l *Level) DeleteEnemies(dead IEnemy) {
 	newEnemies := make([]IEnemy, 0, len(gs.Level.Enemies))
 	for _, enemy := range gs.Level.Enemies {
@@ -59,7 +53,6 @@ func generateRooms(level *Level) {
 	const (
 		padding = 2
 	)
-	//initRand() // is deprecated . From Go 1.20 random seeded on startup
 
 	PlayerRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-1)
 	exitRoom := randInt(0, data.NumRoomsX*data.NumRoomsY-2)
